@@ -45,6 +45,13 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
    - Almacena datos bajo el namespace `aula-datos:<nombre-de-pagina>` en `localStorage`.
    - Incorpora sincronización automática con *debounce* (350 ms), salvado seguro en eventos `pagehide` y `visibilitychange`, y botón flotante UI (*chip*) para restablecer datos a sus valores iniciales.
 
+4. **`aula-3d.js` (Vista 3D opcional de las gráficas, v1.0.0):**
+   - Se agrega con `<script src="aula-3d.js" data-3d="SELECTOR"></script>`; `data-3d` indica qué gráficas SVG de la página pueden verse en 3D.
+   - Botón flotante «2D | 3D» (abajo a la izquierda). Por defecto todo está en 2D; la elección dura mientras la pestaña esté abierta (`sessionStorage`).
+   - Three.js r188 (`libs/three-0.188.0/`, local) se descarga solo al pasar a 3D, así que en 2D la página no carga nada extra.
+   - Convierte el SVG original en una escena 3D (barras, áreas, curvas, puntos y textos) que se gira con el dedo o el mouse, y se reconstruye sola cuando la página redibuja la gráfica. Al volver a 2D se muestra el SVG original intacto.
+   - Páginas con 3D: `distribucion_binomial.html` y `distribucion_normal.html` (`svg.ch`), `funcion_distribucion_probabilidad.html` (`svg.chs`) y `medidas_dispersion.html` (`svg.chart-svg`).
+
 ### 2.2 Dependencias y Librerías Externas (CDN)
 - **Bootstrap 5.3.x:** Estructura de maquetación, rejilla responsive, modales, popovers y scrollspy.
 - **Bootstrap Icons 1.11.x:** Iconografía vectorial en cabeceras y tarjetas.
@@ -710,6 +717,10 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v1.1.0 (26-Dic-2026):**
+  - Nuevo módulo `aula-3d.js` con botón 2D/3D (2D por defecto) y Three.js r188 servido desde `libs/three-0.188.0/` con carga diferida.
+  - Vista 3D en las gráficas de Binomial, Normal, Función de distribución de probabilidad y Medidas de dispersión.
 
 - **v1.0.0 (17-Nov-2026):**
   - Auditoría técnica completa de las 43 páginas HTML del repositorio.
