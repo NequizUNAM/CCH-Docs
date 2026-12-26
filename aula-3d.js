@@ -5,6 +5,12 @@
      <script src="aula-3d.js" data-3d="svg.ch"></script>
    data-3d = selector CSS de las gráficas SVG que pueden verse en 3D.
 
+   Páginas que son 3D por naturaleza (por ejemplo un modelo 3D que es el
+   contenido mismo) pueden cargar Three.js desde el inicio:
+     <script src="aula-3d.js" data-3d-precarga></script>
+     Aula3D.three().then(function (THREE) { ... });   // THREE.OrbitControls incluido
+   Sin data-3d ni data-3d-precarga el script no hace nada.
+
    · Por defecto todo se ve en 2D. El botón «2D | 3D» (abajo a la
      izquierda) cambia de vista. La elección dura mientras la pestaña
      esté abierta (sessionStorage); al abrir el sitio de nuevo arranca
@@ -21,8 +27,16 @@
   var me = document.currentScript;
   if (!me) return;
   var SEL = me.getAttribute('data-3d');
-  if (!SEL) return;
+  var PRE = me.hasAttribute('data-3d-precarga');
   var LIB = new URL('libs/three-0.188.0/three-aula.module.min.js', me.src).href;
+  var libP = null;
+  function three() { if (!libP) libP = import(LIB); return libP; }
+  if (PRE) {
+    window.Aula3D = window.Aula3D || {};
+    window.Aula3D.three = three;
+    three().catch(function (e) { console.warn('[aula-3d] No se pudo cargar Three.js', e); });
+  }
+  if (!SEL) return;
   var KEY = 'aula-3d';
   var MIN_H = 110;              // gráficas más bajitas se quedan en 2D
   var SKIP = 'defs,clipPath,mask,marker,pattern,symbol,title,desc,foreignObject';
@@ -91,9 +105,9 @@
     if (T) return Promise.resolve(T);
     if (!loading) {
       tg.classList.add('loading');
-      loading = import(LIB).then(function (m) { T = m; tg.classList.remove('loading'); return m; },
+      loading = three().then(function (m) { T = m; tg.classList.remove('loading'); return m; },
         function (err) {
-          tg.classList.remove('loading'); loading = null;
+          tg.classList.remove('loading'); loading = null; libP = null;
           on = false; ss(false, '0'); paintToggle();
           console.warn('[aula-3d] No se pudo cargar Three.js', err);
           throw err;
@@ -603,5 +617,5 @@
   if (document.readyState === 'complete') setTimeout(start, 300);
   else window.addEventListener('load', function () { setTimeout(start, 300); });
 
-  window.Aula3D = { set: setMode, get on() { return on; } };
+  window.Aula3D = { set: setMode, three: three, get on() { return on; } };
 })();
