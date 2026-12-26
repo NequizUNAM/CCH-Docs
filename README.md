@@ -722,6 +722,7 @@ Solicitud de Cambio:
 - **v1.1.0 (26-Dic-2026):**
   - Nuevo módulo `aula-3d.js` con botón 2D/3D (2D por defecto) y Three.js r188 servido desde `libs/three-0.188.0/` con carga diferida.
   - Vista 3D en las gráficas de Binomial, Normal, Función de distribución de probabilidad y Medidas de dispersión.
+  - Auditoría de carga (Estadística I y II, Cibernética II): Prism 1.29.0 servido desde `libs/prism-1.29.0/` en `Paquete/cibernetica-computacion2.html` (antes desde cdnjs) y laboratorios de `programa_estadistica1/2` y `programa_cibernetica2` armados por turnos de ~40 ms para que la página termine de cargar antes.
 
 - **v1.0.0 (17-Nov-2026):**
   - Auditoría técnica completa de las 43 páginas HTML del repositorio.

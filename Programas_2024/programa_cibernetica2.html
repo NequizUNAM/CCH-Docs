@@ -1305,7 +1305,12 @@ function heroArt() {
   ['Circulo', 'Rectangulo'].forEach((k, i) => { const x = 40 + i * 270; el('line', { x1: x + 85, y1: 190, x2: 260, y2: 132, stroke: 'var(--muted)', 'stroke-width': 2, class: 'draw' }, svg); const b = umlBox(svg, x, 190, k, ['- ' + (i ? 'base, altura' : 'radio') + ' : double'], ['+ area() : double'], { w: 170, col: `var(--u${i + 1})` }); b.g.classList.add('bar'); b.g.style.animationDelay = (.2 + .2 * i) + 's'; });
   el('path', { d: 'M252,140L260,126L268,140Z', fill: 'var(--card)', stroke: 'var(--muted)', 'stroke-width': 2 }, svg);
 }
-document.addEventListener('DOMContentLoaded', () => { renderLearn(); heroArt(); labFabrica(); labMVC(); labArreglo(); labMatriz(); labArrayList(); labPoli(); labGUI(); labSwingTree(); initUI(); });
+document.addEventListener('DOMContentLoaded', () => {
+  /* se arman por turnos (~40 ms cada uno) para que la página pinte y responda mientras tanto; mismo orden de siempre */
+  const pasos = [renderLearn, heroArt, labFabrica, labMVC, labArreglo, labMatriz, labArrayList, labPoli, labGUI, labSwingTree, initUI];
+  const sig = () => { const t0 = performance.now(); while (pasos.length) { pasos.shift()(); if (pasos.length && performance.now() - t0 > 40) { setTimeout(sig, 0); return; } } };
+  sig();
+});
 
 </script>
 

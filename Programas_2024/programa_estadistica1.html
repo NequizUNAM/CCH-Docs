@@ -1304,7 +1304,12 @@ function renderLearn() {
   box.innerHTML = LEARN.map((U, k) => `<div class="accordion-item u${U.u}"><h2 class="accordion-header"><button class="accordion-button ${k ? 'collapsed' : ''}" type="button" data-bs-toggle="collapse" data-bs-target="#lu${U.u}"><span class="unit-tag me-2">Unidad ${U.u}</span><b>${U.nombre}</b><span class="chip ms-2">${U.h} h</span></button></h2>
    <div id="lu${U.u}" class="accordion-collapse collapse ${k ? '' : 'show'}" data-bs-parent="#learn-acc"><div class="accordion-body"><p class="small"><b>Propósito:</b> ${U.prop}</p><ul class="learn">${U.L.map((l, i) => `<li><span class="n">${i + 1}.</span><span>${l[0]}<span class="tm"><a class="chip" href="${l[2]}">${l[1]}</a></span></span></li>`).join('')}</ul></div></div></div>`).join('');
 }
-document.addEventListener('DOMContentLoaded', () => { renderLearn(); heroArt(); labMuestreo(); labTipos(); labGraficas(); labMedidas(); labEmpirica(); labConting(); labDispersion(); labLGN(); labVenn(); initUI(); });
+document.addEventListener('DOMContentLoaded', () => {
+  /* se arman por turnos (~40 ms cada uno) para que la página pinte y responda mientras tanto; mismo orden de siempre */
+  const pasos = [renderLearn, heroArt, labMuestreo, labTipos, labGraficas, labMedidas, labEmpirica, labConting, labDispersion, labLGN, labVenn, initUI];
+  const sig = () => { const t0 = performance.now(); while (pasos.length) { pasos.shift()(); if (pasos.length && performance.now() - t0 > 40) { setTimeout(sig, 0); return; } } };
+  sig();
+});
 
 </script>
 

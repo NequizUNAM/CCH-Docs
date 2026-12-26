@@ -1192,7 +1192,12 @@ function renderLearn() {
    <div id="lu${U.u}" class="accordion-collapse collapse ${k ? '' : 'show'}" data-bs-parent="#learn-acc"><div class="accordion-body"><p class="small"><b>Propósito:</b> ${U.prop}</p><ul class="learn">${U.L.map((l, i) => `<li><span class="n">${i + 1}.</span><span>${l[0]}<span class="tm"><a class="chip" href="${l[2]}">${l[1]}</a></span></span></li>`).join('')}</ul></div></div></div>`).join('');
 }
 function zTable() { const box = $('#ztable'); if (!box) return; let h = '<table class="tbl"><thead><tr><th>z</th>' + Array.from({ length: 10 }, (_, j) => `<th>.0${j}</th>`).join('') + '</tr></thead><tbody>'; for (let i = 0; i <= 34; i++) { h += `<tr><th>${(i / 10).toFixed(1)}</th>` + Array.from({ length: 10 }, (_, j) => `<td>${Phi(i / 10 + j / 100).toFixed(4)}</td>`).join('') + '</tr>'; } box.innerHTML = h + '</tbody></table>'; }
-document.addEventListener('DOMContentLoaded', () => { zTable(); renderLearn(); heroArt(); labJuego(); labBinom(); labDensidad(); labNormal(); labTLC(); labIC(); labPrueba(); initUI(); });
+document.addEventListener('DOMContentLoaded', () => {
+  /* se arman por turnos (~40 ms cada uno) para que la página pinte y responda mientras tanto; mismo orden de siempre */
+  const pasos = [zTable, renderLearn, heroArt, labJuego, labBinom, labDensidad, labNormal, labTLC, labIC, labPrueba, initUI];
+  const sig = () => { const t0 = performance.now(); while (pasos.length) { pasos.shift()(); if (pasos.length && performance.now() - t0 > 40) { setTimeout(sig, 0); return; } } };
+  sig();
+});
 
 </script>
 
