@@ -152,7 +152,7 @@
 <body>
   <div id="app-header"></div>
   <nav class="sec-nav" id="sec-nav">
-    <a href="#s1">1. Línea del tiempo</a><a href="#s2">2. Personas</a><a href="#s3">3. Conexiones</a><a href="#s4">4. Lugares</a><a href="#s5">5. Letras e historia</a><a href="#s6">6. Reto</a><a href="#s7">7. Pendientes y fuentes</a>
+    <a href="#s1">1. Línea del tiempo</a><a href="#s2">2. Personas</a><a href="#inventos">3. Inventos en 3D</a><a href="#s3">4. Conexiones</a><a href="#s4">5. Lugares</a><a href="#s5">6. Letras e historia</a><a href="#s6">7. Reto</a><a href="#s7">8. Pendientes y fuentes</a>
   </nav>
 
   <main>
@@ -175,7 +175,7 @@
           <p class="mb-2">Los siete se reparten en <strong>dos épocas</strong>: <strong>Lovelace (1815–1852)</strong> vivió un siglo antes que los demás, y los otros seis coincidieron entre <strong>1924 y 1954</strong>, el periodo de la Segunda Guerra Mundial y las primeras computadoras.</p>
           <p class="mb-0">Hay <strong>cuatro contactos directos documentados</strong>: Wiener–Rosenblueth, Turing–Shannon, Wiener–Shannon (Conferencias Macy) y Booth–von Neumann. Los demás se conectan por instituciones o por influencia intelectual, como Turing respondiendo a Lovelace en 1950.</p></div></div>
         <div class="col-lg-5"><div class="panel h-100"><h5 class="fw-bold"><i class="bi bi-signpost-split-fill text-primary me-1"></i>Cómo usar esta página</h5>
-          <ul class="small mb-0 lh-lg"><li><strong>Línea del tiempo:</strong> toca un punto para ver el hecho y sus eventos ligados; mueve el año o dale «Recorrer».</li><li><strong>Personas:</strong> tarjetas con aporte, lugares y contactos; abre el perfil completo.</li><li><strong>Conexiones:</strong> red que puedes arrastrar; compara a dos personas.</li><li><strong>Lugares:</strong> mapa que se llena según el año.</li><li><strong>Reto:</strong> pon a prueba lo que aprendiste.</li></ul></div></div>
+          <ul class="small mb-0 lh-lg"><li><strong>Línea del tiempo:</strong> toca un punto para ver el hecho y sus eventos ligados; mueve el año o dale «Recorrer».</li><li><strong>Personas:</strong> tarjetas con aporte, lugares y contactos; abre el perfil completo.</li><li><strong>Inventos en 3D:</strong> gira y pon a funcionar el aporte de cada persona.</li><li><strong>Conexiones:</strong> red que puedes arrastrar; compara a dos personas.</li><li><strong>Lugares:</strong> mapa que se llena según el año.</li><li><strong>Reto:</strong> pon a prueba lo que aprendiste.</li></ul></div></div>
       </div>
 
       <!-- 1. LÍNEA DEL TIEMPO -->
@@ -217,10 +217,21 @@
         </div>
       </section>
 
-      <!-- 3. CONEXIONES -->
+      <!-- 3. INVENTOS EN 3D (js/3d/visor.js y js/3d/precursores.js se cargan al llegar aquí) -->
+      <section class="lesson mb-5" id="inventos">
+        <div class="card lesson-card">
+          <div class="lesson-head h-7"><div class="num">3</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Inventos y aportes en 3D</h2><small>Un modelo que funciona por cada precursor: gíralo, acércate y ponlo en marcha</small></div></div>
+          <div class="card-body"><div id="visor3d" style="min-height:420px"></div>
+            <noscript>Se necesita JavaScript para ver los modelos.</noscript>
+            <div class="tip-box s-volt mt-3 small"><i class="bi bi-headset-vr me-1"></i>El botón <strong>VR</strong> abre el modelo en un visor de realidad virtual. Sin visor, divide la pantalla para usar lentes de cartón con el celular.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CONEXIONES -->
       <section class="lesson mb-5" id="s3">
         <div class="card lesson-card">
-          <div class="lesson-head h-3"><div class="num">3</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Red de conexiones</h2><small>Arrastra los nodos, toca una persona o una línea para ver qué los unió</small></div></div>
+          <div class="lesson-head h-3"><div class="num">4</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Red de conexiones</h2><small>Arrastra los nodos, toca una persona o una línea para ver qué los unió</small></div></div>
           <div class="card-body">
             <div class="d-flex flex-wrap gap-2 mb-2" id="edge-legend"></div>
             <div class="row g-3">
@@ -245,7 +256,7 @@
       <!-- 4. LUGARES -->
       <section class="lesson mb-5" id="s4">
         <div class="card lesson-card">
-          <div class="lesson-head h-4"><div class="num">4</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Mapa de lugares</h2><small>Dónde nacieron, estudiaron, trabajaron y se encontraron</small></div></div>
+          <div class="lesson-head h-4"><div class="num">5</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Mapa de lugares</h2><small>Dónde nacieron, estudiaron, trabajaron y se encontraron</small></div></div>
           <div class="card-body">
             <div class="d-flex flex-wrap gap-2 mb-2" id="map-filter"></div>
             <div class="row g-3 align-items-center mb-2"><div class="col-lg-8 d-flex align-items-center gap-3"><span class="small fw-bold text-nowrap">Hasta el año:</span><input type="range" class="form-range yr" id="yr2" min="1815" max="2022" value="2022" aria-label="Año del mapa"><span class="mono fs-5" id="yr2-out">2022</span></div>
@@ -260,7 +271,7 @@
       <!-- 5. LETRAS -->
       <section class="lesson mb-5" id="s5">
         <div class="card lesson-card">
-          <div class="lesson-head h-6"><div class="num">5</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Convivencia con poetas, escritores e historiadores</h2><small>Cinco de los siete tuvieron un vínculo verificable con el mundo literario o histórico</small></div></div>
+          <div class="lesson-head h-6"><div class="num">6</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Convivencia con poetas, escritores e historiadores</h2><small>Cinco de los siete tuvieron un vínculo verificable con el mundo literario o histórico</small></div></div>
           <div class="card-body">
             <div class="d-flex flex-wrap gap-2 mb-3" id="lit-filter"></div>
             <div class="row g-3" id="lit-grid"></div>
@@ -272,7 +283,7 @@
       <!-- 6. RETO -->
       <section class="lesson mb-5" id="s6">
         <div class="card lesson-card">
-          <div class="lesson-head h-5"><div class="num">6</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Reto: ¿cuánto recuerdas?</h2><small>Diez preguntas con pistas del contexto histórico</small></div><button class="btn btn-sm btn-light rounded-pill" id="q-restart"><i class="bi bi-arrow-repeat me-1"></i>Reiniciar</button></div>
+          <div class="lesson-head h-5"><div class="num">7</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Reto: ¿cuánto recuerdas?</h2><small>Diez preguntas con pistas del contexto histórico</small></div><button class="btn btn-sm btn-light rounded-pill" id="q-restart"><i class="bi bi-arrow-repeat me-1"></i>Reiniciar</button></div>
           <div class="card-body"><div class="row justify-content-center"><div class="col-lg-9"><div class="qbar mb-3"><div id="q-bar" style="width:0"></div></div><div id="q-box"></div></div></div></div>
         </div>
       </section>
@@ -280,7 +291,7 @@
       <!-- 7. PENDIENTES Y FUENTES -->
       <section class="lesson mb-4" id="s7">
         <div class="card lesson-card">
-          <div class="lesson-head h-8"><div class="num">7</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Pendiente de verificar y fuentes</h2><small>Lo que las fuentes no permiten afirmar todavía</small></div></div>
+          <div class="lesson-head h-8"><div class="num">8</div><div class="me-auto"><h2 class="h4 fw-bold mb-0">Pendiente de verificar y fuentes</h2><small>Lo que las fuentes no permiten afirmar todavía</small></div></div>
           <div class="card-body"><div class="row g-4"><div class="col-lg-6"><h6 class="fw-bold"><i class="bi bi-question-octagon-fill text-warning me-1"></i>Pendiente de verificar <span class="small text-muted fw-normal">(márcalos al investigarlos)</span></h6><div id="pend"></div></div>
             <div class="col-lg-6"><h6 class="fw-bold"><i class="bi bi-book-fill text-primary me-1"></i>Fuentes</h6><ul class="src-list ps-3" id="sources"></ul></div></div></div>
         </div>
@@ -551,6 +562,7 @@
       ['Ada Lovelace — Oxford DNB (MacTutor)', 'https://mathshistory.st-andrews.ac.uk/DNB/Lovelace.html'], ['Norbert Wiener — MacTutor, St Andrews', 'https://mathshistory.st-andrews.ac.uk/Biographies/Wiener_Norbert/'],
       ['Arturo Rosenblueth — Wikipedia', 'https://en.wikipedia.org/wiki/Arturo_Rosenblueth'], ['Alan Turing — Wikipedia', 'https://en.wikipedia.org/wiki/Alan_Turing'], ['Turing en Princeton — Princeton Alumni Weekly', 'https://paw.princeton.edu/article/daybreak-digital-age'],
       ['Claude Shannon — Wikipedia', 'https://en.wikipedia.org/wiki/Claude_Shannon'], ['Conferencias Macy — Wikipedia', 'https://en.wikipedia.org/wiki/Macy_conferences'], ['Kathleen Booth — Wikipedia', 'https://en.wikipedia.org/wiki/Kathleen_Booth'],
+      ['Palomilla, el carrito de Wiener — cyberneticzoo.com', 'https://cyberneticzoo.com/?p=388'], ['Teseo, el ratón de Shannon — MIT Technology Review', 'https://www.technologyreview.com/2018/12/19/138508/mighty-mouse/'], ['Behavior, Purpose and Teleology (1943), texto completo — CSULB', 'https://home.csulb.edu/~cwallis/382/readings/482/wiener.behavior.purpose.teleology.1943.pdf'], ['Nota G de Lovelace — Wikipedia', 'https://en.wikipedia.org/wiki/Note_G'], ['ENIAC — Penn Engineering', 'https://www.engineering.upenn.edu/about/history-heritage/eniac/'],
       ['Jean Bartik — Wikipedia', 'https://en.wikipedia.org/wiki/Jean_Bartik'], ['The Goldstines and “ENIAC Six” — American Philosophical Society', 'https://www.amphilsoc.org/blog/goldstines-and-eniac-six'],
       ['Del informe base: Ada Lovelace (THOCP, Wikipedia), Leo Wiener, The Tempter (Goodreads), Medigraphic, Revista de la Universidad de México (1971), Universidad de Sonora, Archivo IIE-UNAM, Biografías y Vidas, Universidad de Cambridge, King’s College, SFU (Lovelace’s objection), IEEE Spectrum, Scientific American, GMU, Computer History Museum', null]
     ];
@@ -717,7 +729,7 @@
             <div><div class="mini-lbl">Convivió con</div>${ln.slice(0, 7).map(l => `<span class="lnk-chip" data-node="${l.other}" title="${esc(ETYPE[l.type].n)}">${esc(nameOf(l.other).replace(/ \(.*\)/, ''))}</span>`).join('')}</div>
             <div class="small text-muted"><i class="bi bi-stars me-1" style="color:${p.color}"></i>${esc(p.fun)}</div>
             <div class="mt-auto d-flex gap-2 flex-wrap pt-1"><button class="btn btn-sm text-white rounded-pill" style="background:${p.color}" data-prof="${p.id}"><i class="bi bi-person-lines-fill me-1"></i>Perfil completo</button>
-              <button class="btn btn-sm btn-outline-dark rounded-pill" data-tl="${p.id}"><i class="bi bi-clock-history me-1"></i>En la línea</button></div>
+              <button class="btn btn-sm btn-outline-dark rounded-pill" data-tl="${p.id}"><i class="bi bi-clock-history me-1"></i>En la línea</button><button class="btn btn-sm btn-dark rounded-pill" data-inv="${p.id}"><i class="bi bi-box me-1"></i>Ver en 3D</button></div>
           </div></div></div>`; }).join('');
     }
     document.addEventListener('click', e => {
@@ -742,6 +754,17 @@
       bootstrap.Modal.getOrCreateInstance($('#profileModal')).show();
     }
     document.addEventListener('click', e => { const g = e.target.closest('[data-evgo]'); if (g) { bootstrap.Modal.getInstance($('#profileModal'))?.hide(); $('#s1').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => selectEv(g.dataset.evgo, true), 450); } });
+
+    /* ======================= INVENTOS EN 3D ======================= */
+    // Three.js y los modelos se descargan solo cuando la sección está por verse.
+    let visorP = null;
+    const visor3D = id => {
+      if (!visorP) visorP = Promise.all([import('../js/3d/visor.js'), import('../js/3d/precursores.js')]).then(([v, m]) => v.crearVisor($('#visor3d'), { modelos: m.modelos, inicial: id }))
+        .catch(e => { console.warn('[precursores 3D]', e); if (!$('#visor3d').children.length) $('#visor3d').innerHTML = '<div class="tip-box s-res"><i class="bi bi-exclamation-triangle-fill me-1"></i>No se pudieron cargar los modelos 3D. Revisa tu conexión y recarga la página.</div>'; return null; });
+      return visorP.then(v => { if (v && id) v.mostrar(id); return v; });
+    };
+    document.addEventListener('click', e => { const b = e.target.closest('[data-inv]'); if (b) { bootstrap.Modal.getInstance($('#profileModal'))?.hide(); visor3D(b.dataset.inv); $('#inventos').scrollIntoView({ behavior: 'smooth' }); } });
+    new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { o.disconnect(); visor3D(); } }, { rootMargin: '150px' }).observe($('#visor3d'));
 
     /* ======================= GRAFO ======================= */
     const NODES = [...PEOPLE.map(p => ({ id: p.id, main: true, r: 30, c: p.color, label: p.name.split(' ').slice(-1)[0] === 'Bartik' ? 'Bartik' : p.name.split(' ').slice(-1)[0] })), ...Object.keys(SEC).map(id => ({ id, main: false, r: 11, c: '#94a3b8', label: SEC[id][0].replace(/ \(.*\)/, '').split(' ').slice(-1)[0] }))];

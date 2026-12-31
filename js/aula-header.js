@@ -64,6 +64,7 @@
       { id: 'cibernetica', label: 'Cibernética', short: 'Cibernética', icon: 'bi-cpu', color: 'c-cib', items: [
         { label: 'Guía Taller de Cómputo', href: 'Cibernetica/taller_computo.html', icon: 'bi-pc-display' },
         { label: 'Precursores', href: 'Cibernetica/precursores.html', icon: 'bi-clock-history' },
+        { label: 'Flujo Vivo: diagramas de flujo', href: 'Cibernetica/diagramas_flujo.html', icon: 'bi-diagram-2-fill' },
         { label: 'Circuitos eléctricos', href: 'Cibernetica/circuitos.html', icon: 'bi-lightning-charge-fill' },
         { label: 'Protoboard e Interconexiones', href: 'Cibernetica/protoboard.html', icon: 'bi-grid-3x3-gap-fill' },
         { label: 'Conversiones numéricas', href: 'Cibernetica/conversiones.html', icon: 'bi-123' },
@@ -89,6 +90,8 @@
         { label: 'Tacur LibreOffice', href: 'Extras/libre_office.html', icon: 'bi-file-earmark-richtext-fill' },
         { label: 'Tacur IA Para PIA', href: 'Extras/tacur_ia-pia.html', icon: 'bi-chat-square-text-fill' },
         { label: 'Estilos Paginas Web', href: 'Extras/estilos_pagina_web.html', icon: 'bi-file-earmark-richtext-fill' },         
+        { label: 'Prompts para Word', href: 'Extras/prompts_word.html', icon: 'bi-file-earmark-word-fill' },
+        { label: 'Taller de prompts 3D', href: 'Extras/prompts_3d.html', icon: 'bi-badge-3d-fill' },
         { label: 'Laboratorio de Prompts', href: 'Extras/prompts_lab.html', icon: 'bi-chat-square-text-fill' },
         { label: 'Proyecto SILADIN: estrés', href: 'Extras/proyecto_siladin_estres.html', icon: 'bi-heart-pulse-fill' } ] },
       /* Las direcciones de este grupo viven en js/apps-gs.js y se editan en Apps_GS/administrador */

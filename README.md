@@ -15,7 +15,7 @@ El proyecto **CCH-Docs (Aula Digital)** es un entorno web interactivo de recurso
 Este archivo `README.md` constituye la **fuente oficial de especificaciones técnicas, auditoría de componentes y control de versiones archivo por archivo**. Su propósito es servir como bitácora permanente para dar seguimiento, auditar dependencias, coordinar mejoras y documentar cambios futuros con precisión.
 
 ### Métricas Generales del Repositorio
-- **Páginas HTML Totales:** 43 páginas autónomas
+- **Páginas HTML Totales:** 46 páginas autónomas
 - **Scripts Nucleares Compartidos:** 3 archivos (`js/auth-config.js`, `js/aula-header.js`, `js/aula-datos.js`)
 - **Documentos de Soporte PDF:** 5 archivos en `Cuadernillos/PDF/`
 - **Integración con Google Apps Script:** 6 aplicaciones externas integradas al menú global
@@ -52,6 +52,12 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
    - Convierte el SVG original en una escena 3D (barras, áreas, curvas, puntos y textos) que se gira con el dedo o el mouse, y se reconstruye sola cuando la página redibuja la gráfica. Al volver a 2D se muestra el SVG original intacto.
    - Excepción para páginas que son 3D por naturaleza: `<script src="../js/aula-3d.js" data-3d-precarga></script>` carga Three.js desde el inicio y lo entrega con `Aula3D.three()`. Hoy ninguna página de CCH-Docs lo usa.
    - Páginas con 3D: `Estadistica/distribucion_binomial.html` y `Estadistica/distribucion_normal.html` (`svg.ch`), `Estadistica/funcion_distribucion_probabilidad.html` (`svg.chs`) y `Estadistica/medidas_dispersion.html` (`svg.chart-svg`).
+
+5. **`js/3d/` (Modelos 3D interactivos):**
+   - `visor.js` es el visor compartido: luces, sombras, rotación, pantalla completa y vista VR. Descarga Three.js solo cuando el modelo se muestra.
+   - `precursores.js`, `protoboard.js` y `taller.js` contienen los modelos de esas páginas de Cibernética. `estudio-prompts.js` es para `Extras/prompts_3d.html`.
+
+6. **Módulos de una sola página:** `js/flujo-vivo.js` (diagramas de flujo), `js/color-binario.js` (color y música en `Cibernetica/conversiones.html`) y `js/estilos-web.js` (9 estilos y armador en `Extras/estilos_pagina_web.html`).
 
 ### 2.2 Dependencias y Librerías Externas (CDN)
 - **Bootstrap 5.3.x:** Estructura de maquetación, rejilla responsive, modales, popovers y scrollspy.
@@ -107,10 +113,13 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 37 | `Extras/guia_conamat.html` | Extras | 736.9 KB | v1.0.0 | No (Autónomo) | - | Chart.js | Estable |
 | 38 | `Extras/libre_office.html` | Extras | 113.1 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 39 | `Extras/tacur_ia-pia.html` | Extras | 31.9 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
-| 40 | `Extras/estilos_pagina_web.html` | Extras | 123.9 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
+| 40 | `Extras/estilos_pagina_web.html` | Extras | 125.1 KB | v1.1.0 | No (Autónomo) | - | - | Estable |
 | 41 | `Extras/prompts_lab.html` | Extras | 73.8 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 42 | `Extras/proyecto_siladin_estres.html` | Extras | 179.5 KB | v1.0.0 | Sí | - | - | Estable |
-| 43 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
+| 43 | `Extras/prompts_word.html` | Extras | 93.0 KB | v1.0.0 | Sí | - | - | Estable |
+| 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
+| 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
+| 46 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
 
 ---
 
@@ -330,7 +339,19 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Estructura de Secciones (`<h2>`):** ${t}
 - **Diagnóstico de Auditoría / Notas de Control:** Renderiza fórmulas con KaTeX; incluye demostraciones visuales de Euclides y Bhaskara.
 
-### Módulo: CIBERNÉTICA (9 Páginas)
+### Módulo: CIBERNÉTICA (10 Páginas)
+
+#### `Cibernetica/diagramas_flujo.html`
+- **Título en Navegador:** Flujo Vivo · Diagramas de flujo que se ejecutan
+- **Encabezado Principal (`<h1>`):** Flujo Vivo: diagramas que se ejecutan
+- **Versión:** `v1.0.0` | **Última Modificación:** `2026-12-31` | **Peso:** `27.4 KB` + `js/flujo-vivo.js` `75.7 KB`
+- **Objetivo Pedagógico:** Crear diagramas de flujo, ejecutarlos paso a paso y detectar flujos incompletos.
+- **Funcionalidades e Interactividad:** 8 símbolos arrastrables que se unen, ejecución animada con ventanas en las decisiones y entradas, variables, prueba de escritorio, revisión automática, 7 ejemplos, 3 retos, y guardar o exportar (JSON, PNG, texto y CSV).
+- **Modo estudio:** el taller llena la ventana. Se abre con el botón o con `#estudio` al final de la dirección. El menú «Ver» muestra u oculta Símbolos, Editar, Ejecución, Revisión, Guía y Prueba de escritorio.
+- **Persistencia de Estado:** localStorage `aula-flujo-vivo` (diagrama) y `aula-flujo-estudio` (paneles visibles).
+- **Seguridad / Control de Acceso:** Integrado con aula-header.js. Las instrucciones se interpretan sin `eval`.
+- **Funciones Clave en Código:** `analiza()`, `valor()`, `sentencias()`, `trazo()`, `revisa()`, `inicia()`, `sincroniza()`, `seccion()`
+- **Diagnóstico de Auditoría / Notas de Control:** Para agregar ejemplos edita `EJ`; para retos, `RETO`.
 
 #### `Cibernetica/taller_computo.html`
 - **Título en Navegador:** Taller de Cómputo · Guía interactiva
@@ -574,7 +595,17 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Estructura de Secciones (`<h2>`):** Reglas del examen, ${sec.t}, Preguntas que estuvieron mal (${bad.length} de ${ex.length}), Configuración · ${EXAMS[p].titulo}, ${EXAMS[p].titulo}
 - **Diagnóstico de Auditoría / Notas de Control:** Alineado con el sistema de cibernética para estandarizar evaluaciones en laboratorio.
 
-### Módulo: EXTRAS (6 Páginas)
+### Módulo: EXTRAS (8 Páginas)
+
+#### `Extras/prompts_3d.html`
+- **Título en Navegador:** Taller de prompts 3D
+- **Encabezado Principal (`<h1>`):** Taller de prompts 3D: del cuadro al hiperrealismo
+- **Versión:** `v1.1.0` | **Última Modificación:** `2026-12-31` | **Peso:** `120.3 KB` + `js/3d/estudio-prompts.js` `41.7 KB`
+- **Objetivo Pedagógico:** Aprender a pedir objetos 3D a una IA, de un dibujo plano a un objeto realista, y entender cuánto pesa cada mejora.
+- **Funcionalidades e Interactividad:** 38 ejemplos con vista previa, checklist que arma el prompt, medidor de peso, 12 sonidos, 28 librerías con su licencia, 18 tipos de diseño 3D, 16 páginas open source para analizar y glosario de 60 términos.
+- **Persistencia de Estado:** localStorage `aula-prompt-3d`.
+- **Seguridad / Control de Acceso:** Integrado con aula-header.js.
+- **Diagnóstico de Auditoría / Notas de Control:** Three.js se descarga solo al pasar a 3D. Los objetos están en `OBJ`.
 
 #### `Extras/guia_conamat.html`
 - **Título en Navegador:** Guía CONAMAT UNAM
@@ -615,8 +646,9 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/estilos_pagina_web.html`
 - **Título en Navegador:** Estilos de página web — Galería visual y prompts
 - **Encabezado Principal (`<h1>`):** Estilos de página web, vistos — no solo descritos.
-- **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-13 15:31` | **Peso:** `123.9 KB`
-- **Objetivo Pedagógico:** Galería visual interactiva de estilos de diseño web (Neo-brutalismo, Minimalismo editorial, Dashboard analítico, Revista científica, Terminal/Retro) con sus respectivos prompts para generación asistida por IA.
+- **Versión:** `v1.1.0` | **Última Modificación:** `2026-12-31` | **Peso:** `125.1 KB` + `js/estilos-web.js` `63.0 KB`
+- **Armador (v1.1.0):** construye una página real con 12 plantillas, 29 elementos, 14 animaciones, 11 familias de iconos y 25 librerías para el prompt. Se guarda en localStorage `aula-estilos-armador`.
+- **Objetivo Pedagógico:** Galería visual interactiva con 24 estilos de diseño web y sus respectivos prompts para generación asistida por IA.
 - **Funcionalidades e Interactividad:** Previsualizador interactivo de estilos con posibilidad de inyectar prompt propio, tabla comparativa de ventajas y casos de uso, generador de prompts optimizados para Google Gemini / Claude para auditoría y validación de interfaces.
 - **Persistencia de Estado:** Sin persistencia local.
 - **Seguridad / Control de Acceso:** Acceso libre.
@@ -635,6 +667,18 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Funciones Clave en Código:** `renderManuals()`, `renderResult()`, `renderProgress()`, `renderMemory()`, `init()`, `renderModal()`, `renderAll()`
 - **Estructura de Secciones (`<h2>`):** Analiza tu prompt, Tu progreso, Manuales, Memoria
 - **Diagnóstico de Auditoría / Notas de Control:** Paleta UNAM (azul #00205B y oro #E8A900). No contiene <div id='app-header'></div> en el DOM.
+
+#### `Extras/prompts_word.html`
+- **Título en Navegador:** Prompts para documentos Word · Aula Digital
+- **Encabezado Principal (`<h1>`):** Prompts para documentos Word
+- **Versión:** `v1.0.0` | **Última Modificación:** `2026-12-31` | **Peso:** `93.0 KB`
+- **Objetivo Pedagógico:** Enseñar a pedir a una IA documentos de Word con estructura real (estilos, índice, campos, tablas y ecuaciones nativas).
+- **Funcionalidades e Interactividad:** Constructor de prompt con checklist de 52 elementos, 17 plantillas que se copian o se cargan en el constructor, hoja interactiva, bibliotecas con código de ejemplo, lista de revisión, mensajes de corrección y diccionario con buscador.
+- **Persistencia de Estado:** El prompt en curso se guarda en localStorage (`aula-prompt-word`).
+- **Seguridad / Control de Acceso:** Integrado con aula-header.js.
+- **Funciones Clave en Código:** `prompt()`, `extra()`, `calcula()`, `pinta()`, `cfg()`, `cards()`, `detalle()`, `dic()`
+- **Estructura de Secciones (`<h2>`):** La idea, Constructor, Plantillas, Anatomía, Cómo pedirlo, Bibliotecas, Revisa y corrige, Qué IA usar, Diccionario, Fuentes
+- **Diagnóstico de Auditoría / Notas de Control:** Para agregar elementos edita `GRUPOS`; para agregar plantillas, `PLANT`. Las versiones de bibliotecas y la tabla de IA se consultaron el 2026-12-31 y conviene revisarlas.
 
 #### `Extras/proyecto_siladin_estres.html`
 - **Título en Navegador:** Proyectos SILADIN · CCH Oriente
@@ -685,7 +729,7 @@ Durante la inspección de los 43 archivos se identificaron hallazgos clave que d
 
 ### 7.1 Hallazgos Identificados
 1. **Disparidad en la Cabecera Global (`js/aula-header.js`):**
-   - 25 páginas tienen integrado el header global con `#app-header`, `js/auth-config.js` y `js/aula-header.js`.
+   - 28 páginas tienen integrado el header global con `#app-header`, `js/auth-config.js` y `js/aula-header.js`.
    - Las 8 páginas de `Programas_2024/` utilizan su propia barra `.pbar` y no incluyen un botón directo para regresar al `index.html` general.
    - Los 2 `Cuadernillos/` utilizan una arquitectura de aplicación independiente con riel lateral (`.rail`), idónea para lectura inmersiva.
    - Las páginas de evaluación (`Cibernetica/examenes_cibernetica.html`, `Estadistica/examenes_estadistica.html`) omiten deliberadamente el header para mantener un entorno de examen seguro y cronometrado.
@@ -725,13 +769,20 @@ Solicitud de Cambio:
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
 
-- **v2.1.0 (31-Dic-2026):** auditoría de carga.
-  - Fuente de íconos recortada a los 652 íconos que usa el sitio: de 127 KB a 40 KB (`libs/bootstrap-icons-1.11.3-aula/`). Todas las páginas usan esta versión.
-  - Un solo Bootstrap 5.3.3 en todo el sitio (antes 5.3.2 y 5.3.3) y su CSS recortado: de 227 KB a 153 KB (`libs/bootstrap-5.3.3-aula/`).
-  - KaTeX, Chart.js, SweetAlert2, Leaflet, html2canvas y confetti salen de `<head>` en 8 páginas, para que se pinten antes de descargarlas.
-  - Cuadernillos, programas y paquete de Cibernética II usan fuentes servidas desde el sitio (`libs/fuentes-aula/`), sin conectarse a Google. Las fórmulas de los cuadernillos se dibujan al terminar de leer la página, sin esperar a las fuentes.
-  - El código de `cuadernillo_estadistica1`, `cuadernillo_estadistica2` y `cibernetica-computacion2` pasa a su propio `.js` junto al HTML, para que el navegador lo guarde.
-  - Nuevo `sw.js` + `js/sw-registro.js`: la segunda visita toma librerías, estilos y fuentes del equipo.
+- **v2.1.0 (31-Dic-2026):**
+  - **Auditoría de carga:**
+    - Fuente de íconos recortada a los 652 íconos que usa el sitio: de 127 KB a 40 KB (`libs/bootstrap-icons-1.11.3-aula/`). Todas las páginas usan esta versión.
+    - Un solo Bootstrap 5.3.3 en todo el sitio (antes 5.3.2 y 5.3.3) y su CSS recortado: de 227 KB a 153 KB (`libs/bootstrap-5.3.3-aula/`).
+    - KaTeX, Chart.js, SweetAlert2, Leaflet, html2canvas y confetti salen de `<head>` en 8 páginas, para que se pinten antes de descargarlas.
+    - Cuadernillos, programas y paquete de Cibernética II usan fuentes servidas desde el sitio (`libs/fuentes-aula/`), sin conectarse a Google. Las fórmulas de los cuadernillos se dibujan al terminar de leer la página, sin esperar a las fuentes.
+    - El código de `cuadernillo_estadistica1`, `cuadernillo_estadistica2` y `cibernetica-computacion2` pasa a su propio `.js` junto al HTML, para que el navegador lo guarde.
+    - Nuevo `sw.js` + `js/sw-registro.js`: la segunda visita toma librerías, estilos y fuentes del equipo.
+  - **Páginas y contenido nuevos:**
+    - Páginas nuevas: `Cibernetica/diagramas_flujo.html` (Flujo Vivo, con modo estudio), `Extras/prompts_3d.html` (con tipos de diseño 3D, páginas open source y nomenclatura) y `Extras/prompts_word.html`. Usan las librerías completas, no los recortes.
+    - Modelos 3D interactivos en Precursores, Protoboard y Taller de Cómputo, con carga al mostrarse.
+    - `Cibernetica/conversiones.html`: sección 7, un byte leído como letra, color y música.
+    - `Extras/estilos_pagina_web.html`: 9 estilos más y un armador de páginas.
+    - Fuente de íconos regenerada con los que usan estas páginas: de 652 a 692 íconos.
 
 - **v2.0.0 (31-Dic-2026):**
   - Las páginas de la raíz pasan a `Matematicas/`, `Cibernetica/` y `Estadistica/`, y los scripts compartidos a `js/`. En la raíz solo quedan `index.html` y `404.html`.

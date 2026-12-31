@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de prompts 3D · Aula Digital</title>
+<meta name="description" content="Arma el prompt de un elemento 3D con un checklist y mira cómo cambia: del cuadro 2D al cubo, las sombras, el detalle y el hiperrealismo.">
+<link href="../libs/bootstrap-5.3.3/bootstrap.min.css" rel="stylesheet">
+<link href="../libs/bootstrap-icons-1.11.3/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--c1:#e03131;--c2:#1c7ed6;--c3:#2f9e44;--c4:#f08c00;--c5:#7048e8;--p1:#fdeaea;--p2:#e7f1fb;--p3:#e6f6ea;--p4:#fff4e0;--p5:#efeafc;
+--ink:#0f172a;--ink2:#1e293b;--text:#334155;--muted:#56637a;--line:#e2e8f0;--shadow-sm:0 4px 10px rgba(15,23,42,.06);--shadow-md:0 10px 25px rgba(15,23,42,.12);--shadow-lg:0 18px 40px rgba(15,23,42,.18)}
+html{scroll-padding-top:120px}
+body{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1e293b;background:#fff}
+:focus-visible{outline:3px solid #f08c00!important;outline-offset:2px}
+#app-header{position:sticky;top:0;z-index:1050}
+.app-navbar{background:linear-gradient(90deg,#0f172a,#1e293b);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:1050}
+.app-navbar .dropdown-menu{border:0;border-radius:14px;box-shadow:var(--shadow-lg);padding:.5rem}
+.app-navbar .dropdown-item{border-radius:8px;padding:.5rem .8rem}
+.app-navbar .dropdown-item.active{background:#1c7ed6}
+.hero-header{background:linear-gradient(135deg,#0f172a,#1e293b 60%,#334155);color:#fff;border-bottom:5px solid #e8590c;box-shadow:var(--shadow-md);padding:2.6rem 0 2.2rem;overflow:hidden}
+.hero-header h1{font-weight:800;font-size:clamp(1.7rem,4vw,2.6rem);text-wrap:balance}
+.hero-header p{max-width:46rem;color:#dbe4f0}
+/* Cubo del encabezado: solo CSS */
+.cubo{--l:120px;width:var(--l);height:var(--l);position:relative;transform-style:preserve-3d;animation:gira 14s linear infinite;margin:2.2rem auto}
+.cubo i{position:absolute;inset:0;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;font:800 1.3rem 'Segoe UI',Arial;font-style:normal;color:#fff}
+.cubo i:nth-child(1){transform:translateZ(60px);background:#e8590ccc}.cubo i:nth-child(2){transform:rotateY(90deg) translateZ(60px);background:#1c7ed6cc}.cubo i:nth-child(3){transform:rotateY(180deg) translateZ(60px);background:#2f9e44cc}.cubo i:nth-child(4){transform:rotateY(-90deg) translateZ(60px);background:#7048e8cc}.cubo i:nth-child(5){transform:rotateX(90deg) translateZ(60px);background:#f08c00cc}.cubo i:nth-child(6){transform:rotateX(-90deg) translateZ(60px);background:#0c8599cc}
+@keyframes gira{from{transform:rotateX(-24deg) rotateY(0)}to{transform:rotateX(-24deg) rotateY(360deg)}}
+.sec-nav{position:sticky;top:56px;z-index:1020;background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.sec-nav .in{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;padding:.45rem 0}
+.sec-nav a{white-space:nowrap;text-decoration:none;color:var(--text);font-weight:600;font-size:.9rem;padding:.35rem .8rem;border-radius:999px}
+.sec-nav a:hover{background:var(--p4)} .sec-nav a.on{background:var(--ink2);color:#fff}
+section{padding-top:2.4rem}
+.sec-h{display:flex;gap:.9rem;align-items:center;margin-bottom:1rem}
+.sec-h>span{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#c2410c,#e8590c)}
+.sec-h h2{font-size:1.5rem;font-weight:800;margin:0} .sec-h p{margin:0;color:var(--muted)}
+.panel{background:#fff;border-radius:16px;box-shadow:var(--shadow-sm);border:1px solid var(--line);padding:1.1rem}
+.intro-box{background:var(--p5);border-left:5px solid var(--c5);border-radius:14px;padding:1rem 1.1rem}
+.tip-box{background:var(--p4);border-left:5px solid var(--c4);border-radius:14px;padding:.9rem 1.1rem}
+.k1{--k:var(--c1);--kp:var(--p1)}.k2{--k:var(--c2);--kp:var(--p2)}.k3{--k:var(--c3);--kp:var(--p3)}.k4{--k:var(--c4);--kp:var(--p4)}.k5{--k:var(--c5);--kp:var(--p5)}
+/* Escalera */
+.esc{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.4rem;align-items:end}
+.esc button{border:0;border-radius:12px 12px 0 0;background:var(--kp);color:#1e293b;border-top:5px solid var(--k);font-weight:700;font-size:.82rem;padding:.55rem .3rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;height:calc(4.6rem + var(--n)*.55rem);transition:background .2s,color .2s}
+.esc button i{font-size:1.2rem;color:var(--k)} .esc button.on{background:var(--k);color:#fff} .esc button.on i{color:#fff}
+.k4.on,.esc .k4.on{background:#b45309!important}
+/* Checklist */
+.grp{background:#fff;border:1px solid var(--line);border-left:6px solid var(--k);border-radius:14px;margin-bottom:.7rem;box-shadow:var(--shadow-sm)}
+.grp>summary{list-style:none;cursor:pointer;padding:.75rem 1rem;display:flex;align-items:center;gap:.7rem;font-weight:700}
+.grp>summary::-webkit-details-marker{display:none} .grp>summary .bi:first-child{color:var(--k);font-size:1.15rem}
+.grp>summary .ct{margin-left:auto;font-size:.8rem;font-weight:700;background:var(--kp);border-radius:999px;padding:.15rem .6rem}
+.grp>summary .ar{transition:transform .2s} .grp[open]>summary .ar{transform:rotate(180deg)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.1rem .7rem;padding:.55rem 1rem;border-top:1px solid var(--line);align-items:center}
+.it input{width:1.2rem;height:1.2rem;margin:0} .it label{font-weight:600;cursor:pointer} .it .w{font-size:.82rem;color:var(--muted);display:block;font-weight:400}
+.it.si{background:var(--kp)} .co{font-size:.74rem;font-weight:700;white-space:nowrap;color:#475569;text-align:right}
+.solo{font-size:.68rem;font-weight:700;color:#5b21b6;background:var(--p5);border-radius:999px;padding:.05rem .5rem;margin-left:.35rem}
+/* Previsualización */
+.sticky-p{position:sticky;top:112px}
+#visor{position:relative;height:330px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+#visor canvas{position:absolute;inset:0;transition:opacity .35s} #visor .plano{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .35s} #visor .plano svg{width:min(58%,210px)}
+#visor.tresd .plano{opacity:0;pointer-events:none} #visor:not(.tresd) canvas{opacity:0;pointer-events:none}
+#estado{position:absolute;left:.6rem;bottom:.6rem;background:rgba(15,23,42,.85);color:#fff;border-radius:999px;padding:.2rem .8rem;font-size:.76rem;font-weight:600;max-width:calc(100% - 1.2rem)}
+.pr{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;font:.82rem/1.55 Consolas,'Courier New',monospace;margin:0;overflow:auto}
+#out{height:min(34vh,320px)} #out .nv{background:#1d4ed8;border-radius:4px;box-shadow:0 0 0 2px #1d4ed8}
+.meter{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden} .meter>i{display:block;height:100%;transition:width .3s,background .3s}
+.dato{background:#f8fafc;border-radius:10px;padding:.35rem .6rem;font-size:.78rem;color:var(--muted)} .dato b{display:block;color:var(--ink2);font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem} .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.3rem .85rem;font-weight:600;font-size:.88rem} .chip.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+/* Galería */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:1rem}
+.gc{background:#fff;border:1px solid var(--line);border-top:5px solid var(--k);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.gc:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.gv{aspect-ratio:360/250;background:#fff;border-bottom:1px solid var(--line);display:grid;place-items:center;overflow:hidden} .gv svg{width:46%} .gv img{width:100%;height:100%;object-fit:cover;animation:ap .4s} @keyframes ap{from{opacity:0}}
+.gb{padding:.8rem .9rem;display:flex;flex-direction:column;gap:.35rem;flex:1;font-size:.88rem} .gb b{font-size:1.02rem} .gb .li{font-size:.76rem;font-weight:700;color:#475569}
+/* Tipos y glosario */
+.gal-t{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))} .gal-t .gv{aspect-ratio:200/130} .gal-t .gv svg{width:100%;height:100%} .gc[hidden],.glo>[hidden]{display:none}
+.en{font-size:.8rem;font-weight:600;font-style:italic;color:var(--muted)} .gb .et{font-size:inherit;color:var(--ink2)}
+.cp{animation:capa 5s ease-in-out infinite alternate} @keyframes capa{from{transform:translateX(calc(var(--d)*-1))}to{transform:translateX(var(--d))}}
+.glo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:.7rem;margin:0} .glo>div{border:1px solid var(--line);border-left:5px solid var(--k);border-radius:12px;padding:.6rem .8rem;background:#fff} .glo dt{font-size:1rem} .glo dd{margin:.15rem 0 0;font-size:.9rem}
+/* Sonidos */
+.son{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.7rem}
+.so{background:#fff;border:1px solid var(--line);border-left:5px solid var(--k);border-radius:14px;padding:.6rem .7rem;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem;align-items:center;font-size:.84rem} .so b{display:block;font-size:.95rem}
+.so button{width:42px;height:42px;border-radius:50%;border:0;background:var(--k);color:#fff;font-size:1.1rem;display:grid;place-items:center} .so .k4,.so button.osc{background:#b45309} .so input{width:1.2rem;height:1.2rem}
+#onda{width:100%;height:84px;background:#0f172a;border-radius:12px;display:block}
+/* Tablas */
+.tb{border-radius:14px;overflow-x:auto;border:1px solid var(--line);background:#fff} .tb table{margin:0;min-width:760px;font-size:.92rem} .tb thead th{background:var(--ink2);color:#fff;position:sticky;top:0} .tb tbody tr:nth-child(even) td{background:#f8fafc} .tb td input{width:1.15rem;height:1.15rem}
+.lic{border-radius:999px;padding:.1rem .6rem;font-weight:700;font-size:.78rem;white-space:nowrap} .l-ok{background:var(--p3);color:#1b5e2b} .l-ojo{background:var(--p4);color:#7c3a00} .l-no{background:var(--p1);color:#a61e1e}
+.src li{margin-bottom:.4rem;overflow-wrap:anywhere}
+#avisos{width:max-content;max-width:92vw;text-align:center;position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:.55rem 1.2rem;font-weight:600;box-shadow:var(--shadow-lg);z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s} #avisos.on{opacity:1}
+@media(max-width:991.98px){.sticky-p{position:static} .prev{position:sticky;top:104px;z-index:5} #visor{height:250px} .esc{grid-template-columns:repeat(4,minmax(0,1fr))} .esc button{height:auto;border-radius:12px} .cubo{--l:120px;margin:1.6rem auto .4rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.cubo{transform:rotateX(-24deg) rotateY(35deg)}}
+@media print{#app-header,.sec-nav,.btn,#avisos,#visor{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app-header"></div>
+<header class="hero-header"><div class="container"><div class="row align-items-center">
+  <div class="col-lg-8"><h1><i class="bi bi-badge-3d-fill me-2"></i>Taller de prompts 3D: del cuadro al hiperrealismo</h1>
+  <p class="lead mb-3">Marca una casilla y mira qué cambia: el dibujo plano se vuelve cubo, recibe luz, proyecta sombra y termina pareciendo real. El prompt se escribe solo.</p>
+  <a class="btn btn-warning fw-bold rounded-pill px-4 me-2 mb-2" href="#constructor">Armar mi prompt</a>
+  <a class="btn btn-outline-light fw-bold rounded-pill px-4 mb-2" href="#ejemplos">Ver los ejemplos</a></div>
+  <div class="col-lg-4" aria-hidden="true"><div class="cubo"><i>2D</i><i>3D</i><i>luz</i><i>sombra</i><i>color</i><i>real</i></div></div>
+</div></div></header>
+<nav class="sec-nav" aria-label="Secciones"><div class="container in">
+  <a href="#idea">La idea</a><a href="#constructor">Constructor</a><a href="#ejemplos">Ejemplos</a><a href="#tipos">Tipos</a><a href="#paginas">Páginas</a><a href="#sonidos">Sonidos</a><a href="#librerias">Librerías</a><a href="#rendimiento">Rendimiento</a><a href="#correcciones">Correcciones</a><a href="#nomenclatura">Nomenclatura</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+
+<main class="container pb-5">
+<section id="idea"><div class="sec-h"><span>1</span><div><h2>El realismo se arma por capas</h2></div></div>
+  <div class="intro-box mb-3">Pedir «hazlo hiperrealista» no le dice nada concreto a la IA. Lo que se ve real es la suma de <b>forma, luz, sombra, material y reflejos</b>. Aquí pides cada capa por su nombre y compruebas antes de copiar.</div>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="panel h-100"><b>1. Elige un objeto</b><p class="mb-0 mt-1">Hay <span class="nobj"></span> ejemplos. Cada uno empieza como dibujo plano.</p></div></div>
+    <div class="col-md-4"><div class="panel h-100"><b>2. Marca casillas</b><p class="mb-0 mt-1">La vista cambia en el momento y el texto nuevo se resalta en el prompt.</p></div></div>
+    <div class="col-md-4"><div class="panel h-100"><b>3. Cuida el peso</b><p class="mb-0 mt-1">Entre más pides, más tarda en cargar. El medidor te dice cuánto suma cada cosa.</p></div></div>
+  </div>
+</section>
+
+<section id="constructor"><div class="sec-h"><span>2</span><div><h2>Constructor de prompt</h2><p>Sube la escalera o marca casillas sueltas. Tu avance se guarda en este navegador.</p></div></div>
+  <div class="esc mb-3" id="escalera" role="group" aria-label="Niveles de realismo"></div>
+  <div class="row g-4">
+    <div class="col-lg-6 order-2 order-lg-1">
+      <div class="panel mb-3"><div class="row g-3">
+        <div class="col-sm-8"><label class="form-label fw-bold" for="obj">Objeto</label><select class="form-select" id="obj"></select></div>
+        <div class="col-sm-4"><label class="form-label fw-bold" for="color">Color</label><input type="color" class="form-control form-control-color w-100" id="color" value="#1c7ed6"></div>
+        <div class="col-12"><label class="form-label fw-bold" for="uso">¿Para qué lo quieres?</label><input class="form-control" id="uso" maxlength="200" placeholder="Ej.: explicar el volumen a alumnos de bachillerato"></div>
+        <div class="col-sm-6"><label class="form-label fw-bold" for="motor">Librería principal</label><select class="form-select" id="motor"></select></div>
+        <div class="col-sm-6"><label class="form-label fw-bold" for="modo">Cómo entregarlo a la IA</label><select class="form-select" id="modo"><option value="uno">Un solo mensaje</option><option value="etapas">Por etapas (recomendado si pides mucho)</option></select></div>
+      </div><p class="small text-secondary mb-0 mt-2" id="motorTxt"></p><div class="small mt-2" id="estilos"></div></div>
+      <div id="lista"></div>
+    </div>
+    <div class="col-lg-6 order-1 order-lg-2"><div class="sticky-p"><div class="panel">
+      <div class="prev bg-white"><div id="visor"><div class="plano"></div><div id="estado" role="status">Dibujo 2D · 0 KB</div></div></div>
+      <div class="d-flex justify-content-between small fw-bold mt-3 mb-1"><span>Peso de lo que pides</span><span id="pesoT"></span></div>
+      <div class="meter" role="progressbar" aria-label="Peso de lo que pides" aria-valuemin="0" aria-valuemax="100" id="met"><i></i></div>
+      <p class="small mt-1 mb-2" id="nota"></p>
+      <div class="row g-2 mb-3" id="datos"></div>
+      <div class="d-flex justify-content-between align-items-center mb-1"><b>Tu prompt</b><span class="small text-secondary" id="cuenta"></span></div>
+      <pre class="pr" id="out" tabindex="0" aria-label="Prompt generado"></pre>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-primary fw-bold rounded-pill px-4" id="copiar"><i class="bi bi-clipboard me-1"></i>Copiar</button>
+        <button class="btn btn-outline-primary fw-bold rounded-pill" id="bajar"><i class="bi bi-download me-1"></i>Descargar .txt</button>
+        <button class="btn btn-outline-primary fw-bold rounded-pill" id="foto"><i class="bi bi-image me-1"></i>Guardar imagen</button>
+        <button class="btn btn-outline-secondary fw-bold rounded-pill" id="limpiar">Empezar de nuevo</button>
+      </div>
+      <p class="small text-secondary mb-0 mt-2">Tip: adjunta la imagen a la IA junto con el prompt. Una referencia visual aclara más que diez adjetivos.</p>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="ejemplos"><div class="sec-h"><span>3</span><div><h2><span class="nobj"></span> ejemplos con su prompt</h2><p>Cambia el nivel para ver a todos en 2D, con volumen o realistas. Copia el prompt o ábrelo en el constructor.</p></div></div>
+  <div class="d-flex flex-wrap gap-2 mb-2 align-items-center"><b>Nivel:</b><div class="chips" id="nivelG" role="group" aria-label="Nivel de la galería"></div></div>
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><b>Tema:</b><div class="chips" id="filtros" role="group" aria-label="Tema"></div><input type="search" class="form-control" style="max-width:15rem" id="busca" placeholder="Buscar ejemplo" aria-label="Buscar ejemplo"></div>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section id="tipos"><div class="sec-h"><span>4</span><div><h2>Tipos de diseño 3D</h2><p>Un estilo no es una sola decisión: combinas una cámara, una construcción y un acabado.</p></div></div>
+  <div class="intro-box mb-3"><b>Por ejemplo: isométrico + low poly + caricatura.</b> Isométrico dice desde dónde se mira, low poly dice cómo está hecho el modelo y caricatura dice cómo se pinta. Elige uno de cada grupo y se suma a tu prompt. Los de construcción y acabado muestran casi siempre la misma esfera, para que los compares.</div>
+  <div class="chips mb-3" id="fTip" role="group" aria-label="Grupo de estilos"></div>
+  <div class="gal gal-t" id="tip"></div>
+  <p class="small text-secondary mt-2 mb-0">Los dibujos son esquemas hechos por código. El estilo se agrega al texto del prompt; la vista previa del constructor no cambia de estilo.</p>
+</section>
+
+<section id="paginas"><div class="sec-h"><span>5</span><div><h2>Páginas 3D open source para analizar</h2><p>Ábrelas, úsalas y luego lee cómo están hechas. Enlaces y licencias revisados el 31 de diciembre de 2026.</p></div></div>
+  <div class="row g-3" id="pags"></div>
+  <div class="tip-box mt-3"><b>Que el código sea abierto no siempre incluye los modelos.</b> Antes de copiar algo, abre el archivo LICENSE del repositorio y revisa también de dónde salen los modelos, las imágenes y la música. Para aprender, vuelve a construirlo con tus propias piezas.</div>
+  <h3 class="h5 fw-bold mt-4">Cómo analizar una página en 6 pasos</h3>
+  <ol class="mb-3"><li><b>Mira:</b> ¿qué cámara, construcción y acabado usa? Nómbralos con la sección 4.</li><li><b>Toca:</b> ¿qué puedes mover y cómo te avisa la página que se puede?</li><li><b>Mide:</b> abre las herramientas del navegador (F12), pestaña Red o Network, y recarga. ¿Cuánto descarga?</li><li><b>Busca la librería:</b> en el repositorio abre <code>package.json</code> o el <code>importmap</code> del HTML.</li><li><b>Sigue la escena:</b> busca <code>Camera</code>, <code>Light</code>, <code>Material</code> y <code>Loader</code> en el código.</li><li><b>Rehaz una sola pieza:</b> elige un objeto y pídelo con el constructor de esta página.</li></ol>
+  <button type="button" class="btn btn-outline-primary fw-bold rounded-pill" id="copiaAn"><i class="bi bi-clipboard me-1"></i>Copiar prompt para analizar una página</button>
+</section>
+
+<section id="sonidos"><div class="sec-h"><span>6</span><div><h2>Sonidos</h2><p>Se generan aquí mismo con la Web Audio API: no descargan ningún archivo. Marca los que quieras en tu prompt.</p></div></div>
+  <canvas id="onda" class="mb-3" width="1200" height="168" role="img" aria-label="Forma de la onda del sonido que suena"></canvas>
+  <div class="d-flex align-items-center gap-2 mb-3 flex-wrap"><label for="vol" class="fw-bold">Volumen</label><input type="range" class="form-range" style="max-width:220px" id="vol" min="0" max="100" value="50"></div>
+  <div class="son mb-3" id="son"></div>
+  <div class="tip-box"><b>El navegador no deja sonar una página hasta que la persona toca algo.</b> Pide siempre que el audio arranque con un clic, que haya un botón de silencio y que nada importante dependa solo del sonido.</div>
+</section>
+
+<section id="librerias"><div class="sec-h"><span>7</span><div><h2>Librerías para 3D, sonido y animación</h2><p>Marca las que quieras sumar al prompt. El peso es el archivo comprimido (gzip) que medí el 31 de diciembre de 2026.</p></div></div>
+  <div class="chips mb-3" id="fLib" role="group" aria-label="Tipo de librería"></div>
+  <div class="tb"><table class="table align-middle"><thead><tr><th>Usar</th><th>Librería</th><th>Para qué</th><th>Licencia</th><th class="text-end">Peso</th><th>Ten en cuenta</th></tr></thead><tbody id="libs"></tbody></table></div>
+  <h3 class="h5 fw-bold mt-4">Modelos, texturas y sonidos ya hechos</h3>
+  <div class="row g-3" id="recursos"></div>
+</section>
+
+<section id="rendimiento"><div class="sec-h"><span>8</span><div><h2>¿Por qué tarda en cargar?</h2><p>Hay dos costos distintos: lo que se descarga y lo que la tarjeta gráfica dibuja en cada cuadro.</p></div></div>
+  <div class="tb mb-3"><table class="table"><thead><tr><th>Lo que pides</th><th>Qué cuesta</th><th>Cómo pedirlo mejor</th></tr></thead><tbody>
+    <tr><td>Más librerías</td><td>Descarga</td><td>Usa una sola librería 3D y cárgala solo cuando el elemento se vea en pantalla.</td></tr>
+    <tr><td>Texturas grandes</td><td>Descarga y memoria</td><td>1024 px bastan para casi todo. Pide formato WebP o KTX2, o texturas dibujadas por código.</td></tr>
+    <tr><td>Modelos .glb</td><td>Descarga</td><td>Comprímelos con Draco o Meshopt.</td></tr>
+    <tr><td>Sombras</td><td>Cada luz con sombra dibuja la escena otra vez; una luz puntual, seis veces</td><td>Una sola luz con sombra; las demás, sin ella.</td></tr>
+    <tr><td>Vidrio con refracción</td><td>Los objetos opacos se dibujan una segunda vez</td><td>Úsalo en una pieza, no en todas.</td></tr>
+    <tr><td>Muchos objetos iguales</td><td>Una llamada de dibujo por objeto</td><td>Pide <code>InstancedMesh</code>: miles de copias en una sola llamada.</td></tr>
+    <tr><td>Pantallas de alta densidad</td><td>Con densidad 3 se dibujan 9 veces más píxeles que con 1</td><td>Limita <code>setPixelRatio</code> a 2 y bájalo si el equipo va lento.</td></tr>
+  </tbody></table></div>
+  <div class="tip-box"><b>Regla práctica:</b> si el medidor pasa a rojo, usa el modo «Por etapas». La IA se equivoca menos cuando construye una capa, la revisas y luego pides la siguiente.</div>
+</section>
+
+<section id="correcciones"><div class="sec-h"><span>9</span><div><h2>Pídelo bien: correcciones frecuentes</h2></div></div>
+  <div class="tb mb-3"><table class="table"><thead><tr><th>Se suele decir</th><th>Conviene decir</th><th>Por qué</th></tr></thead><tbody>
+    <tr><td>«Hazlo hiperrealista»</td><td>«Material PBR con rugosidad 0.3, mapa de entorno, sombra suave y mapeo de tonos»</td><td>El realismo no es un botón: son capas con nombre y valor.</td></tr>
+    <tr><td>«Con sombras»</td><td>«Una luz direccional que proyecte sombra y un piso que la reciba»</td><td>Sin un piso que la reciba, la sombra no se ve.</td></tr>
+    <tr><td>«En 3D» (para una tarjeta)</td><td>«Con transformaciones 3D de CSS»</td><td>No necesitas una librería: el navegador ya lo hace con 0 KB.</td></tr>
+    <tr><td>«Con la librería tre.js»</td><td>«Con Three.js versión 0.188»</td><td>Si no fijas la versión, la IA mezcla código viejo y nuevo.</td></tr>
+    <tr><td>«Es gratis, así que es libre»</td><td>Revisa la licencia de cada librería</td><td>GSAP es gratuita, pero con licencia propia. ScrollReveal y Typed.js son GPL.</td></tr>
+    <tr><td>«En realidad virtual»</td><td>«Con WebXR y vista normal si no hay visor»</td><td>Hace falta un visor compatible y una página servida por HTTPS.</td></tr>
+  </tbody></table></div>
+  <h3 class="h5 fw-bold">Ideas para llevarlo más lejos</h3>
+  <ul class="mb-0"><li><b>Pide un dato que cambie la forma.</b> Un cubo que crece con el volumen enseña más que un cubo que solo gira.</li><li><b>Pide un modo «¿qué pasa si…?».</b> Quitar la gravedad, invertir la polaridad o detener un engrane.</li><li><b>Pide una medida real.</b> «Taza de 9.5 cm de alto» da mejores proporciones que «una taza bonita».</li><li><b>Pide que se pueda usar sin ratón.</b> Flechas para girar, botones con nombre y una descripción en texto.</li><li><b>Corrige con una foto y una sola queja a la vez.</b> «El asa está muy delgada» funciona mejor que «no me gusta».</li></ul>
+</section>
+
+<section id="nomenclatura"><div class="sec-h"><span>10</span><div><h2>Nomenclatura: cómo se llama cada cosa</h2><p><span id="nglos"></span> términos con su nombre en inglés, que es el que verás en el código y en los programas.</p></div></div>
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><div class="chips" id="fGlo" role="group" aria-label="Tema del glosario"></div><input type="search" class="form-control" style="max-width:15rem" id="bGlo" placeholder="Buscar término" aria-label="Buscar término"></div>
+  <dl class="glo" id="glo"></dl><p class="mb-0" id="gloNo" role="status" hidden>No hay términos con esa búsqueda.</p>
+  <h3 class="h5 fw-bold mt-4">Cómo nombrar piezas y archivos</h3>
+  <p>No hay una norma única. Esta es una convención sencilla: minúsculas, sin acentos ni espacios, y de lo general a lo particular.</p>
+  <div class="tb"><table class="table"><thead><tr><th>Qué nombras</th><th>Patrón</th><th>Ejemplo</th><th>Para qué sirve</th></tr></thead><tbody>
+    <tr><td>Pieza</td><td><code>objeto_parte</code></td><td><code>taza_asa</code></td><td>Puedes pedir «cambia solo <code>taza_asa</code>».</td></tr>
+    <tr><td>Pieza repetida</td><td><code>objeto_parte_número</code></td><td><code>mesa_pata_01</code></td><td>Se ordenan bien y no se confunden.</td></tr>
+    <tr><td>Lado</td><td><code>_izq</code> · <code>_der</code></td><td><code>robot_brazo_izq</code></td><td>Es la izquierda del objeto, no la de quien lo mira.</td></tr>
+    <tr><td>Material</td><td><code>mat_material</code></td><td><code>mat_ceramica</code></td><td>Varias piezas comparten el mismo material.</td></tr>
+    <tr><td>Textura</td><td><code>objeto_mapa</code></td><td><code>taza_basecolor</code>, <code>taza_normal</code>, <code>taza_roughness</code></td><td>El final dice qué mapa es y dónde se conecta.</td></tr>
+    <tr><td>Nivel de detalle</td><td><code>objeto_lod0</code></td><td><code>arbol_lod0</code>, <code>arbol_lod1</code></td><td>El 0 es el más detallado.</td></tr>
+    <tr><td>Animación</td><td><code>objeto_acción</code></td><td><code>puerta_abrir</code></td><td>El código la llama por su nombre.</td></tr>
+    <tr><td>Archivo final</td><td><code>objeto_v01.glb</code></td><td><code>taza_v02.glb</code></td><td>Conservas la versión anterior.</td></tr>
+  </tbody></table></div>
+  <div class="tip-box mt-3"><b>Ejes y medidas:</b> en Three.js y en glTF, <b>X</b> es a lo ancho, <b>Y</b> es hacia arriba y <b>Z</b> es la profundidad. glTF mide en metros. En Blender, en cambio, el eje que apunta hacia arriba es <b>Z</b>; su exportador a glTF hace la conversión.</div>
+</section>
+
+<section id="fuentes"><div class="sec-h"><span>11</span><div><h2>Fuentes</h2></div></div>
+  <ul class="src">
+    <li>Licencias y versiones: registro de npm (<a href="https://www.npmjs.com/" target="_blank" rel="noopener">npmjs.com</a>). Los pesos se midieron comprimiendo el archivo que sirve <a href="https://www.jsdelivr.com/" target="_blank" rel="noopener">jsDelivr</a>. Consulta: 31 de diciembre de 2026.</li>
+    <li>Documentación de <a href="https://threejs.org/docs/" target="_blank" rel="noopener">Three.js</a> y foro oficial: <a href="https://discourse.threejs.org/t/what-are-your-best-practices-for-keeping-three-js-scenes-performant-on-mobile-devices/95775" target="_blank" rel="noopener">buenas prácticas en celulares</a> y <a href="https://discourse.threejs.org/t/how-to-optimize-shadow-rendering-in-three-js-for-better-performance/64681" target="_blank" rel="noopener">cómo optimizar sombras</a>.</li>
+    <li>Guía de rendimiento de Three.js: <a href="https://www.utsubo.com/blog/threejs-best-practices-100-tips" target="_blank" rel="noopener">100 consejos (Utsubo)</a> y <a href="https://tessl.io/registry/skills/github/cloudai-x/threejs-skills/threejs-performance" target="_blank" rel="noopener">ficha de rendimiento (Tessl)</a>. No son guías oficiales.</li>
+    <li>Licencia de GSAP: <a href="https://gsap.com/community/standard-license/" target="_blank" rel="noopener">licencia estándar</a> y <a href="https://webflow.com/blog/gsap-becomes-free" target="_blank" rel="noopener">anuncio de Webflow</a>.</li>
+    <li>Materiales, ejes y unidades: <a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html" target="_blank" rel="noopener">especificación glTF 2.0</a> y <a href="https://www.khronos.org/gltf/pbr/" target="_blank" rel="noopener">guía PBR</a> de Khronos, y el <a href="https://threejs.org/manual/" target="_blank" rel="noopener">manual de Three.js</a>.</li>
+    <li>Páginas para analizar: la licencia se leyó en el repositorio de cada una en GitHub. Sólidos combinados: <a href="https://github.com/gkjohnson/three-bvh-csg" target="_blank" rel="noopener">three-bvh-csg</a>. Gaussian splatting en Three.js: <a href="https://github.com/sparkjsdev/spark" target="_blank" rel="noopener">Spark</a>. Ambas son MIT.</li>
+    <li>Recursos libres: <a href="https://github.com/madjin/awesome-cc0" target="_blank" rel="noopener">Awesome CC0</a>, <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>, <a href="https://kenney.nl/" target="_blank" rel="noopener">Kenney</a> y <a href="https://freesound.org/" target="_blank" rel="noopener">Freesound</a>.</li>
+  </ul>
+</section>
+</main>
+<div id="avisos" role="status" aria-live="polite"></div>
+<script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js"></script>
+<script src="../js/auth-config.js"></script><script src="../js/apps-gs.js"></script><script src="../js/aula-header.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* ---------------- Objetos ----------------
+   [id, nombre, tema, librería sugerida, qué construir, cómo se ve, dibujo 2D] · la forma 3D está en js/3d/estudio-prompts.js */
+const V = 'var(--o)', D = '#0f172a', TEMAS = { formas: ['Formas y matemáticas', 'k2'], ciencia: ['Ciencia', 'k3'], objetos: ['Objetos', 'k4'], mundo: ['Lugares y vehículos', 'k5'], pantalla: ['Interfaz y datos', 'k1'] };
+const rayo = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * 2 * Math.PI, i)).join('');
+const OBJ = [
+['cubo', 'Cubo', 'formas', 'three', 'un cubo de 2 unidades por lado, apoyado en el piso', 'Tres caras visibles, cada una con un tono distinto según la luz.', `<rect x="20" y="20" width="60" height="60" fill="${V}"/>`],
+['dado', 'Dado', 'formas', 'three', 'un dado de seis caras con puntos hundidos; las caras opuestas suman 7', 'Blanco, con esquinas suaves y puntos oscuros.', `<rect x="20" y="20" width="60" height="60" rx="8" fill="#fff" stroke="${D}" stroke-width="3"/>${[[34, 34], [66, 34], [50, 50], [34, 66], [66, 66]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${D}"/>`).join('')}`],
+['pelota', 'Pelota de playa', 'formas', 'three', 'una esfera dividida en 6 gajos de colores alternados con blanco', 'Redonda y brillante, con un punto de luz arriba.', `<circle cx="50" cy="50" r="33" fill="#fff" stroke="${D}" stroke-width="2"/><path d="M50 17a33 33 0 0 0 0 66 60 60 0 0 1 0-66" fill="${V}"/><path d="M50 17a33 33 0 0 1 0 66 60 60 0 0 0 0-66" fill="#f08c00"/>`],
+['desarrollo', 'Desarrollo del cubo que se pliega', 'formas', 'three', 'la plantilla en cruz de un cubo (6 cuadrados unidos por bisagras) que se pliega y se despliega sola', 'Seis cuadros de colores que se levantan hasta cerrar la caja.', `<g stroke="#fff" stroke-width="2"><rect x="39" y="6" width="22" height="22" fill="#0c8599"/><rect x="39" y="28" width="22" height="22" fill="#1c7ed6"/><rect x="39" y="50" width="22" height="22" fill="${V}"/><rect x="17" y="50" width="22" height="22" fill="#7048e8"/><rect x="61" y="50" width="22" height="22" fill="#2f9e44"/><rect x="39" y="72" width="22" height="22" fill="#f08c00"/></g>`],
+['mobius', 'Cinta de Möbius', 'formas', 'three', 'una cinta con media torsión y una bolita que la recorre completa sin cruzar ningún borde', 'Una banda metálica con un solo lado.', `<path d="M14 50c0-22 26-22 36 0s36 22 36 0-26-22-36 0-36 22-36 0" fill="none" stroke="${V}" stroke-width="12"/>`],
+['nudo', 'Nudo de trébol', 'formas', 'three', 'un tubo cerrado con forma de nudo de trébol (TorusKnotGeometry)', 'Un lazo liso que pasa por encima y por debajo de sí mismo.', `<g fill="none" stroke="${V}" stroke-width="8">${rayo(3, a => `<circle cx="${50 + 14 * Math.sin(a)}" cy="${50 - 14 * Math.cos(a)}" r="20"/>`)}</g>`],
+['superficie', 'Superficie z = f(x, y)', 'formas', 'three', 'la gráfica 3D de z = sen(r)/r con r = 4√(x² + y²), coloreada según la altura', 'Una montaña al centro rodeada de ondas, de azul a rojo.', `<path d="M6 70q8-10 16 0t14-4Q50-20 64 66t14 4 16 0" fill="none" stroke="${V}" stroke-width="5"/>`],
+['gema', 'Diamante', 'formas', 'three', 'una gema con 12 facetas: corona, cintura y punta', 'Caras planas que brillan una por una al girar.', `<path d="M28 28h44l16 18-38 38L12 46z" fill="${V}"/><path d="M12 46h76M28 28l10 18 12 38 12-38 10-18M38 46l12-18 12 18" fill="none" stroke="#fff" stroke-width="2"/>`],
+['corazon', 'Corazón que late', 'formas', 'css', 'un corazón con volumen y bordes redondos que late dos veces por ciclo', 'Rojo y suave, como de plastilina.', `<path d="M50 84L18 50c-14-22 16-40 32-18 16-22 46-4 32 18z" fill="#e03131"/>`],
+['planeta', 'Planeta con anillos', 'ciencia', 'three', 'un planeta gaseoso con bandas de color y un anillo inclinado', 'Una esfera rayada con un disco delgado alrededor.', `<circle cx="50" cy="50" r="24" fill="#e3b778"/><ellipse cx="50" cy="50" rx="44" ry="11" fill="none" stroke="#a07a48" stroke-width="5" transform="rotate(-18 50 50)"/>`],
+['solar', 'Sistema solar en miniatura', 'ciencia', 'three', 'el Sol y cuatro planetas en órbitas circulares; los cercanos giran más rápido', 'Un sol que brilla y planetas que lo rodean.', `<g fill="none" stroke="#94a3b8"><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="42"/></g><circle cx="50" cy="50" r="12" fill="#ffb020"/><circle cx="72" cy="50" r="4" fill="#868e96"/><circle cx="27" cy="27" r="6" fill="${V}"/><circle cx="50" cy="92" r="5" fill="#e0533d"/>`],
+['adn', 'Doble hélice de ADN', 'ciencia', 'three', 'dos cadenas enrolladas unidas por pares de bases de dos colores', 'Una escalera de caracol de esferas y barras.', `<g fill="none" stroke-width="5"><path d="M35 6c40 22-10 66 30 88" stroke="${V}"/><path d="M65 6c-40 22 10 66-30 88" stroke="#f08c00"/></g><g stroke="${D}" stroke-width="3"><path d="M38 14h24M42 34h16M42 66h16M38 86h24"/></g>`],
+['molecula', 'Molécula de agua', 'ciencia', 'three', 'una molécula H₂O de bolas y varillas con ángulo de 104.5° entre los enlaces', 'Una esfera roja y dos blancas más pequeñas.', `<path d="M50 40L24 66M50 40l26 26" stroke="#94a3b8" stroke-width="6"/><circle cx="50" cy="38" r="20" fill="#e03131"/><circle cx="22" cy="68" r="13" fill="#fff" stroke="${D}" stroke-width="2"/><circle cx="78" cy="68" r="13" fill="#fff" stroke="${D}" stroke-width="2"/>`],
+['atomo', 'Átomo', 'ciencia', 'three', 'un núcleo de protones y neutrones con tres electrones en órbitas inclinadas (modelo escolar, no real)', 'Un racimo de esferas con puntos luminosos alrededor.', `<g fill="none" stroke="#64748b" stroke-width="2.5">${[0, 60, 120].map(a => `<ellipse cx="50" cy="50" rx="42" ry="16" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="9" fill="#e03131"/><circle cx="92" cy="50" r="5" fill="${V}"/><circle cx="29" cy="14" r="5" fill="${V}"/><circle cx="29" cy="86" r="5" fill="${V}"/>`],
+['newton', 'Péndulo de Newton', 'ciencia', 'three', 'cinco esferas de acero colgadas en fila que se pasan el impulso de un extremo al otro', 'Bolas cromadas que reflejan todo el cuarto.', `<path d="M14 88V16h72v72M8 88h84" fill="none" stroke="${V}" stroke-width="4"/>${[30, 40, 50, 60, 70].map(x => `<path d="M${x} 16v46" stroke="${D}"/><circle cx="${x}" cy="66" r="5" fill="#94a3b8"/>`).join('')}`],
+['galaxia', 'Galaxia de partículas', 'ciencia', 'three', 'una galaxia espiral de cuatro brazos hecha con miles de puntos', 'Un remolino de estrellas, amarillo al centro y azul afuera.', `<rect width="100" height="100" rx="10" fill="#0b1020"/>${rayo(90, (a, i) => { const r = i % 30 * 1.4 + 2, w = (i / 30 | 0) * 2.09 + r * .09; return `<circle cx="${(50 + Math.cos(w) * r).toFixed(1)}" cy="${(50 + Math.sin(w) * r * .6).toFixed(1)}" r="${(1.8 - r / 40).toFixed(1)}" fill="${r < 14 ? '#ffd8a8' : '#74c0fc'}"/>`; })}`],
+['engranes', 'Tren de engranes', 'ciencia', 'three', 'tres engranes de 24, 14 y 10 dientes que embonan y giran a la velocidad que les toca', 'Metal cepillado; el chico gira más rápido que el grande.', `<g fill="none" stroke-dasharray="5.2 5.2"><circle cx="38" cy="54" r="24" stroke="#d0a348" stroke-width="9"/><circle cx="74" cy="38" r="13" stroke="${V}" stroke-width="8"/></g><circle cx="38" cy="54" r="21" fill="#d0a348"/><circle cx="74" cy="38" r="11" fill="${V}"/><circle cx="38" cy="54" r="5" fill="#fff"/><circle cx="74" cy="38" r="3" fill="#fff"/>`],
+['taza', 'Taza de café', 'objetos', 'three', 'una taza de cerámica de 9.5 cm de alto con asa, plato y café adentro', 'Cerámica lisa con brillo suave y vapor.', `<path d="M24 28h44v34q0 16-22 16T24 62z" fill="${V}"/><path d="M68 36q18 0 16 14T66 60" fill="none" stroke="${V}" stroke-width="6"/><ellipse cx="48" cy="86" rx="36" ry="5" fill="#cbd5e1"/>`],
+['copa', 'Copa de vidrio', 'objetos', 'three', 'una copa de vidrio delgado con tallo y un poco de líquido', 'Transparente, con bordes que atrapan la luz.', `<path d="M30 10h40q2 34-20 38-22-4-20-38" fill="#dbeafe" stroke="#64748b" stroke-width="2"/><path d="M31 26h38q-3 20-19 22-16-2-19-22" fill="#7a1230"/><path d="M50 48v36M32 86h36" stroke="#64748b" stroke-width="4"/>`],
+['foco', 'Foco encendido', 'objetos', 'three', 'un foco incandescente con filamento en espiral, casquillo con rosca y luz propia', 'El filamento brilla dentro del vidrio e ilumina alrededor.', `<path d="M50 10a28 28 0 0 0-16 50q4 4 4 12h24q0-8 4-12A28 28 0 0 0 50 10" fill="#fff3bf" stroke="#f08c00" stroke-width="2"/><path d="M42 72V44l4 6 4-6 4 6 4-6v28" fill="none" stroke="#e8590c" stroke-width="2.5"/><path d="M38 76h24M39 82h22M42 88h16" stroke="#868e96" stroke-width="4"/>`],
+['reloj', 'Reloj que da la hora', 'objetos', 'css', 'un reloj de pared con marco, 12 marcas y tres manecillas que muestran la hora del equipo', 'Marco metálico y carátula blanca; el segundero se mueve sin saltos.', `<circle cx="50" cy="50" r="38" fill="#fff" stroke="${V}" stroke-width="7"/>${rayo(12, a => `<path d="M${50 + 30 * Math.sin(a)} ${50 - 30 * Math.cos(a)}L${50 + 26 * Math.sin(a)} ${50 - 26 * Math.cos(a)}" stroke="${D}" stroke-width="3"/>`)}<path d="M50 50V26M50 50l16 10" stroke="${D}" stroke-width="4"/>`],
+['lapiz', 'Lápiz', 'objetos', 'three', 'un lápiz hexagonal con punta de madera, mina, casquillo metálico y goma', 'Cinco materiales distintos en un solo objeto.', `<g transform="rotate(-28 50 50)"><rect x="18" y="43" width="50" height="14" fill="${V}"/><path d="M68 43l18 7-18 7z" fill="#deb887"/><path d="M80 47.7l6 2.3-6 2.3z" fill="${D}"/><rect x="12" y="43" width="7" height="14" fill="#adb5bd"/><rect x="5" y="43" width="7" height="14" rx="3" fill="#f783ac"/></g>`],
+['libro', 'Libro abierto', 'objetos', 'css', 'un libro abierto con pasta de color, renglones y una hoja que se voltea', 'Papel mate y pasta con textura.', `<path d="M50 30Q30 18 8 26v50q22-8 42 4 20-12 42-4V26q-22-8-42 4" fill="#fdf8ec" stroke="${V}" stroke-width="4"/><path d="M50 30v50M18 38q12-3 24 2M18 50q12-3 24 2M58 40q12-5 24-2M58 52q12-5 24-2" fill="none" stroke="#94a3b8" stroke-width="2.5"/>`],
+['moneda', 'Moneda', 'objetos', 'css', 'una moneda con canto estriado y una estrella en relieve que gira sobre su eje', 'Oro que cambia de brillo en cada vuelta.', `<circle cx="50" cy="50" r="38" fill="#e0b24a" stroke="#a67c1e" stroke-width="5"/><path d="M50 24l8 17 18 2-14 13 4 18-16-9-16 9 4-18-14-13 18-2z" fill="#a67c1e"/>`],
+['trofeo', 'Trofeo', 'objetos', 'three', 'una copa de premio con dos asas sobre una base de madera', 'Metal pulido con reflejos largos.', `<path d="M28 14h44q0 40-22 44-22-4-22-44" fill="#e0b24a"/><path d="M28 20H14q0 22 18 24M72 20h14q0 22-18 24" fill="none" stroke="#e0b24a" stroke-width="5"/><path d="M47 56h6v14h-6z" fill="#a67c1e"/><rect x="32" y="70" width="36" height="16" fill="#5b3a22"/>`],
+['peon', 'Peón de ajedrez', 'objetos', 'three', 'un peón hecho al girar un perfil alrededor de un eje (LatheGeometry)', 'Curvas continuas, como torneado.', `<circle cx="50" cy="26" r="13" fill="${V}"/><path d="M40 40h20l-4 5q2 22 12 32H32q10-10 12-32z" fill="${V}"/><rect x="26" y="77" width="48" height="10" rx="3" fill="${V}"/>`],
+['rubik', 'Cubo de Rubik', 'objetos', 'three', 'un cubo de 3 × 3 × 3 con 26 piezas visibles; las caras giran de una en una', 'Plástico negro con pegatinas de seis colores.', `<rect x="16" y="16" width="68" height="68" rx="6" fill="#14161a"/>${[...Array(9)].map((_, i) => `<rect x="${20 + i % 3 * 21}" y="${20 + (i / 3 | 0) * 21}" width="18" height="18" rx="3" fill="${['#2f9e44', '#e03131', '#ffd43b', '#1c7ed6', '#2f9e44', '#fff', '#f08c00', '#2f9e44', '#1c7ed6'][i]}"/>`).join('')}`],
+['robot', 'Robot que saluda', 'objetos', 'three', 'un robot de cajas redondeadas con ojos luminosos, antena y un brazo que saluda', 'Metal pintado y juntas oscuras.', `<rect x="32" y="14" width="36" height="26" rx="5" fill="#ced4da"/><circle cx="43" cy="27" r="4" fill="#0891b2"/><circle cx="57" cy="27" r="4" fill="#0891b2"/><rect x="28" y="44" width="44" height="32" rx="5" fill="${V}"/><path d="M50 14V6M28 52L16 66M72 50l14-16M40 76v14M60 76v14" stroke="${D}" stroke-width="5"/>`],
+['casa', 'Casa', 'mundo', 'three', 'una casa sencilla de un piso con techo de dos aguas, puerta, ventanas encendidas y chimenea con humo', 'Muros claros y techo de teja.', `<rect x="22" y="46" width="56" height="40" fill="#fff4e0" stroke="${D}" stroke-width="2"/><path d="M12 48L50 16l38 32z" fill="${V}"/><rect x="43" y="60" width="14" height="26" fill="#7c4a24"/><rect x="27" y="56" width="11" height="11" fill="#ffd43b"/><rect x="62" y="56" width="11" height="11" fill="#ffd43b"/>`],
+['arbol', 'Árbol de Navidad', 'mundo', 'zdog', 'un pino de tres conos con tronco y esferas luminosas', 'Bajo en polígonos, estilo maqueta.', `<path d="M50 8l20 26H60l16 22H64l18 24H18l18-24H24l16-22H30z" fill="#2f9e44"/><rect x="44" y="80" width="12" height="13" fill="#7c4a24"/>`],
+['terreno', 'Terreno con montañas', 'mundo', 'three', 'una maqueta cuadrada de terreno con agua, playa, pasto y nieve según la altura', 'Un relieve de colores sobre una base de tierra.', `<path d="M6 78l22-38 14 20 18-36 34 54z" fill="#2f9e44"/><path d="M52 40l8-16 9 14-8 6z" fill="#fff"/><rect x="6" y="78" width="88" height="10" fill="#5b3a22"/>`],
+['olas', 'Superficie de agua', 'mundo', 'three', 'un cuadro de mar con olas que nacen de sumar tres ondas', 'Agua lisa que se mueve y refleja el cielo.', `<path d="M6 40q11-14 22 0t22 0 22 0 22 0v46H6z" fill="${V}"/><path d="M6 58q11-12 22 0t22 0 22 0 22 0" fill="none" stroke="#fff" stroke-width="3"/>`],
+['auto', 'Automóvil', 'mundo', 'three', 'un auto compacto con carrocería curva, vidrios oscuros, faros encendidos y rines que giran', 'Pintura con barniz que marca las curvas.', `<path d="M8 62q0-14 14-14l12-16h28l14 16q16 2 16 14v6H8z" fill="${V}"/><path d="M38 37h20l9 11H30z" fill="#1f2d3d"/><circle cx="28" cy="70" r="10" fill="${D}"/><circle cx="72" cy="70" r="10" fill="${D}"/><circle cx="28" cy="70" r="4" fill="#ced4da"/><circle cx="72" cy="70" r="4" fill="#ced4da"/>`],
+['cohete', 'Cohete', 'mundo', 'three', 'un cohete con tres aletas, ventana redonda, tobera y una llama que tiembla', 'Estilo juguete, blanco con detalles de color.', `<path d="M50 6q20 20 16 54H34Q30 26 50 6" fill="#f1f5f9" stroke="${D}" stroke-width="2"/><path d="M34 46L20 70l14-6M66 46l14 24-14-6" fill="${V}"/><circle cx="50" cy="36" r="7" fill="#1c7ed6"/><path d="M42 64h16l-8 28z" fill="#ff922b"/>`],
+['tarjeta', 'Tarjeta con profundidad', 'pantalla', 'css', 'una tarjeta de presentación con capas a distinta altura que se inclina siguiendo el puntero', 'El texto flota sobre el fondo.', `<rect x="8" y="24" width="84" height="52" rx="6" fill="${V}"/><rect x="18" y="38" width="46" height="7" fill="#fff"/><rect x="18" y="52" width="14" height="10" rx="2" fill="#e0b24a"/><circle cx="78" cy="58" r="7" fill="#ffd43b"/>`],
+['telefono', 'Teléfono con tu página', 'pantalla', 'three', 'un teléfono con marco metálico, tres cámaras atrás y una pantalla que muestra una captura', 'Ideal para presentar una página o app.', `<rect x="28" y="4" width="44" height="92" rx="8" fill="#212529"/><rect x="32" y="9" width="36" height="82" rx="4" fill="${V}"/>${[0, 1, 2, 3].map(i => `<rect x="${36 + i % 2 * 15}" y="${32 + (i / 2 | 0) * 18}" width="13" height="13" rx="3" fill="#fff"/>`).join('')}`],
+['barras', 'Gráfica de barras 3D', 'pantalla', 'echartsgl', 'cinco barras de colores que crecen desde cero, con ejes y líneas guía', 'Bloques con altura proporcional al dato.', `<path d="M12 10v78h80" fill="none" stroke="${D}" stroke-width="3"/>${[[20, 30, '#1c7ed6'], [35, 48, '#2f9e44'], [50, 36, '#f08c00'], [65, 70, '#e03131'], [80, 56, '#7048e8']].map(b => `<rect x="${b[0]}" y="${86 - b[1]}" width="11" height="${b[1]}" fill="${b[2]}"/>`).join('')}`],
+['letras', 'Letras de bloques', 'pantalla', 'three', 'la palabra «CCH» formada con cubos pequeños, todos en una sola llamada de dibujo (InstancedMesh)', 'Estilo videojuego de bloques.', `<text x="50" y="64" text-anchor="middle" font-family="Consolas,monospace" font-weight="900" font-size="46" fill="${V}">CCH</text>`]
+].map(([id, n, t, lib, d, v, s]) => ({ id, n, t, lib, d, v, s }));
+const O = Object.fromEntries(OBJ.map(o => [o.id, o])), svg = (o, c) => `<svg viewBox="0 0 100 100" style="--o:${c}" role="img" aria-label="${o.n} en 2D">${o.s}</svg>`;
+
+/* ---------------- Checklist ----------------
+   [id, nombre, qué se ve, texto del prompt, costo gráfico 0-5, KB extra, requiere, se ve en la vista previa] */
+const GR = [
+['Forma', 'bi-box', 'k2', 'FORMA', [
+ ['vol', 'Volumen (3D)', 'El dibujo plano se vuelve un cuerpo.', 'Constrúyelo como geometría 3D real, no como imagen ni como dibujo plano.', 1, 0, [], 1],
+ ['det', 'Más definición', 'Curvas lisas y piezas pequeñas.', 'Usa malla con suficiente detalle: curvas de al menos 48 segmentos, normales suaves y piezas secundarias (juntas, tornillos, uniones).', 1, 4, ['vol'], 1],
+ ['bisel', 'Bordes redondeados', 'Las orillas dejan de verse cortantes.', 'Redondea todas las aristas con un bisel pequeño; en la realidad no hay bordes perfectamente filosos.', 1, 3, ['vol'], 1],
+ ['despiece', 'Vista en despiece', 'Las piezas se separan para verlas.', 'Agrega un control deslizante que separe las piezas a lo largo de su eje (0 % armado, 100 % separado).', 1, 3, ['vol'], 0]]],
+['Luz y sombra', 'bi-brightness-high-fill', 'k4', 'LUZ Y SOMBRA', [
+ ['luz', 'Luz', 'Cada cara toma un tono distinto.', 'Ilumina con una luz direccional cálida arriba a la izquierda y una luz ambiental tenue.', 1, 1, ['vol'], 1],
+ ['sombra', 'Sombra', 'El objeto se apoya en el piso.', 'La luz principal proyecta sombra (castShadow) y el piso la recibe (receiveShadow). Solo una luz con sombra.', 2, 1, ['luz'], 1],
+ ['suaves', 'Sombra suave', 'La orilla de la sombra se difumina.', 'Sombra suave: mapa de 2048 px, radio de difuminado y sesgo ajustado para que no aparezcan rayas.', 1, 0, ['sombra'], 1],
+ ['contacto', 'Sombra de contacto', 'Se oscurece donde toca el piso.', 'Agrega una sombra de contacto oscura y difusa justo donde el objeto toca el piso, para que no parezca flotar.', 1, 1, ['luz'], 1],
+ ['tres', 'Luz de estudio', 'El contorno se separa del fondo.', 'Iluminación de tres puntos: luz principal, luz de relleno fría y débil, y contraluz que marque el contorno.', 1, 1, ['luz'], 1],
+ ['neon', 'Luces de neón', 'Reflejos rosa y cian.', 'Dos luces puntuales de color, magenta a la izquierda y cian a la derecha, sin sombra.', 1, 1, ['luz'], 1],
+ ['halo', 'Resplandor', 'Lo que brilla suelta un halo.', 'Las partes que emiten luz tienen resplandor (bloom) moderado, sin lavar la imagen.', 3, 12, ['luz'], 1]]],
+['Material', 'bi-palette-fill', 'k5', 'MATERIALES', [
+ ['textura', 'Textura', 'Vetas, manchas y poros.', 'Aplica texturas de color dibujadas por código en un canvas de 512 px, con pequeñas variaciones para que nada se vea uniforme.', 1, 3, ['luz'], 1],
+ ['pbr', 'Material físico (PBR)', 'Cada material responde distinto a la luz.', 'Usa MeshPhysicalMaterial con rugosidad y metalicidad propias por pieza: cerámica 0.28, madera 0.6, goma 0.88, metal 0.24 con metalicidad 1.', 1, 1, ['luz'], 1],
+ ['relieve', 'Relieve', 'La superficie tiene grano.', 'Agrega relieve fino con bumpMap o normalMap, y un mapa de rugosidad en los metales para que se vean cepillados.', 1, 3, ['pbr'], 1],
+ ['reflejos', 'Reflejos del entorno', 'Metal y barniz reflejan un estudio.', 'Usa un mapa de entorno (PMREM) hecho por código, con paneles de luz de estudio, para que los materiales reflejen algo creíble.', 2, 4, ['pbr'], 1],
+ ['metal', 'Metal', 'La pieza principal se vuelve metálica.', 'La pieza principal es de metal pulido (metalicidad 1, rugosidad 0.24).', 0, 0, ['reflejos'], 1],
+ ['vidrio', 'Vidrio', 'La pieza principal se vuelve transparente.', 'La pieza principal es de vidrio transparente con brillo en los bordes.', 1, 0, ['reflejos'], 1],
+ ['refrac', 'Refracción', 'El fondo se dobla dentro del vidrio.', 'El vidrio refracta: transmission 1, ior 1.5 y grosor. Úsalo en una sola pieza porque obliga a dibujar la escena dos veces.', 4, 0, ['vidrio'], 1],
+ ['barniz', 'Barniz', 'Capa brillante, como pintura de auto.', 'Capa de barniz (clearcoat 1, rugosidad 0.06) sobre la pieza principal.', 1, 0, ['reflejos'], 1],
+ ['irid', 'Iridiscencia', 'Colores de burbuja de jabón.', 'Iridiscencia: el color cambia según el ángulo, como en una burbuja o un disco compacto.', 1, 0, ['reflejos'], 1]]],
+['Cámara y ambiente', 'bi-camera-fill', 'k3', 'CÁMARA Y AMBIENTE', [
+ ['tono', 'Mapeo de tonos', 'Los brillos no se queman.', 'Activa el mapeo de tonos (NeutralToneMapping) y salida sRGB para que los brillos no se quemen y el color se respete.', 1, 0, ['luz'], 1],
+ ['fondo', 'Fondo de estudio', 'Cambia el fondo blanco por uno oscuro.', 'Fondo de estudio con degradado oscuro y piso que se desvanece hacia la orilla.', 1, 1, ['vol'], 1],
+ ['niebla', 'Niebla', 'Lo lejano se desvanece.', 'Niebla ligera del color del fondo para dar profundidad.', 1, 0, ['vol'], 1],
+ ['dof', 'Desenfoque de fondo', 'Solo el objeto queda nítido.', 'Profundidad de campo suave: objeto nítido y fondo desenfocado, como en una foto con poca apertura.', 4, 20, ['luz'], 0],
+ ['ao', 'Oclusión ambiental', 'Rincones y uniones más oscuros.', 'Oclusión ambiental (GTAO) discreta en rincones y uniones.', 4, 15, ['luz'], 0]]],
+['Movimiento', 'bi-arrow-repeat', 'k2', 'MOVIMIENTO', [
+ ['anim', 'Animación propia', 'Hace lo que hace en la realidad.', 'El objeto tiene su movimiento natural, calculado con el tiempo transcurrido y no con el número de cuadros.', 1, 2, ['vol'], 1],
+ ['giro', 'Giro automático', 'Se muestra por todos lados.', 'Giro automático lento sobre el eje vertical que se detiene cuando la persona lo toma.', 0, 0, ['vol'], 1],
+ ['flotar', 'Flotar', 'Sube y baja despacio.', 'Flota con un vaivén suave; la sombra se aclara cuando sube.', 0, 0, ['vol'], 1],
+ ['fisica', 'Caída y rebote', 'Cae y bota; tócalo para lanzarlo.', 'Física sencilla: cae con gravedad 9.8 m/s², rebota perdiendo energía y salta al tocarlo.', 1, 2, ['vol'], 1],
+ ['particulas', 'Partículas', 'Motas de luz, vapor o humo.', 'Partículas discretas en el aire (menos de 500 puntos en una sola llamada de dibujo) y vapor o humo donde tenga sentido.', 1, 2, ['vol'], 1],
+ ['scroll', 'Avanza con el scroll', 'La historia se cuenta al bajar.', 'La animación avanza con el desplazamiento de la página, en tres momentos con un texto corto en cada uno.', 1, 4, ['vol'], 0]]],
+['Interacción', 'bi-hand-index-thumb-fill', 'k1', 'INTERACCIÓN', [
+ ['orbitar', 'Girar con el dedo o el ratón', 'Arrastra la vista previa.', 'Se gira arrastrando (OrbitControls con amortiguación) y con las flechas del teclado. No bloquees el desplazamiento de la página en el celular.', 0, 5, ['vol'], 1],
+ ['hover', 'Reacciona al pasar encima', 'Crece un poco.', 'Al pasar el puntero sobre el objeto, crece 12 % con una transición suave.', 0, 1, ['vol'], 1],
+ ['puntero', 'Sigue al puntero', 'Se inclina hacia donde apuntas.', 'El objeto se inclina ligeramente hacia el puntero.', 0, 1, ['vol'], 1],
+ ['clic', 'Cambia de color al tocarlo', 'Tócalo en la vista previa.', 'Al tocarlo cambia entre cinco colores con contraste suficiente.', 0, 1, ['vol'], 1],
+ ['etiquetas', 'Etiquetas', 'Un letrero con el nombre.', 'Etiquetas con el nombre de las partes, unidas con una línea, que siempre miran a la cámara y se pueden ocultar.', 1, 2, ['vol'], 1],
+ ['panel', 'Panel de controles', 'Deslizadores para experimentar.', 'Panel con dos o tres controles deslizantes que cambien un dato real del objeto y muestren el resultado con su unidad.', 0, 3, [], 0],
+ ['vr', 'Realidad virtual', 'Entrar con un visor.', 'Botón de realidad virtual con WebXR. Sin visor, ofrece vista normal; no debe fallar.', 3, 6, ['vol'], 0]]],
+['Rendimiento y acceso', 'bi-speedometer2', 'k3', 'RENDIMIENTO Y ACCESO', [
+ ['diferida', 'Cargar solo al verse', 'Ahorra datos a quien no llega ahí.', 'Descarga la librería con import() solo cuando el elemento entra en pantalla (IntersectionObserver) y muestra un aviso de carga.', -1, 0, [], 0],
+ ['pausa', 'Pausar fuera de pantalla', 'No gasta batería en segundo plano.', 'Detén el ciclo de dibujo cuando el elemento no se vea o la pestaña esté oculta.', -1, 0, [], 0],
+ ['adapta', 'Calidad adaptable', 'Baja la resolución si va lento.', 'Limita la densidad de píxeles a 2. Si baja de 25 cuadros por segundo, reduce primero la resolución y luego las sombras.', -2, 1, [], 0],
+ ['calma', 'Respetar menos movimiento', 'Para quien se marea.', 'Respeta prefers-reduced-motion: sin giro automático ni partículas.', 0, 0, [], 0],
+ ['texto', 'Descripción y teclado', 'Sirve también sin ver la pantalla.', 'El lienzo tiene descripción en texto, los botones tienen nombre y todo se maneja con teclado, con foco visible.', 0, 0, [], 0],
+ ['respaldo', 'Plan B sin 3D', 'Imagen si el equipo no puede.', 'Si no hay WebGL o falla la descarga, muestra el dibujo 2D y un mensaje claro.', 0, 1, [], 0]]]
+];
+const OP = {}; GR.forEach(g => g[4].forEach(a => OP[a[0]] = { id: a[0], n: a[1], v: a[2], p: a[3], g: a[4], kb: a[5], req: a[6], ve: a[7], sec: g[3] }));
+const NIV = [['Dibujo 2D', 'bi-square', []], ['Volumen', 'bi-box', ['vol']], ['Luz', 'bi-brightness-high', ['luz']], ['Sombra', 'bi-shadows', ['sombra', 'contacto']], ['Definición', 'bi-gem', ['det', 'bisel', 'suaves']], ['Material', 'bi-palette', ['pbr', 'textura', 'relieve']], ['Realismo', 'bi-camera', ['reflejos', 'tres', 'tono']], ['Con vida', 'bi-stars', ['anim', 'orbitar', 'hover', 'diferida', 'adapta', 'calma', 'texto']]];
+const nivel = n => NIV.slice(0, n + 1).flatMap(x => x[2]);
+
+/* ---------------- Librerías ----------------
+   [id, nombre, versión, KB gzip medidos (null = sin medir), licencia, ok|ojo|no, tipo, para qué, nota, archivo en jsDelivr, motor principal] */
+const LB = [
+['css', 'CSS 3D (sin librería)', '', 0, 'Estándar web', 'ok', '3d', 'Tarjetas, cubos y volteos', 'Ideal para formas planas. No calcula luz ni sombras reales.', '', 1],
+['three', 'Three.js', '0.188.0', 194, 'MIT', 'ok', '3d', 'Casi cualquier escena 3D', 'La más documentada; las IA la conocen bien. Es la que usa esta página.', 'three@0.188.0/build/three.module.min.js', 1],
+['babylon', 'Babylon.js', '9.40.0', 1941, 'Apache-2.0', 'ok', '3d', 'Juegos y escenas grandes', 'Trae física, interfaz y editor. Pesa mucho completa; pide importar solo los módulos que uses.', 'babylonjs@9.40.0/babylon.js', 1],
+['aframe', 'A-Frame', '1.8.0', 342, 'MIT', 'ok', '3d', 'Realidad virtual con etiquetas HTML', 'La más fácil para empezar en VR. Usa Three.js por dentro.', 'aframe@1.8.0/dist/aframe-master.min.js', 1],
+['modelviewer', 'model-viewer (Google)', '4.4.0', 283, 'Apache-2.0', 'ok', '3d', 'Mostrar un archivo .glb con realidad aumentada', 'Una sola etiqueta HTML. Necesitas tener el modelo hecho.', '@google/model-viewer@4.4.0/dist/model-viewer.min.js', 1],
+['playcanvas', 'PlayCanvas', '2.25.0', 758, 'MIT', 'ok', '3d', 'Juegos en el navegador', 'El motor es abierto; su editor en línea es un servicio aparte.', 'playcanvas@2.25.0/build/playcanvas.min.mjs', 1],
+['zdog', 'Zdog', '1.1.3', 7, 'MIT', 'ok', '3d', 'Ilustraciones redondas que giran', 'Muy ligera. Colores planos: no hay sombras ni realismo.', 'zdog@1.1.3/dist/zdog.dist.min.js', 1],
+['p5', 'p5.js', '2.4.0', 302, 'LGPL-2.1', 'ojo', '3d', 'Arte y programación para principiantes', 'Muy buena para aprender. Si modificas la librería, debes compartir esos cambios.', 'p5@2.4.0/lib/p5.min.js', 1],
+['echartsgl', 'ECharts + ECharts GL', '6.1.0 / 2.1.0', 532, 'Apache-2.0 / la de GL aparece en npm', 'ojo', '3d', 'Gráficas de datos en 3D', 'Úsala solo si la tercera dimensión es un dato; si no, una gráfica 2D se lee mejor.', 'echarts@6.1.0/dist/echarts.min.js', 1],
+['globe', 'Globe.gl', '2.46.2', 513, 'MIT', 'ok', '3d', 'Globo terráqueo con datos', 'Incluye Three.js.', 'globe.gl@2.46.2/dist/globe.gl.min.js', 1],
+['ogl', 'OGL', '1.0.11', null, 'Unlicense', 'ok', '3d', 'Efectos con sombreadores propios', 'Mínima, para quien ya sabe WebGL.', 'ogl@1.0.11/src/index.js', 1],
+['r3f', 'React Three Fiber', '9.8.2', null, 'MIT', 'ok', '3d', 'Three.js dentro de React', 'Solo si tu proyecto ya usa React; no sirve para un HTML suelto.', '', 1],
+['cannon', 'cannon-es', '0.20.0', 73, 'MIT', 'ok', 'fisica', 'Física sencilla: caídas y choques', 'Peso del archivo sin minificar. Suficiente para dados o bloques.', 'cannon-es@0.20.0/dist/cannon-es.js'],
+['rapier', 'Rapier', '0.21.0', 1616, 'Apache-2.0', 'ok', 'fisica', 'Física precisa con muchos cuerpos', 'Usa WebAssembly; pesa bastante.', '@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs'],
+['matter', 'Matter.js', '0.20.0', 25, 'MIT', 'ok', 'fisica', 'Física en 2D', 'Para el nivel plano.', 'matter-js@0.20.0/build/matter.min.js'],
+['post', 'postprocessing', '6.39.7', 155, 'Zlib', 'ok', 'efecto', 'Resplandor, desenfoque y oclusión', 'Peso del archivo completo sin minificar. Cuesta mucho en celulares.', 'postprocessing@6.39.7/build/index.js'],
+['troika', 'troika-three-text', '0.54.0', 33, 'MIT', 'ok', 'efecto', 'Texto nítido dentro de Three.js', '', 'troika-three-text@0.54.0/dist/troika-three-text.umd.min.js'],
+['tilt', 'vanilla-tilt', '1.8.1', 2, 'MIT', 'ok', 'efecto', 'Tarjetas que se inclinan', 'No necesita librería 3D.', 'vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js'],
+['gsap', 'GSAP', '3.15.1', 28, 'Propia, sin costo', 'ojo', 'anim', 'Secuencias y animación con el scroll', 'Gratis, pero no es código abierto: su licencia prohíbe usarla en herramientas que compitan con Webflow.', 'gsap@3.15.1/dist/gsap.min.js'],
+['anime', 'Anime.js', '5.1.0', 45, 'MIT', 'ok', 'anim', 'Animar HTML, SVG y objetos', 'Alternativa abierta a GSAP.', 'animejs@5.1.0/dist/bundles/anime.umd.min.js'],
+['confetti', 'canvas-confetti', '1.9.4', 7, 'ISC', 'ok', 'anim', 'Confeti al acertar', '', 'canvas-confetti@1.9.4/dist/confetti.browser.js'],
+['howler', 'Howler.js', '2.2.4', 9, 'MIT', 'ok', 'sonido', 'Reproducir archivos de audio', 'Resuelve diferencias entre navegadores y tiene sonido espacial.', 'howler@2.2.4/dist/howler.min.js'],
+['tone', 'Tone.js', '15.1.22', 78, 'MIT', 'ok', 'sonido', 'Crear música, notas y ritmos', 'Para instrumentos y secuencias.', 'tone@15.1.22/build/Tone.js'],
+['zzfx', 'ZzFX', '1.4.0', 1.3, 'MIT', 'ok', 'sonido', 'Efectos de videojuego en una línea', 'Diminuta: cada sonido es una lista de números.', 'zzfx@1.4.0/ZzFX.min.js'],
+['wave', 'wavesurfer.js', '8.1.7', 16, 'BSD-3-Clause', 'ok', 'sonido', 'Dibujar la onda de un audio', '', 'wavesurfer.js@8.1.7/dist/wavesurfer.min.js'],
+['jsfxr', 'jsfxr', '1.4.1', 8, 'Unlicense (GitHub)', 'ojo', 'sonido', 'Sonidos retro de 8 bits', 'npm no declara la licencia; el repositorio sí: The Unlicense.', 'jsfxr@1.4.1/sfxr.js'],
+['lil', 'lil-gui', '0.21.0', 8, 'MIT', 'ok', 'ayuda', 'Panel de controles para probar', 'Útil mientras ajustas luz y material.', 'lil-gui@0.21.0/dist/lil-gui.umd.min.js'],
+['stats', 'stats.js', '0.17.0', 1, 'MIT', 'ok', 'ayuda', 'Medir los cuadros por segundo', 'Quítala antes de publicar.', 'stats.js@0.17.0/build/stats.min.js']
+].map(a => ({ id: a[0], n: a[1], ver: a[2], kb: a[3], lic: a[4], sem: a[5], t: a[6], para: a[7], nota: a[8], cdn: a[9], motor: !!a[10] }));
+LB.find(l => l.id === 'echartsgl').lic = 'Apache-2.0 / MIT (npm)'; LB.find(l => l.id === 'echartsgl').sem = 'ok';
+const L = Object.fromEntries(LB.map(l => [l.id, l])), kb = x => x === null ? 'sin medir' : x === 0 ? '0 KB' : x >= 1000 ? (x / 1024).toFixed(1) + ' MB' : (x < 10 ? x : Math.round(x)) + ' KB';
+const REC = [['Poly Haven', 'Texturas, luces de estudio (HDRI) y modelos', 'CC0', 'https://polyhaven.com/', 'k3'], ['ambientCG', 'Miles de texturas de materiales', 'CC0', 'https://ambientcg.com/', 'k3'], ['Kenney', 'Modelos sencillos, iconos y sonidos de juego', 'CC0', 'https://kenney.nl/assets', 'k3'], ['Quaternius', 'Modelos bajos en polígonos con animación', 'CC0', 'https://quaternius.com/', 'k3'], ['Poly Pizza', 'Buscador de modelos', 'Cambia por modelo; muchos piden crédito (CC BY)', 'https://poly.pizza/', 'k4'], ['Freesound', 'Sonidos grabados por la comunidad', 'Cambia por archivo: CC0, BY o BY-NC', 'https://freesound.org/', 'k4']];
+
+/* ---------------- Sonidos (Web Audio) ---------------- */
+let ac = null, sal = null, ana = null;
+function audio() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); sal = ac.createGain(); ana = ac.createAnalyser(); ana.fftSize = 2048; const c = ac.createDynamicsCompressor(); sal.connect(c); c.connect(ana); ana.connect(ac.destination); sal.gain.value = $('#vol').value / 100; onda(); } if (ac.state === 'suspended') ac.resume(); return ac; }
+const env = (g, t, a, p, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+function tono(f, d, o = {}) { const t = ac.currentTime + (o.t || 0), s = ac.createOscillator(), g = ac.createGain(); s.type = o.w || 'sine'; s.frequency.setValueAtTime(f, t); if (o.a) s.frequency.exponentialRampToValueAtTime(o.a, t + d); env(g, t, o.at || .005, o.v || .4, d); s.connect(g); g.connect(o.sal || sal); s.start(t); s.stop(t + d + .1); }
+function ruido(d, o = {}) { const t = ac.currentTime + (o.t || 0), n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = o.f || 'bandpass'; f.frequency.setValueAtTime(o.h || 1000, t); if (o.a) f.frequency.exponentialRampToValueAtTime(o.a, t + d * .6); f.Q.value = o.q || 1; env(g, t, o.at || .005, o.v || .5, d - (o.at || 0) - .01); s.connect(f); f.connect(g); g.connect(o.sal || sal); s.start(t); }
+const SON = [
+['clic', 'Clic de botón', 'Seco y corto', 'k2', 'un clic seco de 40 ms al pulsar', () => { ruido(.04, { h: 2600, v: .7 }); tono(1200, .03, { v: .2 }); }],
+['tecla', 'Tecla mecánica', 'Dos golpes: baja y sube', 'k2', 'el golpe doble de una tecla mecánica', () => { ruido(.05, { h: 1800, v: .8 }); tono(170, .05, { v: .4 }); ruido(.04, { h: 3200, v: .35, t: .09 }); }],
+['burbuja', 'Burbuja', 'Sube de tono rápido', 'k3', 'una burbuja cuyo tono sube de 300 a 900 Hz', () => tono(300, .12, { a: 900, v: .5 })],
+['moneda', 'Moneda', 'Dos notas brillantes', 'k4', 'dos notas cortas y brillantes al ganar puntos', () => { tono(988, .09, { w: 'square', v: .16 }); tono(1319, .4, { w: 'square', v: .16, t: .08 }); }],
+['exito', 'Acierto', 'Acorde que sube', 'k3', 'un arpegio ascendente do-mi-sol-do al acertar', () => [523, 659, 784, 1047].forEach((f, i) => tono(f, .35, { w: 'triangle', v: .35, t: i * .09 }))],
+['error', 'Error', 'Grave y corto, sin asustar', 'k1', 'dos notas graves y suaves al fallar', () => { tono(220, .18, { w: 'triangle', v: .45 }); tono(165, .3, { w: 'triangle', v: .45, t: .16 }); }],
+['aire', 'Paso de aire', 'Para transiciones', 'k2', 'un soplo de aire de medio segundo al cambiar de vista', () => ruido(.55, { h: 300, a: 2600, at: .2, v: .7 })],
+['campana', 'Campana', 'Varios armónicos', 'k4', 'una campana con armónicos que se apaga en dos segundos', () => [[440, .4], [880, .22], [1214, .16], [2377, .09]].forEach(([f, v], i) => tono(f, 2.2 - i * .4, { v }))],
+['laser', 'Láser', 'Baja de tono', 'k5', 'un láser que baja de 1800 a 120 Hz', () => tono(1800, .25, { a: 120, w: 'sawtooth', v: .2 })],
+['latido', 'Latido', 'Dos golpes graves', 'k1', 'un latido de dos golpes graves, sincronizado con la animación', () => [0, .28, .95, 1.23].forEach((t, i) => tono(70, .16, { a: 42, v: i % 2 ? .6 : .9, t }))],
+['lluvia', 'Lluvia', 'Ruido filtrado', 'k2', 'lluvia continua de fondo a volumen bajo', () => { ruido(2.6, { f: 'highpass', h: 1600, at: .5, v: .22, q: .4 }); for (let i = 0; i < 26; i++) ruido(.03, { h: 3000 + Math.random() * 3000, v: .25, t: .3 + Math.random() * 2 }); }],
+['espacial', 'Sonido que se mueve', 'Usa audífonos', 'k5', 'sonido espacial (PannerNode): se oye del lado donde está el objeto', () => { const p = ac.createStereoPanner(), t = ac.currentTime; p.pan.setValueAtTime(-1, t); p.pan.linearRampToValueAtTime(1, t + 1.8); p.connect(sal); for (let i = 0; i < 12; i++) tono(330 + (i % 3) * 110, .13, { w: 'triangle', v: .45, t: i * .15, sal: p }); }]
+].map(a => ({ id: a[0], n: a[1], v: a[2], k: a[3], p: a[4], f: a[5] }));
+const sonar = id => { try { audio(); SON.find(s => s.id === id).f(); } catch (e) { avisa('Este navegador no permite generar sonido.'); } };
+function onda() { const c = $('#onda'), x = c.getContext('2d'), d = new Uint8Array(ana.fftSize); let q = 0; (function f() { ana.getByteTimeDomainData(d); const v = d.some(k => Math.abs(k - 128) > 1); q = v ? 0 : q + 1; if (q < 4) { x.fillStyle = '#0f172a'; x.fillRect(0, 0, c.width, c.height); x.strokeStyle = '#ffd43b'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i < d.length; i += 2) x.lineTo(i / d.length * c.width, (1 - d[i] / 255) * c.height); x.stroke(); } requestAnimationFrame(f); })(); }
+
+/* ---------------- Estado ---------------- */
+/* ---------------- Tipos de diseño 3D ----------------
+   Dibujos: una misma esfera de triángulos proyectada a SVG. TIPOS: [id, nombre, en inglés, grupo, cómo se reconoce, cómo se diseña, cuidado, texto del prompt, dibujo] */
+const EJE = { cam: ['Cámara', 'k2'], con: ['Construcción', 'k3'], aca: ['Acabado', 'k5'], ui: ['Interfaz con CSS', 'k4'] };
+const AZ = [28, 126, 214], tinte = (l, c = AZ) => `rgb(${c.map(v => Math.round(l < .5 ? v * (.35 + l * 1.3) : v + (255 - v) * (l - .5) * 1.1)).join()})`, pts = p => p.map(q => q.map(v => v.toFixed(1)).join()).join(' ');
+const LUZ = [-.5, .68, .54], gira3 = ([x, y, z]) => { const c = Math.cos(.45), s = Math.sin(.45); return [x, y * c - z * s, y * s + z * c]; };
+const caras = (lat, lon) => { const p = (i, j) => { const a = i / lat * Math.PI, b = j / lon * 2 * Math.PI + .3; return gira3([Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]); }, R = []; for (let i = 0; i < lat; i++) for (let j = 0; j < lon; j++) { const a = p(i, j), b = p(i, j + 1), c = p(i + 1, j + 1), d = p(i + 1, j); if (i) R.push([a, b, c]); if (i < lat - 1) R.push([a, c, d]); } return R.map(t => { const n = [0, 1, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3), m = Math.hypot(...n); return { t, n: n.map(v => v / m) }; }); };
+const pan = v => [100 + v[0] * 46, 62 - v[1] * 46], lum = n => Math.max(0, n[0] * LUZ[0] + n[1] * LUZ[1] + n[2] * LUZ[2]);
+const esfera = (lat, lon, f) => caras(lat, lon).filter(c => c.n[2] > -.02).map(c => { const s = f(c); return `<polygon points="${pts(c.t.map(pan))}" ${s}/>`; }).join('');
+const som = '<ellipse cx="104" cy="113" rx="42" ry="6" fill="#0f172a" opacity=".16"/>', grad = (id, st) => `<radialGradient id="${id}" cx=".34" cy=".28" r=".8">${st.map(s => `<stop offset="${s[0]}" stop-color="${s[1]}"/>`).join('')}</radialGradient>`;
+const I = (x, y, z, k = 1, X = 100, Y = 78) => [X + (x - y) * .866 * k, Y + (x + y) * .5 * k - z * k];
+const caja = (x, y, z, w, d, h, c, k = 1, X, Y, b = '#0f172a33') => { const q = (...a) => I(...a, k, X, Y), P = (p, l) => `<polygon points="${pts(p)}" fill="${tinte(l, c)}" stroke="${b}" stroke-width=".7"/>`; return P([q(x, y, z + h), q(x + w, y, z + h), q(x + w, y + d, z + h), q(x, y + d, z + h)], .78) + P([q(x, y + d, z + h), q(x + w, y + d, z + h), q(x + w, y + d, z), q(x, y + d, z)], .5) + P([q(x + w, y, z + h), q(x + w, y + d, z + h), q(x + w, y + d, z), q(x + w, y, z)], .2); };
+const DIB = {
+  iso: () => caja(-32, -32, -6, 64, 64, 6, [47, 158, 68]) + caja(-24, -24, 0, 20, 20, 44, AZ) + caja(4, -22, 0, 20, 20, 24, [232, 89, 12]) + caja(-22, 6, 0, 18, 18, 16, [112, 72, 232]) + caja(8, 8, 0, 14, 14, 30, AZ),
+  persp: () => { const f = [100, 34], a = (x, y, t) => [x + (f[0] - x) * t, y + (f[1] - y) * t], b = (x0, x1, y0, y1, t0, t1, c) => { const F = [a(x0, y0, t0), a(x1, y0, t0), a(x1, y1, t0), a(x0, y1, t0)], xi = x0 < 100 ? x1 : x0; return `<polygon points="${pts([a(xi, y0, t0), a(xi, y0, t1), a(xi, y1, t1), a(xi, y1, t0)])}" fill="${tinte(.2, c)}"/><polygon points="${pts(F)}" fill="${tinte(.55, c)}"/>`; }; let s = `<polygon points="${pts([a(58, 124, 0), a(142, 124, 0), a(142, 124, .97), a(58, 124, .97)])}" fill="#cbd5e1"/>`; for (const [t0, t1] of [[.74, .84], [.5, .66], [0, .32]]) s += b(4, 52, 10, 124, t0, t1, AZ) + b(148, 196, 10, 124, t0, t1, [232, 89, 12]); return s + [[4, 10], [196, 10], [4, 124], [196, 124]].map(p => `<line x1="${p[0]}" y1="${p[1]}" x2="100" y2="34" stroke="#e03131" stroke-dasharray="3 3" stroke-width="1"/>`).join('') + '<circle cx="100" cy="34" r="3" fill="#e03131"/>'; },
+  capas: () => '<circle cx="146" cy="30" r="13" fill="#ffd43b"/>' + [['#c5ddf5', 'M-20 92 0 74 40 38 78 70 116 32 160 72 200 46 220 60V130H-20Z', 3], ['#74aee6', 'M-20 104 0 92 46 62 92 94 140 60 200 92 220 102V130H-20Z', 7], ['#1c5f9f', 'M-20 112H0C40 88 80 118 120 104S180 96 200 108H220V130H-20Z', 13]].map(c => `<g class="cp" style="--d:${c[2]}px"><path d="${c[1]}" fill="${c[0]}"/></g>`).join(''),
+  low: () => som + esfera(5, 8, c => { const f = tinte(.12 + lum(c.n) * .8); return `fill="${f}" stroke="${f}" stroke-width=".6"`; }),
+  high: () => som + esfera(18, 36, c => { const f = tinte(.12 + lum(c.n) * .8); return `fill="${f}" stroke="${f}" stroke-width=".7"`; }),
+  voxel: () => { const r = 6, V = [], d = (x, y, z) => x * x + y * y + z * z <= 40; for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) if (d(x, y, z) && !(d(x + 1, y, z) && d(x, y + 1, z) && d(x, y, z + 1))) V.push([x, y, z]); return som + V.map(v => caja(v[0], v[1], v[2], 1, 1, 1, AZ, 5.1, 100, 62)).join(''); },
+  csg: () => { const e = (c, r1, r2, a) => `<ellipse cx="${c[0]}" cy="${c[1]}" rx="${r1}" ry="${r2}" transform="rotate(${a} ${c[0]} ${c[1]})" fill="#0f2f57"/><ellipse cx="${c[0]}" cy="${c[1] + 1.5}" rx="${r1 * .8}" ry="${r2 * .8}" transform="rotate(${a} ${c[0]} ${c[1]})" fill="#1c5f9f"/>`; return som + caja(-23, -23, -20, 46, 46, 46, AZ) + e(I(0, 0, 26), 20, 11.5, 0) + e(I(0, 23, 3), 20, 11.5, 60) + e(I(23, 0, 3), 20, 11.5, -60); },
+  proc: () => { const n = 15, h = (x, y) => 11 * Math.sin(x * .62) * Math.cos(y * .55) + 5 * Math.sin(x * .9 + y * .7); let s = ''; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = (a, b) => I((a - n / 2) * 6.6, (b - n / 2) * 6.6, h(a, b), 1, 100, 70), z = h(i, j); s += `<polygon points="${pts([q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)])}" fill="${tinte(.5 + (h(i, j) - h(i + 1, j + 1)) * .035, z > 6 ? [148, 163, 184] : z > -5 ? [47, 158, 68] : AZ)}" stroke="#ffffff66" stroke-width=".4"/>`; } return s; },
+  puntos: () => { let s = ''; const n = 620; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996, v = gira3([r * Math.cos(a), y, r * Math.sin(a)]); if (v[2] < 0) continue; const p = pan(v); s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.25" fill="${tinte(.15 + lum(v) * .55)}"/>`; } return s; },
+  splat: () => { let s = '<defs><filter id="tpB" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><g filter="url(#tpB)">'; const n = 700; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996, v = gira3([r * Math.cos(a), y, r * Math.sin(a)]); if (v[2] < 0) continue; const p = pan(v); s += `<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${5 + i % 4}" ry="${3 + i % 3}" transform="rotate(${i * 37 % 180} ${p[0].toFixed(1)} ${p[1].toFixed(1)})" fill="${tinte(.12 + lum(v) * .75)}" opacity=".62"/>`; } return som + s + '</g>'; },
+  pbr: () => `<defs>${grad('tpP', [[0, '#d6e9fb'], [.16, '#5ea6e8'], [.5, '#1c7ed6'], [.82, '#0b3c6b'], [1, '#2c6fae']])}<filter id="tpS"><feGaussianBlur stdDeviation="3"/></filter></defs><ellipse cx="110" cy="112" rx="44" ry="7" fill="#0f172a" opacity=".35" filter="url(#tpS)"/><circle cx="100" cy="62" r="46" fill="url(#tpP)"/><path d="M71 40q9-15 25-16l1 11q-13 2-19 12z" fill="#fff" opacity=".85"/><path d="M68 92a46 46 0 0 0 64 0" fill="none" stroke="#a9d1f5" stroke-width="3" opacity=".55" filter="url(#tpS)"/>`,
+  toon: () => som + '<defs><clipPath id="tpT"><circle cx="100" cy="62" r="45"/></clipPath></defs><g clip-path="url(#tpT)"><rect x="50" y="10" width="100" height="104" fill="#0f4c86"/><circle cx="90" cy="52" r="45" fill="#1c7ed6"/><circle cx="82" cy="43" r="28" fill="#74b8f2"/></g><circle cx="100" cy="62" r="45" fill="none" stroke="#0f172a" stroke-width="4"/><ellipse cx="80" cy="37" rx="8" ry="5" fill="#fff" transform="rotate(-35 80 37)"/>',
+  clay: () => `<defs>${grad('tpC', [[0, '#ffd9c2'], [.45, '#f2a27e'], [1, '#b8603c']])}<filter id="tpR" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs>${som}<circle cx="100" cy="62" r="45" fill="url(#tpC)" filter="url(#tpR)"/><g fill="none" stroke="#8f4527" opacity=".32" stroke-width="1.2"><path d="M112 70q9-7 17 1M111 75q10-7 19 1M112 80q9-6 17 1M76 86q7-6 14 0M75 91q8-6 16 0"/></g>`,
+  alam: () => esfera(9, 16, () => 'fill="none" stroke="#1c7ed6" stroke-width=".8"'),
+  papel: () => som + esfera(4, 7, c => `fill="${tinte(.3 + lum(c.n) * .62, [240, 140, 0])}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"`),
+  vidrio: () => '<defs><linearGradient id="tpV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7048e8"/><stop offset="1" stop-color="#1c7ed6"/></linearGradient><filter id="tpG"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="tpK"><rect x="42" y="30" width="116" height="70" rx="12"/></clipPath></defs><rect width="200" height="130" fill="url(#tpV)"/><circle cx="52" cy="40" r="24" fill="#ffd43b"/><circle cx="150" cy="92" r="28" fill="#f783ac"/><g clip-path="url(#tpK)"><rect width="200" height="130" fill="url(#tpV)"/><g filter="url(#tpG)"><circle cx="52" cy="40" r="24" fill="#ffd43b"/><circle cx="150" cy="92" r="28" fill="#f783ac"/></g><rect width="200" height="130" fill="#fff" opacity=".28"/></g><rect x="42" y="30" width="116" height="70" rx="12" fill="none" stroke="#fff" opacity=".7"/><rect x="56" y="46" width="54" height="8" rx="4" fill="#fff"/><rect x="56" y="62" width="84" height="5" rx="2.5" fill="#fff" opacity=".8"/><rect x="56" y="74" width="68" height="5" rx="2.5" fill="#fff" opacity=".8"/>',
+  neu: () => '<defs><filter id="tpN" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="6" dy="6" stdDeviation="5" flood-color="#b3bdcc"/><feDropShadow dx="-6" dy="-6" stdDeviation="5" flood-color="#fff"/></filter></defs><rect width="200" height="130" fill="#e6ebf2"/><rect x="34" y="34" width="60" height="60" rx="16" fill="#e6ebf2" filter="url(#tpN)"/><circle cx="138" cy="64" r="30" fill="#e6ebf2" filter="url(#tpN)"/><path d="M58 52v24l18-12z" fill="#1c7ed6"/><path d="M138 50v14l10 7" fill="none" stroke="#56637a" stroke-width="4" stroke-linecap="round"/>',
+  tarj: () => '<g class="tj"><polygon points="70,24 146,12 146,112 70,100" fill="#0f172a" opacity=".12" transform="translate(9 9)"/><polygon points="62,22 140,10 140,112 62,98" fill="#1c7ed6"/><polygon points="62,22 140,10 140,48 62,54" fill="#74b8f2"/><g fill="#fff"><polygon points="72,64 122,61 122,68 72,70"/><polygon points="72,77 130,76 130,82 72,82" opacity=".75"/></g><path d="M150 40q18 20 0 44m0 0 9-3m-9 3-2-9" fill="none" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/></g>'
+};
+const TIPOS = [
+['iso', 'Isométrico', 'Isometric', 'cam', 'Se ven tres caras a la vez y lo lejano no se hace chico. Las aristas horizontales suben a 30°.', 'Cámara ortográfica a la misma distancia en X, Y y Z, mirando al centro.', 'Si usas cámara de perspectiva, ya no es isométrico.', 'Vista isométrica: cámara ortográfica (OrthographicCamera) en una posición con X, Y y Z iguales, mirando al centro; sin puntos de fuga.'],
+['persp', 'Perspectiva', 'Perspective', 'cam', 'Lo lejano se ve más pequeño y las líneas se juntan en un punto de fuga.', 'Cámara de perspectiva; el campo de visión (FOV) controla cuánto se exagera.', 'Un FOV muy abierto deforma las orillas. Prueba entre 35° y 50° para objetos.', 'Vista en perspectiva: PerspectiveCamera con campo de visión de 40°, a la altura del objeto y un poco por encima.'],
+['capas', '2.5D o paralaje', '2.5D / Parallax', 'cam', 'Son dibujos planos en capas; las de enfrente se mueven más que las del fondo.', 'Separa el dibujo en 3 a 5 capas y mueve cada una a distinta velocidad.', 'Puede marear: apágalo si la persona pidió menos movimiento.', 'Escena 2.5D: de 3 a 5 capas planas a distinta profundidad que se desplazan a distinta velocidad con el puntero o el scroll (paralaje); respeta prefers-reduced-motion.'],
+['low', 'Low poly (pocos polígonos)', 'Low poly', 'con', 'Se notan las caras planas, como una piedra tallada.', 'Usa pocas divisiones y sombreado plano: <code>flatShading: true</code>.', 'Pocas caras no bastan: sin buena luz se ve pobre.', 'Construcción low poly: geometría con pocas divisiones, caras planas visibles (flatShading: true) y paleta de 4 a 6 colores, sin texturas.'],
+['high', 'Malla suave', 'High poly / Smooth', 'con', 'Las curvas se ven continuas, sin esquinas en el contorno.', 'Más divisiones y normales suaves. El detalle fino se simula con un mapa de normales.', 'Más triángulos, más lento. Aumenta solo donde el contorno se ve cuadrado.', 'Construcción con malla suave: contorno sin esquinas visibles y normales suaves; el detalle fino va en un mapa de normales, no en más triángulos.'],
+['voxel', 'Vóxel', 'Voxel', 'con', 'Todo está hecho de cubitos iguales, como pixeles con volumen.', 'Una cuadrícula 3D: cada casilla llena es un cubo. Se repite con <code>InstancedMesh</code>.', 'Un bloque de 100 × 100 × 100 ya es un millón de cubos. Dibuja solo los de afuera.', 'Construcción con vóxeles: cubos del mismo tamaño alineados a una cuadrícula, dibujados con InstancedMesh y omitiendo los cubos interiores que no se ven.'],
+['csg', 'Sólidos combinados', 'CSG / Boolean', 'con', 'Parece pieza de taller: huecos y cortes limpios.', 'Suma, resta o intersecta cuerpos simples. Aquí, un cubo menos una esfera.', 'Three.js no lo trae: se usa three-bvh-csg, que es MIT.', 'Construcción con sólidos combinados (CSG): parte de cuerpos simples y aplica unión, resta o intersección con la librería three-bvh-csg; bordes limpios.'],
+['proc', 'Procedural', 'Procedural', 'con', 'Terrenos, nubes o ciudades que nadie modeló a mano.', 'Una fórmula o un ruido decide la altura, el tamaño o la posición.', 'Guarda la semilla: con el mismo número se repite el resultado.', 'Construcción procedural: la forma se genera con una función matemática o ruido, con una semilla fija y parámetros que se puedan cambiar.'],
+['puntos', 'Nube de puntos', 'Point cloud', 'con', 'Miles de puntos sueltos que juntos forman el objeto.', 'Guarda la posición y el color de cada punto y dibújalos con <code>THREE.Points</code>.', 'De cerca se ven los huecos.', 'Construcción con nube de puntos: THREE.Points con posición y color por punto, tamaño que disminuye con la distancia.'],
+['splat', 'Gaussian splatting', '3D Gaussian Splatting', 'con', 'Parece foto y puedes caminar por ella; las orillas se ven difusas.', 'Se obtiene de muchas fotos o de un video. Son manchas suaves de color, no triángulos.', 'La IA no lo crea por código: necesitas el archivo ya procesado.', 'Muestra un archivo de 3D Gaussian Splatting que yo te daré, con la librería Spark para Three.js o con PlayCanvas; incluye aviso de carga y su peso.'],
+['pbr', 'Realista', 'Photorealistic / PBR', 'aca', 'Hay brillos, reflejos y sombra como en una foto.', 'Material físico, mapa de entorno, sombra suave y mapeo de tonos.', 'Es el acabado que más pesa.', 'Acabado realista: materiales físicos (PBR) con rugosidad y metalicidad creíbles, mapa de entorno, sombra suave y mapeo de tonos.'],
+['toon', 'Caricatura', 'Cel shading / Toon', 'aca', 'Dos o tres tonos planos con corte marcado, y a veces contorno negro.', '<code>MeshToonMaterial</code> con un degradado de 3 pasos; el contorno se agrega aparte.', 'No lo mezcles con reflejos realistas.', 'Acabado de caricatura (cel shading): MeshToonMaterial con 3 tonos de corte marcado y contorno oscuro; sin reflejos ni texturas realistas.'],
+['clay', 'Arcilla', 'Clay render', 'aca', 'Todo es mate y redondeado, con marcas de dedos.', 'Rugosidad alta, sin metal, bordes redondeados y un relieve suave.', 'En modelado, «clay render» también es ver la pieza en un solo color para revisar la forma.', 'Acabado de arcilla: material mate (rugosidad 0.9, sin metal), bordes muy redondeados, relieve suave como de huellas y colores cálidos.'],
+['alam', 'Alambre', 'Wireframe', 'aca', 'Solo se ven las aristas de los triángulos.', '<code>wireframe: true</code>, o <code>EdgesGeometry</code> si solo quieres los bordes.', 'Con muchas líneas no se entiende. Sirve para explicar cómo está hecho.', 'Acabado de alambre: muestra las aristas de la malla y un botón para alternar entre alambre y sólido.'],
+['papel', 'Papel doblado', 'Papercraft', 'aca', 'Caras planas mate con dobleces claros.', 'Pocas caras, sombreado plano, orilla blanca y sombra suave.', 'Para armarlo de verdad hace falta también el desarrollo plano.', 'Acabado de papel doblado: caras planas mate, dobleces con línea clara, grosor mínimo y sombra suave sobre la mesa.'],
+['vidrio', 'Glassmorfismo', 'Glassmorphism', 'ui', 'Tarjetas de vidrio esmerilado sobre un fondo de color.', '<code>backdrop-filter: blur()</code>, fondo semitransparente y borde claro.', 'Cuida el contraste del texto. No es 3D real: es profundidad simulada.', 'Diseña la interfaz con glassmorfismo: tarjetas con backdrop-filter: blur(12px), fondo blanco semitransparente, borde claro de 1 px, fondo de color detrás y contraste de texto de al menos 4.5:1. Solo CSS.'],
+['neu', 'Neumorfismo', 'Neumorphism', 'ui', 'Botones del mismo color del fondo que parecen salir de él.', 'Dos sombras: una clara arriba a la izquierda y una oscura abajo a la derecha.', 'Los botones se distinguen poco; agrega ícono o borde.', 'Diseña la interfaz con neumorfismo: elementos del mismo color del fondo con dos sombras opuestas (clara y oscura), estado presionado con sombra interior e íconos o bordes que mantengan el contraste. Solo CSS.'],
+['tarj', 'Tarjeta 3D', '3D card / Tilt', 'ui', 'Una tarjeta plana que se inclina o se voltea.', '<code>perspective</code> en el contenedor y <code>rotateY()</code> en la tarjeta.', 'También debe poder voltearse con teclado o al tocarla.', 'Diseña una tarjeta que se inclina con el puntero y se voltea con clic o teclado, usando perspective, transform-style: preserve-3d y backface-visibility: hidden. Solo CSS y un poco de JavaScript, sin librerías.']
+].map(a => ({ id: a[0], n: a[1], en: a[2], g: a[3], ve: a[4], como: a[5], ojo: a[6], p: a[7] })), TP = Object.fromEntries(TIPOS.map(t => [t.id, t]));
+
+/* ---------------- Páginas open source ----------------
+   [nombre, estilo, qué es, qué analizar, con qué está hecha, licencia, ok|ojo, página, código, color] */
+const GH = 'https://github.com/', EJ3 = n => [`https://threejs.org/examples/${n}.html`, `${GH}mrdoob/three.js/blob/dev/examples/${n}.html`];
+const PAGS = [
+['Portafolio 2025 de Bruno Simon', 'Mundo estilizado · juego', 'Un portafolio que recorres manejando un vehículo.', 'Cómo el menú se vuelve un lugar y cómo cambian el clima y la hora del día.', 'Three.js, Rapier, GSAP y Howler.js', 'MIT', 'ok', 'https://bruno-simon.com/', GH + 'brunosimon/folio-2025', 'k2'],
+['Portafolio 2019 de Bruno Simon', 'Low poly · juego', 'La versión anterior, más sencilla de leer.', 'Compárala con la de 2025: mismo concepto, otra técnica.', 'Three.js y cannon.js', 'MIT', 'ok', 'https://2019.bruno-simon.com/', GH + 'brunosimon/folio-2019', 'k2'],
+['Portafolio de Henry Heffernan', 'Realista · objeto', 'Una computadora antigua en un escritorio; el sitio está dentro de su pantalla.', 'Cómo la cámara se acerca y la pantalla se puede usar.', 'Three.js, React y tween.js', 'MIT', 'ok', 'https://henryheffernan.com/', GH + 'henryjeff/portfolio-website', 'k2'],
+['Página de Takuya Matsuyama', 'Vóxel · diorama', 'Una página personal con un perro de vóxeles en una escena pequeña.', 'Una sola pieza 3D basta: el resto es una página normal y ligera.', 'Three.js y React Three Fiber', 'Código MIT con crédito; el modelo 3D no se puede reusar', 'ojo', 'https://www.craftz.dog/', GH + 'craftzdog/craftzdog-homepage', 'k2'],
+['Racing Game de pmndrs', 'Juego', 'Un juego de carreras hecho entre varias personas.', 'Cómo se separan coche, pista, cámara y controles en archivos.', 'React Three Fiber y cannon', 'MIT', 'ok', 'https://racing.pmnd.rs/', GH + 'pmndrs/racing-game', 'k5'],
+['Origami Simulator', 'Papel doblado · simulación', 'Dobla patrones de origami en el navegador.', 'Un deslizador controla todo el modelo. Muy útil para geometría.', 'WebGL, con cálculo en la tarjeta gráfica', 'MIT', 'ok', 'https://origamisimulator.org/', GH + 'amandaghassaei/OrigamiSimulator', 'k3'],
+['Globo de población', 'Datos en 3D', 'Un planeta con barras según la población.', 'Aquí la tercera dimensión sí es un dato: la altura.', 'Globe.gl y Three.js', 'MIT', 'ok', 'https://globe.gl/example/world-population/', GH + 'vasturiano/globe.gl', 'k3'],
+['Red de nodos en 3D', 'Datos en 3D', 'Una red de puntos conectados que se acomoda sola.', 'Decide si se entiende mejor que la misma red en 2D.', '3d-force-graph y Three.js', 'MIT', 'ok', 'https://vasturiano.github.io/3d-force-graph/example/medium-graph/', GH + 'vasturiano/3d-force-graph', 'k3'],
+['Edificios en 3D de MapLibre', 'Mapa · volumen simple', 'Un mapa con los edificios levantados según su altura.', 'Cómo un contorno plano se vuelve volumen por extrusión.', 'MapLibre GL JS', 'BSD-3-Clause', 'ok', 'https://maplibre.org/maplibre-gl-js/docs/examples/display-buildings-in-3d/', GH + 'maplibre/maplibre-gl-js', 'k3'],
+['model-viewer de Google', 'Realista · producto', 'Un visor para mostrar un objeto y verlo en realidad aumentada.', 'Qué trae resuelto: carga, sombra, giro y descripción accesible.', 'Componente web con Three.js', 'Apache-2.0', 'ok', 'https://modelviewer.dev/', GH + 'google/model-viewer', 'k4'],
+['Zdog', 'Ilustración redonda', 'Dibujos planos que giran como si tuvieran volumen.', 'Se ve 3D sin luces ni sombras, y pesa muy poco.', 'Canvas o SVG', 'MIT', 'ok', 'https://zzz.dog/', GH + 'metafizzy/zdog', 'k4'],
+['SuperSplat', 'Gaussian splatting', 'Un editor de escenas capturadas de la realidad.', 'Acércate a una orilla: verás las manchas en lugar de triángulos.', 'PlayCanvas', 'MIT', 'ok', 'https://superspl.at/editor', GH + 'playcanvas/supersplat', 'k5'],
+['Ejemplos de A-Frame', 'Realidad virtual', 'Escenas para visor, celular o computadora.', 'Lee el HTML: cada objeto es una etiqueta.', 'A-Frame', 'MIT', 'ok', 'https://aframe.io/examples/', GH + 'aframevr/aframe', 'k5'],
+['Pintor de vóxeles', 'Vóxel', 'Pon y quita cubos con clic.', 'Cómo se sabe qué cara tocaste (<code>Raycaster</code>).', 'Three.js', 'MIT', 'ok', ...EJ3('webgl_interactive_voxelpainter'), 'k1'],
+['Materiales de caricatura', 'Cel shading', 'Muchas esferas con distintos tonos planos.', 'Cuántos tonos hacen falta para que parezca dibujo.', 'Three.js', 'MIT', 'ok', ...EJ3('webgl_materials_toon'), 'k1'],
+['Sólidos combinados', 'CSG', 'Cuerpos que se suman, restan e intersectan.', 'Cambia la operación y mira qué parte queda.', 'Three.js y three-bvh-csg', 'MIT', 'ok', ...EJ3('webgl_geometry_csg'), 'k1']
+];
+
+/* ---------------- Glosario: [término, en inglés, tema, definición] ---------------- */
+const GT = { forma: ['Forma', 'k3'], material: ['Material', 'k5'], luz: ['Luz', 'k4'], camara: ['Cámara', 'k2'], mov: ['Movimiento', 'k1'], rend: ['Rendimiento', 'k3'], arch: ['Archivos y código', 'k2'] };
+const GLO = [
+['Vértice', 'Vertex', 'forma', 'Un punto en el espacio, con sus valores X, Y y Z.'],
+['Arista', 'Edge', 'forma', 'La línea que une dos vértices.'],
+['Cara', 'Face', 'forma', 'La superficie plana entre aristas. En pantalla siempre se dibuja como triángulos.'],
+['Malla', 'Mesh', 'forma', 'El conjunto de vértices, aristas y caras que forma un objeto. En Three.js, <code>Mesh</code> es una geometría con su material.'],
+['Topología', 'Topology', 'forma', 'La forma en que están acomodadas las caras. Si es ordenada, la pieza se dobla y se edita mejor.'],
+['Normal', 'Normal', 'forma', 'La flecha que dice hacia dónde mira una cara. Con ella se calcula la luz.'],
+['Primitiva', 'Primitive', 'forma', 'Una figura básica lista para usar: cubo, esfera, cilindro, cono o plano.'],
+['Extrusión', 'Extrude', 'forma', 'Estirar una figura plana para darle grosor.'],
+['Revolución', 'Lathe / Revolve', 'forma', 'Girar un perfil alrededor de un eje. Así se hacen vasos y jarrones.'],
+['Bisel', 'Bevel / Chamfer', 'forma', 'Recortar o redondear una orilla para que atrape la luz.'],
+['Subdivisión', 'Subdivision', 'forma', 'Partir cada cara en varias para suavizar la forma.'],
+['Punto de pivote', 'Pivot / Origin', 'forma', 'El punto alrededor del cual gira la pieza. En una puerta va en la bisagra.'],
+['Vista en despiece', 'Exploded view', 'forma', 'Las piezas separadas en orden para ver cómo se arma.'],
+['Material', 'Material', 'material', 'Las reglas de cómo responde una superficie a la luz.'],
+['Textura', 'Texture', 'material', 'Una imagen que se pega sobre la malla.'],
+['Coordenadas UV', 'UV mapping', 'material', 'El mapa que dice qué parte de la imagen va en cada cara, como la envoltura de un regalo extendida.'],
+['Material físico', 'PBR', 'material', 'Physically Based Rendering: materiales que imitan cómo se comporta la luz real.'],
+['Color base', 'Base color / Albedo', 'material', 'El color propio del objeto, sin luces ni sombras.'],
+['Rugosidad', 'Roughness', 'material', 'De 0 (pulido como espejo) a 1 (mate).'],
+['Metalicidad', 'Metalness', 'material', 'Dice si es metal (1) o no (0). Un metal necesita un entorno que reflejar.'],
+['Mapa de normales', 'Normal map', 'material', 'Una imagen que simula relieve sin agregar triángulos.'],
+['Emisivo', 'Emissive', 'material', 'La superficie se ve encendida. Por sí sola no ilumina a las demás.'],
+['Transmisión', 'Transmission', 'material', 'Cuánta luz atraviesa el material, como en el vidrio.'],
+['Índice de refracción', 'IOR', 'material', 'Cuánto se dobla la luz al entrar. Agua: 1.33; vidrio común: cerca de 1.5.'],
+['Sombreador', 'Shader', 'material', 'Un programa pequeño que corre en la tarjeta gráfica y decide posiciones o colores.'],
+['Luz ambiental', 'Ambient light', 'luz', 'Ilumina todo por igual; no produce sombra.'],
+['Luz direccional', 'Directional light', 'luz', 'Rayos paralelos, como los del Sol.'],
+['Luz puntual', 'Point light', 'luz', 'Sale de un punto hacia todos lados, como un foco.'],
+['Reflector', 'Spot light', 'luz', 'Un cono de luz, como en el teatro.'],
+['Mapa de entorno', 'Environment map / HDRI', 'luz', 'Una imagen de 360° que ilumina la escena y aparece en los reflejos.'],
+['Oclusión ambiental', 'Ambient occlusion (AO)', 'luz', 'El oscurecimiento de rincones y uniones donde llega menos luz.'],
+['Mapa de sombras', 'Shadow map', 'luz', 'La técnica con la que se calcula qué queda en sombra. A mayor resolución, orilla más nítida.'],
+['Mapeo de tonos', 'Tone mapping', 'luz', 'Ajusta luces muy intensas para que la pantalla las muestre sin quemarse.'],
+['Resplandor', 'Bloom', 'luz', 'El halo alrededor de lo que brilla mucho.'],
+['Escena', 'Scene', 'camara', 'El espacio que contiene objetos, luces y cámaras.'],
+['Campo de visión', 'Field of view (FOV)', 'camara', 'El ángulo que abarca la cámara, en grados.'],
+['Cámara ortográfica', 'Orthographic camera', 'camara', 'No achica lo lejano. Se usa en vistas isométricas y planos.'],
+['Órbita', 'Orbit controls', 'camara', 'Girar la cámara alrededor del objeto con el ratón o el dedo.'],
+['Planos de recorte', 'Near / Far', 'camara', 'La distancia mínima y máxima que dibuja la cámara. Si algo desaparece, revisa estos valores.'],
+['Profundidad de campo', 'Depth of field', 'camara', 'Una zona queda nítida y el resto, desenfocado.'],
+['Fotograma clave', 'Keyframe', 'mov', 'Una posición guardada en un momento; el programa calcula las intermedias.'],
+['Interpolación', 'Tween / Easing', 'mov', 'El paso entre dos valores. El <i>easing</i> decide si arranca o frena suave.'],
+['Esqueleto', 'Rig / Armature', 'mov', 'Los huesos internos que mueven a un personaje.'],
+['Física', 'Physics / Rigid body', 'mov', 'Cálculo de gravedad, choques y rebotes.'],
+['Lanzamiento de rayo', 'Raycasting', 'mov', 'Traza una línea desde el puntero para saber qué objeto tocaste.'],
+['Renderizar', 'Render', 'rend', 'Convertir la escena 3D en la imagen que ves.'],
+['Cuadros por segundo', 'FPS', 'rend', 'Cuántas imágenes se dibujan por segundo; 60 se ve fluido.'],
+['Llamada de dibujo', 'Draw call', 'rend', 'Cada orden que se manda a la tarjeta gráfica. Menos órdenes, mejor.'],
+['Instancias', 'Instancing', 'rend', 'Dibujar muchas copias de una pieza en una sola orden.'],
+['Nivel de detalle', 'LOD', 'rend', 'Usar una versión más simple cuando el objeto está lejos.'],
+['Precálculo', 'Baking', 'rend', 'Guardar luz y sombra en una textura para no calcularlas en cada cuadro.'],
+['WebGL y WebGPU', 'WebGL / WebGPU', 'arch', 'Las formas en que el navegador usa la tarjeta gráfica. WebGPU es la más nueva.'],
+['WebXR', 'WebXR', 'arch', 'Lo que permite usar realidad virtual y aumentada desde una página.'],
+['glTF y GLB', 'glTF / GLB', 'arch', 'El formato abierto recomendado para la web. <code>.glb</code> guarda todo en un solo archivo.'],
+['OBJ', 'OBJ', 'arch', 'Formato antiguo y muy compatible: guarda la forma, sin animación.'],
+['STL', 'STL', 'arch', 'Solo triángulos; es común en impresión 3D.'],
+['FBX', 'FBX', 'arch', 'Formato de Autodesk con animación. Conviene convertirlo a GLB para la web.'],
+['USDZ', 'USDZ', 'arch', 'El que usan iPhone y iPad para realidad aumentada.'],
+['Draco y Meshopt', 'Draco / Meshopt', 'arch', 'Formas de comprimir la malla para que descargue más rápido.'],
+['Grafo de escena', 'Scene graph', 'arch', 'El árbol de padres e hijos: si mueves la mesa, se mueve lo que está encima.']
+];
+
+const CL = 'aula-prompt-3d'; let E = { obj: 'taza', color: '#1c7ed6', uso: '', motor: 'auto', modo: 'uno', ops: [], libs: [], son: [], est: {} };
+try { const g = JSON.parse(localStorage.getItem(CL) || 'null'); if (g && O[g.obj]) E = { ...E, ...g, ops: (g.ops || []).filter(i => OP[i]), libs: (g.libs || []).filter(i => L[i] && !L[i].motor), son: (g.son || []).filter(i => SON.some(s => s.id === i)), est: Object.fromEntries(Object.entries(g.est || {}).filter(([k, i]) => TP[i] && TP[i].g === k && k !== 'ui')) }; } catch (e) {}
+const guarda = () => { try { localStorage.setItem(CL, JSON.stringify(E)); } catch (e) {} };
+let tA; const avisa = t => { const a = $('#avisos'); a.textContent = t; a.classList.add('on'); clearTimeout(tA); tA = setTimeout(() => a.classList.remove('on'), 2600); };
+const on = i => E.ops.includes(i), motor = (e = E) => !e.ops.includes('vol') ? null : L[e.motor === 'auto' ? O[e.obj].lib === 'css' && !e.ops.includes('luz') ? 'css' : ['css', 'zdog'].includes(O[e.obj].lib) ? (e.ops.includes('luz') ? 'three' : O[e.obj].lib) : O[e.obj].lib : e.motor];
+
+/* ---------------- Prompt ---------------- */
+function partes(e = E) {
+  const o = O[e.obj], ops = GR.flatMap(g => g[4].map(a => a[0])).filter(i => e.ops.includes(i)), M = motor(e), P = [], de = s => ops.filter(i => OP[i].sec === s).map(i => ['op:' + i, '- ' + OP[i].p]);
+  const ex = LB.filter(l => e.libs.includes(l.id)), so = SON.filter(s => e.son.includes(s.id)), cdn = l => l.cdn ? ` (https://cdn.jsdelivr.net/npm/${l.cdn})` : '';
+  P.push(['', [['rol', M ? `Actúa como desarrollador front-end especialista en gráficos 3D para la web. Crea: ${o.n}.` : `Actúa como ilustrador y desarrollador front-end. Crea en 2D: ${o.n}.`]]]);
+  P.push(['OBJETO', [['obj', `- Construye ${o.d}.`], ['ve', `- Así debe verse: ${o.v}`], ['col', `- Color principal: ${e.color}.`], ...(e.uso.trim() ? [['uso', `- Lo usaré para: ${e.uso.trim()}.`]] : [])]]);
+  const es = Object.keys(EJE).map(k => TP[e.est[k]]).filter(Boolean); if (M && es.length) P.push(['ESTILO 3D', [...es.map(x => ['es:' + x.id, '- ' + x.p]), ['esF', '- Si otra indicación contradice este estilo, respeta el estilo.']]]);
+  if (!M) P.push(['ESTILO', [['2d', '- Dibujo plano en SVG con formas simples y pocos colores. Sin librerías, sin degradados y sin sombras.']]]);
+  GR.forEach(g => { const l = de(g[3]); if (l.length) P.push([g[3], l]); });
+  if (so.length) P.push(['SONIDO', [...so.map(s => ['so:' + s.id, `- Incluye ${s.p}.`]), ['soR', ex.some(l => l.t === 'sonido') ? '- Usa la librería de sonido indicada abajo.' : '- Genera los sonidos por código con la Web Audio API, sin archivos.'], ['soA', '- El audio inicia solo después de un clic, hay un botón de silencio visible y ninguna información depende solo del sonido.']]]);
+  const lib = []; if (M) lib.push(['mo:' + M.id, M.id === 'css' ? '- Solo transformaciones 3D de CSS (perspective y transform-style: preserve-3d). Sin librerías.' : `- ${M.n} ${M.ver}${cdn(M)}.${M.id === 'three' ? ' Usa importmap con «three» y «three/addons/» de la misma versión.' : ''}`]); ex.forEach(l => lib.push(['li:' + l.id, `- ${l.n} ${l.ver}${cdn(l)}: ${l.para.toLowerCase()}.`])); if (lib.length) { lib.push(['fij', '- Usa exactamente esas versiones y no agregues otras librerías.']); P.push(['LIBRERÍAS', lib]); }
+  P.push(['ENTREGA', [['en1', '- Un solo archivo HTML completo que funcione al abrirlo en un servidor local, con el código comentado en español.'], ['en2', '- Que se adapte al celular (390 px) sin desborde horizontal.'], ...(M && M.id !== 'css' ? [['en3', '- Libera geometrías, materiales y texturas cuando el elemento se quite.']] : []), ['en4', '- No inventes funciones de las librerías. Si algo no es posible, dilo y propón la alternativa.']]]);
+  const c = [['ck0', '- El objeto se reconoce a primera vista y tiene proporciones correctas.']]; if (on2(e, 'sombra')) c.push(['ck1', '- La sombra cae del lado contrario a la luz y toca la base del objeto.']); if (on2(e, 'reflejos')) c.push(['ck2', '- Los metales no se ven negros: reflejan el entorno.']); if (on2(e, 'orbitar')) c.push(['ck3', '- En el celular se puede girar el objeto y también bajar por la página.']); if (M && M.id !== 'css') c.push(['ck4', '- Corre a 60 cuadros por segundo en una computadora común y la consola no muestra errores.']); P.push(['REVISA ANTES DE ENTREGAR', c]); return P;
+}
+const on2 = (e, i) => e.ops.includes(i);
+function etapas(e = E) {
+  const P = partes(e), t = n => P.filter(p => n.includes(p[0])), q = [[['', 'OBJETO', 'ESTILO', 'ESTILO 3D', 'FORMA', 'LIBRERÍAS'], 'Construye solo la forma, con un material sencillo. Muéstramela y espera mi visto bueno.'], [['LUZ Y SOMBRA'], 'Conserva la forma tal como quedó y agrega únicamente la luz.'], [['MATERIALES', 'CÁMARA Y AMBIENTE'], 'Conserva forma y luz. Agrega los materiales y el ambiente.'], [['MOVIMIENTO', 'INTERACCIÓN', 'SONIDO'], 'No cambies la apariencia. Agrega el comportamiento.'], [['RENDIMIENTO Y ACCESO', 'ENTREGA', 'REVISA ANTES DE ENTREGAR'], 'Cierra el trabajo: optimiza, revisa y entrega el archivo final.']];
+  return q.map(([n, i]) => [i, t(n)]).filter(x => x[1].length);
+}
+const lineas = e => { const R = [], pon = P => P.forEach(([t, l]) => { if (t) R.push(['', ''], ['t', t]); l.forEach(x => R.push(x)); }); if (e.modo === 'etapas') { const T = etapas(e); T.forEach(([i, P], k) => { R.push(['m' + k, `${k ? '\n' : ''}═══ MENSAJE ${k + 1} DE ${T.length} ═══`], ['i' + k, i]); pon(P); }); } else pon(partes(e)); return R; };
+const texto = (e = E) => lineas(e).map(l => l[1]).join('\n').trim();
+let antes = null;
+function pintaPrompt() { const l = lineas(E), k = new Set(l.map(x => x[0] + x[1])); $('#out').innerHTML = l.map(([i, t]) => antes && i && i !== 't' && !antes.has(i + t) ? `<span class="nv">${esc(t)}</span>` : esc(t)).join('\n').trim(); if (antes) { const n = $('#out .nv'); if (n) $('#out').scrollTop = Math.max(0, n.offsetTop - $('#out').offsetTop - 60); } antes = k; const t = texto(); $('#cuenta').textContent = `${t.split(/\s+/).length} palabras`; }
+
+/* ---------------- Peso ---------------- */
+function peso() {
+  const M = motor(), kbs = 12 + (M ? M.kb || 0 : 0) + E.ops.reduce((a, i) => a + OP[i].kb, 0) + E.libs.reduce((a, i) => a + (L[i].kb || 0), 0) + E.son.length * .4, gp = Math.max(0, E.ops.reduce((a, i) => a + OP[i].g, 0)), s = kbs * 8 / 10000, pct = Math.min(100, Math.round(kbs / 900 * 50 + gp / 24 * 50)), c = pct < 35 ? ['#2f9e44', 'Ligero'] : pct < 65 ? ['#f08c00', 'Medio'] : ['#e03131', 'Pesado'];
+  $('#met i').style.cssText = `width:${Math.max(3, pct)}%;background:${c[0]}`; $('#met').setAttribute('aria-valuenow', pct); $('#pesoT').textContent = `${c[1]} · ≈ ${kb(kbs)}`;
+  $('#nota').innerHTML = !M ? 'Un dibujo plano casi no pesa. Marca <b>Volumen</b> para empezar.' : `Descarga estimada: <b>${s < 1 ? Math.round(s * 1000) + ' ms' : s.toFixed(1) + ' s'}</b> con internet de 10 Mbps. ${pct < 35 ? 'Todavía puedes agregar más.' : pct < 65 ? 'Entre más cosas marques, más tarda en cargar y en construirse.' : 'Ya pides mucho: usa «Por etapas» y conserva la calidad adaptable.'}`;
+}
+function datos() { const m = estudio && on('vol') && estudio.listo() ? estudio.medir() : null; $('#datos').innerHTML = (m ? [[m.triangulos.toLocaleString('es-MX'), 'triángulos y puntos'], [m.llamadas, 'llamadas de dibujo'], [fps ? fps + ' fps' : '…', 'en tu equipo']] : [['0', 'triángulos'], ['0 KB', 'de librerías'], ['—', 'sin 3D']]).map(d => `<div class="col-4"><div class="dato"><b>${d[0]}</b>${d[1]}</div></div>`).join(''); }
+let fps = 0, fA = 0; setInterval(() => { if (!estudio || !on('vol')) return; const c = estudio.medir().cuadros; fps = Math.max(0, c - fA); fA = c; if (fps) datos(); }, 1000);
+
+/* ---------------- Vista previa ---------------- */
+let estudio = null, carga = null; const COL = ['#1c7ed6', '#2f9e44', '#e8590c', '#7048e8', '#d6336c'];
+const abre = () => carga = carga || import('../js/3d/estudio-prompts.js').then(m => m.crearEstudio($('#visor'))).then(e => { estudio = e; e.alTocar(() => { if (on('clic')) { E.color = COL[(COL.indexOf(E.color) + 1) % COL.length]; $('#color').value = E.color; pinta(); } if (E.son.length) sonar(E.son[0]); }); return e; }).catch(e => { console.warn('[prompts 3D]', e); carga = null; $('#estado').textContent = 'Este equipo no pudo mostrar el 3D; el prompt sí funciona.'; return null; });
+async function vista() {
+  const o = O[E.obj]; $('#visor .plano').innerHTML = svg(o, E.color); if (!on('vol')) { $('#visor').classList.remove('tresd'); $('#estado').textContent = `${o.n} · dibujo 2D · 0 KB de librerías`; datos(); return; }
+  if (!estudio) $('#estado').textContent = 'Descargando la librería 3D…'; const e = await abre(); if (!e || !on('vol')) return; e.aplicar({ obj: E.obj, nombre: o.n, color: E.color, ops: new Set(E.ops) }); $('#visor').classList.add('tresd'); const n = E.ops.filter(i => OP[i].ve).length; $('#estado').textContent = `${o.n} · ${n} ${n === 1 ? 'capa visible' : 'capas visibles'}${on('orbitar') ? ' · arrastra para girar' : ''}`; datos();
+}
+
+/* ---------------- Interfaz ---------------- */
+$$('.nobj').forEach(x => x.textContent = OBJ.length);
+$('#obj').innerHTML = Object.entries(TEMAS).map(([k, t]) => `<optgroup label="${t[0]}">${OBJ.filter(o => o.t === k).map(o => `<option value="${o.id}">${o.n}</option>`).join('')}</optgroup>`).join('');
+$('#motor').innerHTML = '<option value="auto">Automática (según el objeto)</option>' + LB.filter(l => l.motor).map(l => `<option value="${l.id}">${l.n} · ${kb(l.kb)}</option>`).join('');
+$('#escalera').innerHTML = NIV.map((n, i) => `<button type="button" class="${['k2', 'k2', 'k4', 'k4', 'k5', 'k5', 'k1', 'k3'][i]}" style="--n:${i}" data-n="${i}" aria-pressed="false"><i class="bi ${n[1]}"></i>${n[0]}</button>`).join('');
+$('#lista').innerHTML = GR.map((g, i) => `<details class="grp ${g[2]}" ${i < 3 ? 'open' : ''}><summary><i class="bi ${g[1]}"></i>${g[0]}<span class="ct" data-ct="${i}"></span><i class="bi bi-chevron-down ar"></i></summary>${g[4].map(a => `<div class="it" data-it="${a[0]}"><input type="checkbox" class="form-check-input" id="o-${a[0]}" data-op="${a[0]}"><label for="o-${a[0]}">${a[1]}${a[7] ? '' : '<span class="solo">solo en el prompt</span>'}<span class="w">${a[2]}</span></label><span class="co">${a[4] < 0 ? '<span style="color:#1b5e2b">aligera</span>' : a[4] >= 3 ? '<span style="color:#a61e1e">pesa mucho</span>' : a[4] === 2 ? 'pesa' : ''}</span></div>`).join('')}</details>`).join('');
+$('#son').innerHTML = SON.map(s => `<div class="so ${s.k}"><button type="button" data-suena="${s.id}" class="${s.k === 'k4' ? 'osc' : ''}" aria-label="Escuchar ${s.n}"><i class="bi bi-play-fill"></i></button><label for="s-${s.id}"><b>${s.n}</b>${s.v}</label><input type="checkbox" class="form-check-input" id="s-${s.id}" data-son="${s.id}" aria-label="Agregar ${s.n} al prompt"></div>`).join('');
+const TL = { todo: 'Todas', '3d': '3D', fisica: 'Física', efecto: 'Efectos', anim: 'Animación', sonido: 'Sonido', ayuda: 'Ayuda' }; let fl = 'todo';
+$('#fLib').innerHTML = Object.entries(TL).map(([k, t]) => `<button type="button" class="chip" data-fl="${k}">${t}</button>`).join('');
+const pintaLibs = () => { $$('#fLib .chip').forEach(b => { const s = b.dataset.fl === fl; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); }); const M = motor(); $('#libs').innerHTML = LB.filter(l => fl === 'todo' || l.t === fl).map(l => `<tr><td>${l.motor ? `<input type="radio" class="form-check-input" name="mot" data-mot="${l.id}" ${M && M.id === l.id ? 'checked' : ''} aria-label="Usar ${l.n} como librería principal">` : `<input type="checkbox" class="form-check-input" data-lib="${l.id}" ${E.libs.includes(l.id) ? 'checked' : ''} aria-label="Agregar ${l.n}">`}</td><td><b>${l.cdn ? `<a href="https://www.npmjs.com/package/${l.cdn.match(/^(@[^/]+\/)?[^@/]+/)[0]}" target="_blank" rel="noopener">${l.n}</a>` : l.n}</b>${l.ver ? `<div class="small text-secondary">${l.ver}</div>` : ''}</td><td>${l.para}</td><td><span class="lic l-${l.sem}">${l.lic}</span></td><td class="text-end text-nowrap">${kb(l.kb)}</td><td>${l.nota}</td></tr>`).join(''); };
+$('#recursos').innerHTML = REC.map(r => `<div class="col-sm-6 col-lg-4"><div class="panel h-100 ${r[4]}" style="border-top:5px solid var(--k)"><b><a href="${r[3]}" target="_blank" rel="noopener">${r[0]}</a></b><p class="mb-1">${r[1]}</p><span class="lic ${r[2] === 'CC0' ? 'l-ok' : 'l-ojo'}" style="white-space:normal">${r[2]}</span></div></div>`).join('');
+function pinta() {
+  $('#obj').value = E.obj; $('#color').value = E.color; $('#motor').value = E.motor; $('#modo').value = E.modo; if ($('#uso').value !== E.uso) $('#uso').value = E.uso; const M = motor(); $('#motorTxt').textContent = !M ? 'En 2D no hace falta ninguna librería.' : `${M.n}: ${M.nota}${E.motor !== 'auto' && M.id !== 'three' ? ' La vista previa siempre usa Three.js.' : ''}`;
+  $$('[data-op]').forEach(c => { c.checked = on(c.dataset.op); c.closest('.it').classList.toggle('si', c.checked); }); GR.forEach((g, i) => $(`[data-ct="${i}"]`).textContent = `${g[4].filter(a => on(a[0])).length} de ${g[4].length}`); $$('[data-son]').forEach(c => c.checked = E.son.includes(c.dataset.son));
+  let nv = 0; NIV.forEach((n, i) => { if (nivel(i).every(on)) nv = i; }); $$('#escalera button').forEach((b, i) => { b.classList.toggle('on', i <= nv); b.setAttribute('aria-pressed', i === nv); }); peso(); pintaEst(); pintaPrompt(); pintaLibs(); vista(); guarda();
+}
+function marca(i, v) { const extra = []; if (v) { const f = k => { if (!on(k)) { E.ops.push(k); if (k !== i) extra.push(OP[k].n); OP[k].req.forEach(f); } }; f(i); if (extra.length) avisa(`También marqué: ${extra.join(', ')}`); } else { const f = k => { E.ops = E.ops.filter(x => x !== k); Object.values(OP).forEach(o => o.req.includes(k) && on(o.id) && f(o.id)); }, a = E.ops.length; f(i); if (a - E.ops.length > 1) avisa(`También quité ${a - E.ops.length - 1} que dependían de «${OP[i].n}»`); } }
+document.addEventListener('change', e => { const d = e.target.dataset; if (d.op) { marca(d.op, e.target.checked); pinta(); } else if (d.son) { E.son = e.target.checked ? [...E.son, d.son] : E.son.filter(x => x !== d.son); pinta(); } else if (d.lib) { E.libs = e.target.checked ? [...E.libs, d.lib] : E.libs.filter(x => x !== d.lib); pinta(); } else if (d.mot) { E.motor = d.mot; if (!on('vol')) marca('vol', 1); pinta(); } });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.n !== undefined && b.closest('#escalera')) { const t = NIV.flatMap(x => x[2]); E.ops = [...E.ops.filter(i => !t.includes(i)), ...nivel(+d.n)]; if (!+d.n) E.ops = []; E.ops = E.ops.filter(function f(i) { return OP[i].req.every(r => E.ops.includes(r) && f(r)); }); pinta(); } else if (d.suena) sonar(d.suena); else if (d.fl) { fl = d.fl; pintaLibs(); } else if (d.abre) { E.obj = d.abre; if (!on('vol')) E.ops = nivel(7); pinta(); $('#constructor').scrollIntoView(); } else if (d.copia) copia(texto({ ...E, obj: d.copia, uso: '', motor: 'auto', modo: 'uno', ops: nivel(7), libs: [], son: [], est: {} })); });
+$('#obj').onchange = e => { E.obj = e.target.value; pinta(); }; $('#color').oninput = e => { E.color = e.target.value; pinta(); }; $('#uso').oninput = e => { E.uso = e.target.value; pintaPrompt(); guarda(); }; $('#motor').onchange = e => { E.motor = e.target.value; if (E.motor !== 'auto' && !on('vol')) marca('vol', 1); pinta(); }; $('#modo').onchange = e => { E.modo = e.target.value; antes = null; pinta(); }; $('#vol').oninput = e => { if (sal) sal.gain.value = e.target.value / 100; };
+async function copia(t) { try { await navigator.clipboard.writeText(t); avisa('Prompt copiado'); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); avisa(ok ? 'Prompt copiado' : 'No se pudo copiar; selecciónalo a mano'); } }
+const baja = (n, u) => { const a = document.createElement('a'); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); };
+$('#copiar').onclick = () => copia(texto()); $('#bajar').onclick = () => { const u = URL.createObjectURL(new Blob([texto()], { type: 'text/plain;charset=utf-8' })); baja(`prompt-3d-${E.obj}.txt`, u); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+$('#foto').onclick = () => { if (on('vol') && estudio) baja(`referencia-${E.obj}.webp`, estudio.miniatura({ obj: E.obj, nombre: O[E.obj].n, color: E.color, ops: new Set(E.ops) }, 1200, 900)); else { const s = $('#visor .plano svg').cloneNode(true); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); baja(`referencia-${E.obj}.svg`, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.outerHTML)); } };
+$('#limpiar').onclick = () => { E = { ...E, uso: '', motor: 'auto', modo: 'uno', ops: [], libs: [], son: [], est: {} }; antes = null; pinta(); avisa('Listo: de vuelta al dibujo 2D'); };
+
+/* ---------------- Galería: una sola escena dibuja todas las miniaturas ---------------- */
+const NG = [['2D', 0], ['Volumen', 1], ['Luz y sombra', 3], ['Realista', 6]]; let ng = 0, tema = 'todo', cola = 0; const cache = {}, colorDe = (o, i) => ['#1c7ed6', '#e8590c', '#7048e8', '#0c8599', '#d6336c'][i % 5];
+$('#nivelG').innerHTML = NG.map((n, i) => `<button type="button" class="chip" data-ng="${i}">${n[0]}</button>`).join(''); $('#filtros').innerHTML = [['todo', 'Todos'], ...Object.entries(TEMAS).map(([k, t]) => [k, t[0]])].map(t => `<button type="button" class="chip" data-tema="${t[0]}">${t[1]}</button>`).join('');
+$('#gal').innerHTML = OBJ.map((o, i) => `<article class="gc ${TEMAS[o.t][1]}" data-g="${o.id}"><div class="gv">${svg(o, colorDe(o, i))}</div><div class="gb"><b>${o.n}</b><span>${o.v}</span><span class="li"><i class="bi bi-box-seam me-1"></i>${L[o.lib].n}</span><div class="d-flex gap-2 mt-auto pt-1"><button class="btn btn-sm btn-dark rounded-pill fw-bold" data-abre="${o.id}">Abrir</button><button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-copia="${o.id}"><i class="bi bi-clipboard me-1"></i>Copiar prompt</button></div></div></article>`).join('');
+async function galeria() {
+  $$('#nivelG .chip').forEach((b, i) => { b.classList.toggle('on', i === ng); b.setAttribute('aria-pressed', i === ng); }); const mi = ++cola, t = ng; if (t) { const e = await abre(); if (!e) return; }
+  for (const [i, o] of OBJ.entries()) { if (mi !== cola) return; const v = $(`[data-g="${o.id}"] .gv`); if (!t) { v.innerHTML = svg(o, colorDe(o, i)); continue; } const k = o.id + t; if (!cache[k]) { cache[k] = estudio.miniatura({ obj: o.id, nombre: o.n, color: colorDe(o, i), ops: new Set([...nivel(NG[t][1]), ...(t === 3 ? ['anim'] : [])]) }); await new Promise(r => setTimeout(r, 16)); } if (mi !== cola) return; v.innerHTML = `<img src="${cache[k]}" alt="${o.n}, nivel ${NG[t][0].toLowerCase()}">`; }
+}
+const filtra = () => { const q = $('#busca').value.trim().toLowerCase(); $$('#filtros .chip').forEach(b => { const s = b.dataset.tema === tema; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); }); OBJ.forEach(o => $(`[data-g="${o.id}"]`).hidden = !((tema === 'todo' || o.t === tema) && (!q || (o.n + o.d).toLowerCase().includes(q)))); };
+$('#nivelG').onclick = e => { const b = e.target.closest('.chip'); if (b) { ng = +b.dataset.ng; galeria(); } }; $('#filtros').onclick = e => { const b = e.target.closest('.chip'); if (b) { tema = b.dataset.tema; filtra(); } }; $('#busca').oninput = filtra; filtra(); galeria();
+new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { o.disconnect(); if (!ng) { ng = 3; galeria(); } } }, { rootMargin: '0px 0px -120px' }).observe($('#gal'));
+
+/* ---------------- Tipos, páginas y glosario ---------------- */
+let gT = 'todo', gG = 'todo'; const chips = (T, k, a) => [['todo', ['Todos']], ...Object.entries(T)].map(([i, t]) => `<button type="button" class="chip${i === a ? ' on' : ''}" data-${k}="${i}" aria-pressed="${i === a}">${t[0]}</button>`).join('');
+const plano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), marcaChips = (c, a) => $$(c + ' .chip').forEach(b => { const s = (b.dataset.ft || b.dataset.fg) === a; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
+$('#fTip').innerHTML = chips(EJE, 'ft', gT); $('#fGlo').innerHTML = chips(GT, 'fg', gG); $('#nglos').textContent = GLO.length;
+$('#tip').innerHTML = TIPOS.map(t => `<article class="gc ${EJE[t.g][1]}" data-tp="${t.id}"><div class="gv"><svg viewBox="0 0 200 130" role="img" aria-label="Esquema del estilo ${t.n}">${DIB[t.id]()}</svg></div><div class="gb"><span class="li">${EJE[t.g][0]}</span><b>${t.n}</b><span class="en" lang="en">${t.en}</span><span><b class="et">Se reconoce:</b> ${t.ve}</span><span><b class="et">Cómo se diseña:</b> ${t.como}</span><span><b class="et">Cuidado:</b> ${t.ojo}</span><div class="d-flex flex-wrap gap-2 mt-auto pt-1">${t.g === 'ui' ? '' : `<button type="button" class="btn btn-sm btn-dark rounded-pill fw-bold" data-est="${t.id}" aria-pressed="false">Usar</button>`}<button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-cpt="${t.id}"><i class="bi bi-clipboard me-1"></i>Copiar texto</button></div></div></article>`).join('');
+$('#pags').innerHTML = PAGS.map(p => `<div class="col-md-6 col-xl-4"><article class="panel h-100 d-flex flex-column gap-1 ${p[9]}" style="border-top:5px solid var(--k)"><span class="small fw-bold text-secondary">${p[1]}</span><h3 class="h6 fw-bold mb-0">${p[0]}</h3><span>${p[2]}</span><span><b>Analiza:</b> ${p[3]}</span><span class="small text-secondary">Hecha con ${p[4]}</span><span><span class="lic l-${p[6]}" style="white-space:normal;border-radius:10px;display:inline-block">${p[5]}</span></span><div class="d-flex gap-2 mt-auto pt-2"><a class="btn btn-sm btn-dark rounded-pill fw-bold" href="${p[7]}" target="_blank" rel="noopener" aria-label="Ver ${p[0]}">Ver página</a><a class="btn btn-sm btn-outline-primary rounded-pill fw-bold" href="${p[8]}" target="_blank" rel="noopener" aria-label="Código de ${p[0]}"><i class="bi bi-github me-1"></i>Código</a></div></article></div>`).join('');
+$('#glo').innerHTML = GLO.map((g, i) => `<div class="${GT[g[2]][1]}" data-gl="${i}"><dt>${g[0]}${g[1] !== g[0] ? ` <span class="en" lang="en">${g[1]}</span>` : ''}</dt><dd>${g[3]}</dd></div>`).join('');
+const verTip = () => { marcaChips('#fTip', gT); TIPOS.forEach(t => $(`[data-tp="${t.id}"]`).hidden = gT !== 'todo' && t.g !== gT); };
+const verGlo = () => { const q = plano($('#bGlo').value.trim()); let n = 0; marcaChips('#fGlo', gG); GLO.forEach((g, i) => { const s = (gG === 'todo' || g[2] === gG) && (!q || plano(g[0] + ' ' + g[1] + ' ' + g[3].replace(/<[^>]+>/g, '')).includes(q)); $(`[data-gl="${i}"]`).hidden = !s; n += s; }); $('#gloNo').hidden = !!n; };
+const pintaEst = () => { $$('[data-est]').forEach(b => { const s = E.est[TP[b.dataset.est].g] === b.dataset.est; b.setAttribute('aria-pressed', s); b.innerHTML = s ? '<i class="bi bi-check-lg me-1"></i>En tu prompt' : 'Usar'; b.classList.toggle('btn-success', s); b.classList.toggle('btn-dark', !s); }); const l = Object.values(E.est).map(i => TP[i]).filter(Boolean); $('#estilos').innerHTML = l.length ? `<b>Estilo:</b> ${l.map(t => `<button type="button" class="chip" data-quita="${t.g}" aria-label="Quitar ${t.n}">${t.n} <i class="bi bi-x-lg"></i></button>`).join(' ')}` : '<a href="#tipos">Agregar un estilo</a>: isométrico, low poly, vóxel, caricatura…'; };
+$('#fTip').onclick = e => { const b = e.target.closest('.chip'); if (b) { gT = b.dataset.ft; verTip(); } }; $('#fGlo').onclick = e => { const b = e.target.closest('.chip'); if (b) { gG = b.dataset.fg; verGlo(); } }; $('#bGlo').oninput = verGlo;
+$('#tip').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.cpt) return copia(TP[b.dataset.cpt].p); const t = TP[b.dataset.est]; if (E.est[t.g] === t.id) { delete E.est[t.g]; avisa(`Quité «${t.n}» de tu prompt`); } else { const v = E.est[t.g]; E.est[t.g] = t.id; const f = !on('vol'); if (f) marca('vol', 1); avisa(`${v ? `Cambié «${TP[v].n}» por` : 'Agregué'} «${t.n}»${f ? ' y marqué Volumen' : ''}`); } pinta(); };
+$('#estilos').onclick = e => { const b = e.target.closest('[data-quita]'); if (b) { delete E.est[b.dataset.quita]; pinta(); } };
+$('#copiaAn').onclick = () => copia(`Actúa como desarrollador front-end especialista en gráficos 3D para la web y explica en español sencillo.\nVoy a pegarte el código o el enlace del repositorio de una página 3D: [PEGA AQUÍ].\n\n1. Di qué cámara, construcción y acabado usa (por ejemplo: isométrica, low poly, caricatura).\n2. Haz una tabla con sus librerías, versión, licencia y para qué usa cada una.\n3. Explica la escena en orden: cámara, luces, objetos, materiales y animación. Cita el archivo donde está cada parte.\n4. Di qué hace para cargar rápido y qué le falta.\n5. Dime qué licencia tienen el código y, por separado, los modelos, texturas y sonidos. Si no lo sabes, dilo.\n6. Propón un ejercicio pequeño para rehacer una sola pieza con objetos propios.\n\nNo inventes archivos ni funciones: si no puedes ver algo, pídemelo.`);
+
+const enl = $$('.sec-nav a'), secs = enl.map(a => $(a.getAttribute('href'))); const donde = () => { let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 180) k = i; }); enl.forEach((a, i) => a.classList.toggle('on', i === k)); }; addEventListener('scroll', donde, { passive: true }); donde();
+pinta();
+window._p3 = { texto, E: () => E, OBJ, estudio: () => estudio };
+})();
+</script>
+<script src="../js/sw-registro.js" defer></script>
+</body>
+</html>

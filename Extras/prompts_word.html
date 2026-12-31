@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts para documentos Word · Aula Digital</title>
+<meta name="description" content="Checklist, constructor de prompts, plantillas y bibliotecas para pedir a una IA documentos de Word con estructura y formato reales.">
+<link href="../libs/bootstrap-5.3.3/bootstrap.min.css" rel="stylesheet">
+<link href="../libs/bootstrap-icons-1.11.3/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--c1:#e03131;--c2:#1c7ed6;--c3:#2f9e44;--c4:#f08c00;--c5:#7048e8;--p1:#fdeaea;--p2:#e7f1fb;--p3:#e6f6ea;--p4:#fff4e0;--p5:#efeafc;
+--ink:#0f172a;--ink2:#1e293b;--text:#334155;--muted:#56637a;--line:#e2e8f0;--shadow-sm:0 4px 10px rgba(15,23,42,.06);--shadow-md:0 10px 25px rgba(15,23,42,.12);--shadow-lg:0 18px 40px rgba(15,23,42,.18)}
+html{scroll-padding-top:120px}
+body{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1e293b;background:#f6f8fb}
+:focus-visible{outline:3px solid #f08c00!important;outline-offset:2px}
+.app-navbar{background:linear-gradient(90deg,#0f172a,#1e293b);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:1050}
+#app-header{position:sticky;top:0;z-index:1050}
+.app-navbar .dropdown-menu{border:0;border-radius:14px;box-shadow:var(--shadow-lg);padding:.5rem}
+.app-navbar .dropdown-item{border-radius:8px;padding:.5rem .8rem}
+.app-navbar .dropdown-item.active{background:#1c7ed6}
+.hero-header{background:linear-gradient(135deg,#0f172a,#1e293b 60%,#334155);color:#fff;border-bottom:5px solid #e8590c;box-shadow:var(--shadow-md);padding:2.6rem 0 2.2rem}
+.hero-header h1{font-weight:800;font-size:clamp(1.7rem,4vw,2.6rem);text-wrap:balance}
+.hero-header p{max-width:46rem;color:#dbe4f0}
+.sec-nav{position:sticky;top:56px;z-index:1020;background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.sec-nav .in{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;padding:.45rem 0}
+.sec-nav a{white-space:nowrap;text-decoration:none;color:var(--text);font-weight:600;font-size:.9rem;padding:.35rem .8rem;border-radius:999px}
+.sec-nav a:hover{background:var(--p4)} .sec-nav a.on{background:var(--ink2);color:#fff}
+section{padding-top:2.4rem}
+.sec-h{display:flex;gap:.9rem;align-items:center;margin-bottom:1rem}
+.sec-h>span{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#c2410c,#e8590c)}
+.sec-h h2{font-size:1.5rem;font-weight:800;margin:0} .sec-h p{margin:0;color:var(--muted)}
+.panel{background:#fff;border-radius:16px;box-shadow:var(--shadow-sm);border:1px solid var(--line);padding:1.1rem}
+.intro-box{background:var(--p5);border-left:5px solid var(--c5);border-radius:14px;padding:1rem 1.1rem}
+.tip-box{background:var(--p4);border-left:5px solid var(--c4);border-radius:14px;padding:.9rem 1.1rem}
+.k1{--k:var(--c1);--kp:var(--p1)}.k2{--k:var(--c2);--kp:var(--p2)}.k3{--k:var(--c3);--kp:var(--p3)}.k4{--k:var(--c4);--kp:var(--p4)}.k5{--k:var(--c5);--kp:var(--p5)}
+/* Constructor */
+.grp{background:#fff;border:1px solid var(--line);border-left:6px solid var(--k);border-radius:14px;margin-bottom:.7rem;box-shadow:var(--shadow-sm)}
+.grp>summary{list-style:none;cursor:pointer;padding:.75rem 1rem;display:flex;align-items:center;gap:.7rem;font-weight:700}
+.grp>summary::-webkit-details-marker{display:none} .grp>summary .bi:first-child{color:var(--k);font-size:1.15rem}
+.grp>summary .ct{margin-left:auto;font-size:.8rem;font-weight:700;background:var(--kp);border-radius:999px;padding:.15rem .6rem}
+.grp>summary .ar{transition:transform .2s} .grp[open]>summary .ar{transform:rotate(180deg)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.2rem .7rem;padding:.6rem 1rem;border-top:1px solid var(--line);align-items:center}
+.it input[type=checkbox]{width:1.2rem;height:1.2rem;margin:0}
+.it label{font-weight:600;cursor:pointer} .it .w{font-size:.8rem;color:var(--muted);display:block;font-weight:400}
+.it select{grid-column:2/-1;font-size:.88rem} .it .ex{grid-column:2/-1;font-size:.88rem;background:#f8fafc;border-radius:10px;padding:.6rem .8rem}
+.es{font-size:.7rem;font-weight:700;color:#9a3412;background:var(--p4);border-radius:999px;padding:.05rem .5rem;margin-left:.35rem}
+.ib{border:0;background:transparent;color:var(--c2);width:2rem;height:2rem;border-radius:8px} .ib:hover{background:var(--p2)}
+.sticky-p{position:sticky;top:118px}
+.pr{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.55 Consolas,'Courier New',monospace;margin:0;overflow:auto}
+#out{height:min(52vh,560px)}
+.meter{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden} .meter>i{display:block;height:100%;background:var(--c3);transition:width .3s}
+/* Plantillas */
+.tpl{background:#fff;border:1px solid var(--line);border-top:5px solid var(--k);border-radius:16px;box-shadow:var(--shadow-sm);padding:1rem;width:100%;height:100%;text-align:left;display:flex;flex-direction:column;gap:.35rem;transition:transform .2s,box-shadow .2s;color:inherit}
+.tpl:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)} .tpl .ic{width:42px;height:42px;border-radius:12px;background:var(--kp);color:var(--k);display:grid;place-items:center;font-size:1.3rem}
+.tpl b{font-size:1.05rem} .tpl small{color:var(--muted)} .tpl .go{margin-top:auto;font-weight:700;font-size:.85rem;color:#1560a8}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem} .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.3rem .85rem;font-weight:600;font-size:.88rem} .chip.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+/* Anatomía */
+.hoja{background:#fff;border:1px solid #cbd5e1;box-shadow:var(--shadow-md);min-height:min(129vw,46rem);padding:6% 7%;position:relative;display:flex;flex-direction:column;gap:.7rem;font-size:.82rem}
+.hs{border:1.5px dashed transparent;background:transparent;text-align:left;position:relative;width:100%;padding:.25rem .4rem;border-radius:6px;color:inherit;font-size:inherit}
+.hs:hover,.hs.on{border-color:var(--c4);background:var(--p4)} .hs em{position:absolute;right:-.5rem;top:-.55rem;font-style:normal;font-weight:800;font-size:.68rem;background:#c2410c;color:#fff;border-radius:99px;min-width:1.25rem;height:1.25rem;display:grid;place-items:center}
+.ln{height:.38em;border-radius:9px;background:#d5dce6;margin:.35em 0;display:block} .hoja table{width:100%;border-collapse:collapse} .hoja td,.hoja th{border:1px solid #cbd5e1;padding:.15em .4em} .hoja th{background:#1f3a5f;color:#fff}
+.hoja math{font-size:1.35em}
+/* Tablas */
+.tb{border-radius:14px;overflow-x:auto;border:1px solid var(--line);background:#fff} .tb table{margin:0;min-width:680px} .tb thead th{background:var(--ink2);color:#fff} .tb tbody tr:nth-child(even) td{background:#f8fafc}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem} .vs>div{border-radius:14px;padding:.9rem 1rem} .no{background:var(--p1);border-left:5px solid var(--c1)} .si{background:var(--p3);border-left:5px solid var(--c3)} .vs b{display:block;font-size:.8rem}
+.lib{border-top:5px solid var(--k)} .lib h3{font-size:1.15rem;font-weight:800}
+.lib dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;font-size:.92rem;margin:0} .lib dt{color:var(--muted);font-weight:600} .lib dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.lib .pr{max-height:26rem} code{color:#9d174d;overflow-wrap:anywhere}
+.chk label{display:flex;gap:.6rem;padding:.45rem .2rem;border-bottom:1px solid var(--line)} .chk input{width:1.15rem;height:1.15rem;flex:0 0 auto;margin-top:.2rem} .chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.src li{margin-bottom:.4rem;overflow-wrap:anywhere}
+#avisos{width:max-content;max-width:92vw;text-align:center;position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:.55rem 1.2rem;font-weight:600;box-shadow:var(--shadow-lg);z-index:2000;opacity:0;pointer-events:none;transition:opacity .2s} #avisos.on{opacity:1}
+@media(max-width:991.98px){.sticky-p{position:static} #out{height:22rem}}
+@media(max-width:575.98px){.vs{grid-template-columns:1fr} .lib dl{grid-template-columns:1fr} .lib dd{margin-bottom:.35rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{#app-header,.sec-nav,.btn,#avisos{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app-header"></div>
+<header class="hero-header"><div class="container">
+  <h1><i class="bi bi-file-earmark-word-fill me-2"></i>Prompts para documentos Word</h1>
+  <p class="lead mb-3">Pide a una IA un documento con estructura de verdad: estilos, índice, tablas, ecuaciones y numeración que Word reconoce y puedes editar.</p>
+  <a class="btn btn-warning fw-bold rounded-pill px-4 me-2 mb-2" href="#constructor">Armar mi prompt</a>
+  <a class="btn btn-outline-light fw-bold rounded-pill px-4 mb-2" href="#plantillas">Ver plantillas</a>
+</div></header>
+<nav class="sec-nav" aria-label="Secciones"><div class="container in">
+  <a href="#idea">La idea</a><a href="#constructor">Constructor</a><a href="#plantillas">Plantillas</a><a href="#anatomia">Anatomía</a><a href="#pedir">Cómo pedirlo</a><a href="#bibliotecas">Bibliotecas</a><a href="#revisar">Revisar</a><a href="#ias">Qué IA usar</a><a href="#diccionario">Diccionario</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+
+<main class="container pb-5">
+<section id="idea"><div class="sec-h"><span>1</span><div><h2>Que se vea bien no significa que esté bien hecho</h2></div></div>
+  <div class="intro-box mb-3">Un título puede ser texto grande en negritas o puede ser un <b>Título 1</b>. En pantalla se ven igual, pero solo el segundo entra al índice, aparece en el panel de navegación y cambia de diseño en un clic. La IA elige el camino corto si no le pides lo contrario: por eso conviene nombrar cada elemento como lo llama Word.</div>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="panel h-100"><b>1. Di qué quieres lograr</b><p class="mb-0 mt-1">Tipo de documento, lector, propósito, extensión y tu material.</p></div></div>
+    <div class="col-md-4"><div class="panel h-100"><b>2. Marca la estructura</b><p class="mb-0 mt-1">Con el checklist eliges los elementos de Word; el prompt se escribe solo.</p></div></div>
+    <div class="col-md-4"><div class="panel h-100"><b>3. Revisa en Word</b><p class="mb-0 mt-1">Actualiza los campos, comprueba la lista de revisión y pide las correcciones.</p></div></div>
+  </div>
+</section>
+
+<section id="constructor"><div class="sec-h"><span>2</span><div><h2>Constructor de prompt</h2><p>Llena lo que sepas y marca lo que necesitas. Tu avance se guarda en este navegador.</p></div></div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel mb-3"><div class="row g-3" id="campos"></div></div>
+      <div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><b class="me-1">Checklist:</b>
+        <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-set="ese">Lo esencial</button>
+        <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-set="acad">Trabajo académico</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill fw-bold" data-set="nada">Quitar todo</button>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill fw-bold" id="abrir">Abrir todos</button>
+      </div>
+      <div id="lista"></div>
+    </div>
+    <div class="col-lg-5"><div class="sticky-p"><div class="panel">
+      <div class="d-flex justify-content-between align-items-center mb-1"><b>Tu prompt</b><span class="small text-secondary" id="cuenta"></span></div>
+      <div class="meter mb-1" role="progressbar" aria-label="Qué tan completo está el prompt" aria-valuemin="0" aria-valuemax="100" id="met"><i></i></div>
+      <p class="small mb-2" id="falta"></p>
+      <pre class="pr" id="out" tabindex="0" aria-label="Prompt generado"></pre>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-primary fw-bold rounded-pill px-4" id="copiar"><i class="bi bi-clipboard me-1"></i>Copiar</button>
+        <button class="btn btn-outline-primary fw-bold rounded-pill" id="bajar"><i class="bi bi-download me-1"></i>Descargar .txt</button>
+        <button class="btn btn-outline-secondary fw-bold rounded-pill" id="limpiar">Empezar de nuevo</button>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="plantillas"><div class="sec-h"><span>3</span><div><h2>Plantillas listas</h2><p>Abre una tarjeta para ver su prompt. Cambia lo que está entre [corchetes] o cárgala en el constructor.</p></div></div>
+  <div class="d-flex flex-wrap gap-3 mb-3 align-items-center"><div class="chips" id="filtros"></div><input type="search" class="form-control" style="max-width:17rem" id="busca" placeholder="Buscar plantilla" aria-label="Buscar plantilla"></div>
+  <div class="row g-3" id="cards"></div>
+</section>
+
+<section id="anatomia"><div class="sec-h"><span>4</span><div><h2>Anatomía de un documento</h2><p>Toca una parte de la hoja para saber cómo se llama en Word y cómo pedirla.</p></div></div>
+  <div class="row g-4">
+    <div class="col-md-7 col-lg-6"><div class="hoja" id="hoja">
+      <button class="hs" data-h="enc"><em>1</em><span style="display:flex;justify-content:space-between;color:#64748b"><span>Informe de resultados</span><span>Institución</span></span></button>
+      <button class="hs" data-h="num"><em>2</em><b style="font-size:1.5em;color:#1f3a5f">2. Resultados</b></button>
+      <button class="hs" data-h="enf"><em>3</em><span class="ln"></span><span class="ln" style="width:94%"></span>El <b>promedio</b> resume los datos, según <i>la muestra</i>.<span class="ln" style="width:70%"></span></button>
+      <button class="hs" data-h="lis"><em>4</em>• Primer hallazgo<br>• Segundo hallazgo</button>
+      <button class="hs" data-h="cap"><em>5</em><i>Tabla 1. Alumnos por grupo</i></button>
+      <button class="hs" data-h="tab"><em>6</em><table aria-hidden="true"><tr><th>Grupo</th><th>Alumnos</th></tr><tr><td>A</td><td style="text-align:right">…</td></tr><tr><td>B</td><td style="text-align:right">…</td></tr></table></button>
+      <button class="hs" data-h="ecu" style="text-align:center"><em>7</em><math><mover><mi>x</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><mo>∑</mo><msub><mi>x</mi><mi>i</mi></msub></mrow><mi>n</mi></mfrac></math></button>
+      <button class="hs" data-h="call"><em>8</em><span style="display:block;border-left:4px solid #1c7ed6;background:#e7f1fb;padding:.4em .6em"><b>Recuerda.</b> Cita siempre la fuente.</span></button>
+      <button class="hs" data-h="ref"><em>9</em>Como muestra la <u style="color:#1560a8">Tabla 1</u>, los grupos…</button>
+      <button class="hs" data-h="npie" style="margin-top:auto"><em>10</em><span style="display:block;border-top:1px solid #94a3b8;width:35%"></span><sup>1</sup> Nota al pie.</button>
+      <button class="hs" data-h="pie" style="text-align:center"><em>11</em>Página 4 de 12</button>
+    </div></div>
+    <div class="col-md-5 col-lg-6"><div class="panel" id="det" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section id="pedir"><div class="sec-h"><span>5</span><div><h2>Cómo pedirlo bien</h2><p>Principios que comparten las guías de OpenAI, Anthropic y Google, aplicados a Word.</p></div></div>
+  <div class="d-grid gap-3" id="vs"></div>
+  <div class="tip-box mt-3"><b>Documentos largos.</b> Pide primero el esquema, apruébalo y genera un capítulo por entrega. Repite en cada mensaje los estilos que ya acordaron, para que todas las partes coincidan.</div>
+</section>
+
+<section id="bibliotecas"><div class="sec-h"><span>6</span><div><h2>Bibliotecas para incluir en el prompt</h2><p>Nombrar la herramienta evita que la IA improvise. Los ejemplos de código se ejecutaron y se abrieron en Word, salvo donde se indica.</p></div></div>
+  <div class="panel mb-3"><b>¿Cuál me conviene?</b><ul class="mb-0 mt-2">
+    <li><b>No programo:</b> usa un chat que cree archivos; no necesitas elegir biblioteca.</li>
+    <li><b>Un documento desde cero con Python:</b> python-docx.</li>
+    <li><b>Un botón «Descargar Word» en una página web:</b> docx.</li>
+    <li><b>Muchos documentos con el mismo diseño:</b> docxtpl (Python) o docxtemplater (JavaScript).</li>
+    <li><b>Mucho texto, notas y fórmulas:</b> Markdown con Pandoc.</li></ul></div>
+  <div class="tb mb-4"><table class="table align-middle"><thead><tr><th>Biblioteca</th><th>Lenguaje</th><th>Índice</th><th>Ecuaciones nativas</th><th>Notas al pie</th><th>Usa plantilla .docx</th></tr></thead><tbody>
+    <tr><td><b>docx</b></td><td>JavaScript</td><td>Sí</td><td>Sí, también desde LaTeX</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td><b>python-docx</b></td><td>Python</td><td>Insertando el campo</td><td>Con conversión aparte</td><td>Sin función propia</td><td>Como base de estilos</td></tr>
+    <tr><td><b>docxtpl</b></td><td>Python</td><td>El de la plantilla</td><td>Las de la plantilla</td><td>Las de la plantilla</td><td>Sí, con etiquetas</td></tr>
+    <tr><td><b>docxtemplater</b></td><td>JavaScript</td><td>El de la plantilla</td><td>Las de la plantilla</td><td>Las de la plantilla</td><td>Sí, con etiquetas</td></tr>
+    <tr><td><b>Pandoc</b></td><td>Terminal</td><td>Sí</td><td>Sí, desde LaTeX</td><td>Sí</td><td>Como hoja de estilos</td></tr>
+  </tbody></table></div>
+  <div class="d-grid gap-4" id="libs"></div>
+  <h3 class="h5 fw-bold mt-4">Complementos</h3>
+  <div class="tb"><table class="table align-middle"><thead><tr><th>Biblioteca</th><th>Para qué sirve</th><th>Frase para el prompt</th></tr></thead><tbody id="comp"></tbody></table></div>
+  <div class="tip-box mt-3"><b>Cuidado con html-docx-js.</b> Todavía se recomienda en muchos foros, pero su última versión publicada en npm es de 2016. Pide <code>docx</code> en su lugar.</div>
+</section>
+
+<section id="revisar"><div class="sec-h"><span>7</span><div><h2>Revisa y corrige</h2><p>Cinco minutos en Word bastan para saber si el documento quedó bien construido.</p></div></div>
+  <div class="row g-4"><div class="col-lg-6"><div class="panel chk"><b>Al recibir el archivo</b><div id="chk" class="mt-2"></div></div></div>
+  <div class="col-lg-6"><div class="panel"><b>Si algo salió mal, copia la corrección</b><div id="corr" class="mt-2"></div></div></div></div>
+</section>
+
+<section id="ias"><div class="sec-h"><span>8</span><div><h2>Qué IA puede entregarte un .docx</h2><p>Consultado el 31 de diciembre de 2026. Los planes y límites cambian: confirma en el enlace.</p></div></div>
+  <div class="tb"><table class="table align-middle"><thead><tr><th>Servicio</th><th>Qué dice su documentación</th><th>Para aprovecharlo</th></tr></thead><tbody>
+    <tr><td><b>ChatGPT</b></td><td>Crea archivos editables a partir de instrucciones, material de origen o una plantilla. Las plantillas dependen del plan. <a href="https://help.openai.com/es-419/articles/20001278-creating-and-editing-documents-spreadsheets-and-presentations-with-chatgpt" target="_blank" rel="noopener noreferrer">Ayuda de OpenAI</a></td><td>Adjunta un .docx con tu formato y di qué debe conservarse.</td></tr>
+    <tr><td><b>Claude</b></td><td>Genera documentos de Word descargables en todos los planes, con hasta 30 MB por archivo. <a href="https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude" target="_blank" rel="noopener noreferrer">Ayuda de Claude</a></td><td>Revisa que esté activa la creación de archivos en Settings › Capabilities.</td></tr>
+    <tr><td><b>Gemini</b></td><td>Google anunció en abril de 2026 la creación de archivos, entre ellos .docx, para todos los usuarios de la app. <a href="https://blog.google/innovation-and-ai/products/gemini-app/generate-files-in-gemini/" target="_blank" rel="noopener noreferrer">Blog de Google</a></td><td>Escribe el formato que necesitas: «entrégalo en .docx».</td></tr>
+    <tr><td><b>Copilot en Word</b></td><td>Trabaja dentro de Word y requiere una suscripción de Microsoft 365 que lo incluya. <a href="https://www.microsoft.com/es-es/microsoft-365/word" target="_blank" rel="noopener noreferrer">Microsoft Word</a></td><td>Parte de un documento que ya tenga tus estilos.</td></tr>
+  </tbody></table></div>
+  <div class="tip-box mt-3"><b>Datos personales.</b> No pegues nombres, números de cuenta, calificaciones ni correos de estudiantes. Usa datos ficticios y complétalos en tu computadora.</div>
+</section>
+
+<section id="diccionario"><div class="sec-h"><span>9</span><div><h2>Diccionario de elementos</h2><p>Todos los elementos del checklist, con la frase para pedirlos y la forma de comprobarlos.</p></div></div>
+  <input type="search" class="form-control mb-3" style="max-width:24rem" id="bdic" placeholder="Buscar: índice, tabla, ecuación…" aria-label="Buscar en el diccionario">
+  <div class="tb"><table class="table align-top"><thead><tr><th style="width:18%">Elemento</th><th style="width:20%">En Word</th><th>Frase para el prompt</th><th style="width:22%">Cómo comprobarlo</th></tr></thead><tbody id="dic"></tbody></table></div>
+</section>
+
+<section id="fuentes"><div class="sec-h"><span>10</span><div><h2>Fuentes</h2><p>Documentación consultada el 31 de diciembre de 2026.</p></div></div>
+  <div class="panel src"><div class="row"><div class="col-lg-6"><b>Cómo escribir prompts</b><ul>
+    <li><a href="https://help.openai.com/en/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api" target="_blank" rel="noopener noreferrer">OpenAI: Best practices for prompt engineering</a></li>
+    <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener noreferrer">Anthropic: Prompting best practices</a></li>
+    <li><a href="https://ai.google.dev/gemini-api/docs/prompting-strategies" target="_blank" rel="noopener noreferrer">Google: Prompt design strategies</a></li></ul>
+    <b>Word y accesibilidad</b><ul>
+    <li><a href="https://support.microsoft.com/es-es/office/d9bf3683-87ac-47ea-b91a-78dcacb3c66d" target="_blank" rel="noopener noreferrer">Microsoft: Documentos de Word accesibles</a></li>
+    <li><a href="https://support.microsoft.com/es-es/office/882e8564-0edb-435e-84b5-1d8552ccf0c0" target="_blank" rel="noopener noreferrer">Microsoft: Insertar una tabla de contenido</a></li>
+    <li><a href="https://support.microsoft.com/es-es/office/82fa82a4-f0f3-438f-a422-34bb5cef9c81" target="_blank" rel="noopener noreferrer">Microsoft: Títulos de tablas e ilustraciones</a></li>
+    <li><a href="https://support.microsoft.com/es-es/office/eef20fd8-e38c-4ba6-a027-e503bdf8375c" target="_blank" rel="noopener noreferrer">Microsoft: Saltos de sección</a></li>
+    <li><a href="https://support.microsoft.com/es-es/office/1ad6d91a-55a7-4a8d-b535-cf7888659a51" target="_blank" rel="noopener noreferrer">Microsoft: Códigos de campo</a></li></ul></div>
+    <div class="col-lg-6"><b>Bibliotecas</b><ul>
+    <li><a href="https://github.com/dolanmiu/docx" target="_blank" rel="noopener noreferrer">docx (JavaScript)</a></li>
+    <li><a href="https://python-docx.readthedocs.io/" target="_blank" rel="noopener noreferrer">python-docx</a></li>
+    <li><a href="https://docxtpl.readthedocs.io/" target="_blank" rel="noopener noreferrer">docxtpl</a></li>
+    <li><a href="https://docxtemplater.com/docs/" target="_blank" rel="noopener noreferrer">docxtemplater</a></li>
+    <li><a href="https://pandoc.org/MANUAL.html" target="_blank" rel="noopener noreferrer">Manual de Pandoc</a></li>
+    <li><a href="https://github.com/VolodymyrBaydalka/docxjs" target="_blank" rel="noopener noreferrer">docx-preview</a></li></ul>
+    <b>Formato APA</b><ul>
+    <li><a href="https://tec.ac.cr/sites/default/files/media/doc/elementos_formato_apa_7.pdf" target="_blank" rel="noopener noreferrer">Tecnológico de Costa Rica: elementos de formato APA 7 (PDF)</a></li>
+    <li><a href="https://www.uvu.edu/writingcenter/docs/apa_format.pdf" target="_blank" rel="noopener noreferrer">Utah Valley University: APA Format (PDF)</a></li></ul>
+    <p class="small text-secondary mb-0">Las medidas de las plantillas son un punto de partida. Si tu escuela o institución tiene lineamientos, síguelos.</p></div></div></div>
+</section>
+</main>
+
+<div class="modal fade" id="mT" tabindex="-1" aria-labelledby="mTt" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content" style="border:0;border-radius:16px">
+  <div class="modal-header"><h2 class="modal-title h5 fw-bold" id="mTt"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+  <div class="modal-body"><p id="mTd"></p><pre class="pr" id="mTp" tabindex="0"></pre></div>
+  <div class="modal-footer"><button class="btn btn-outline-primary fw-bold rounded-pill" id="mTu">Cargar en el constructor</button><button class="btn btn-primary fw-bold rounded-pill px-4" id="mTc"><i class="bi bi-clipboard me-1"></i>Copiar prompt</button></div>
+</div></div></div>
+<div id="avisos" role="status"></div>
+<script type="text/plain" id="s-js">
+// En el navegador, antes de este código:
+//   <script src="https://cdn.jsdelivr.net/npm/docx@9/dist/index.iife.js">
+//   <script src="https://cdn.jsdelivr.net/npm/docx@9/dist/math.iife.js">   (solo si hay ecuaciones)
+const { Document, Packer, Paragraph, TextRun, HeadingLevel, TableOfContents, Table, TableRow, TableCell,
+  WidthType, Footer, PageNumber, AlignmentType, LevelFormat, SequentialIdentifier, PageBreak } = docx;
+const { Math: Ecuacion, latexToMath } = docxMath;
+
+const celda = (texto, bold = false) => new TableCell({
+  margins: { top: 80, bottom: 80, left: 120, right: 120 },
+  children: [new Paragraph({ children: [new TextRun({ text: texto, bold })] })]
+});
+
+const documento = new Document({
+  title: "Título del documento", creator: "Autor", description: "Resumen breve",
+  features: { updateFields: true },                       // Word ofrece actualizar el índice al abrir
+  styles: {
+    default: {
+      document: { run: { font: "Arial", size: 22 }, paragraph: { spacing: { line: 360, after: 120 } } },
+      heading1: { run: { font: "Arial", size: 32, bold: true, color: "1F3A5F" }, paragraph: { spacing: { before: 240, after: 120 } } }
+    }
+  },
+  numbering: { config: [{ reference: "vinetas", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•",
+    alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] }] },
+  sections: [{
+    properties: { titlePage: true, page: { size: { width: 12240, height: 15840 },      // Carta, en twips
+      margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } },
+    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
+      children: [new TextRun({ children: ["Página ", PageNumber.CURRENT, " de ", PageNumber.TOTAL_PAGES] })] })] }) },
+    children: [
+      new Paragraph({ text: "Título del documento", heading: HeadingLevel.TITLE }),
+      new Paragraph({ children: [new PageBreak()] }),
+      new TableOfContents("Índice", { hyperlink: true, headingStyleRange: "1-3" }),
+      new Paragraph({ text: "Resultados", heading: HeadingLevel.HEADING_1, pageBreakBefore: true }),
+      new Paragraph({ text: "Primer hallazgo", numbering: { reference: "vinetas", level: 0 } }),
+      new Paragraph({ children: [new Ecuacion({ children: latexToMath(String.raw`\bar{x}=\frac{\sum x_i}{n}`) })] }),
+      new Paragraph({ style: "Caption", keepNext: true,
+        children: [new TextRun("Tabla "), new SequentialIdentifier("Tabla"), new TextRun(". Alumnos por grupo")] }),
+      new Table({
+        width: { size: 9360, type: WidthType.DXA }, columnWidths: [4680, 4680],
+        rows: [
+          new TableRow({ tableHeader: true, children: [celda("Grupo", true), celda("Alumnos", true)] }),
+          new TableRow({ cantSplit: true, children: [celda("A"), celda("[dato]")] })
+        ]
+      })
+    ]
+  }]
+});
+
+Packer.toBlob(documento).then(blob => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "documento.docx";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+</script>
+<script type="text/plain" id="s-py">
+# pip install python-docx
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+def campo(parrafo, codigo, texto="1"):
+    """Inserta un campo de Word (TOC, PAGE, SEQ, REF...)."""
+    for tipo, valor in (("begin", None), (None, codigo), ("separate", None), ("txt", texto), ("end", None)):
+        run = parrafo.add_run()
+        if tipo in ("begin", "separate", "end"):
+            nodo = OxmlElement("w:fldChar")
+            nodo.set(qn("w:fldCharType"), tipo)
+            run._r.append(nodo)
+        elif tipo == "txt":
+            run.text = valor
+        else:
+            nodo = OxmlElement("w:instrText")
+            nodo.set(qn("xml:space"), "preserve")
+            nodo.text = f" {valor} "
+            run._r.append(nodo)
+
+doc = Document()
+sec = doc.sections[0]
+sec.page_width, sec.page_height = Cm(21.59), Cm(27.94)          # Carta
+sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(2.54)
+sec.different_first_page_header_footer = True                    # portada sin número
+
+# El formato vive en los estilos, no en cada párrafo
+normal = doc.styles["Normal"]
+normal.font.name, normal.font.size = "Arial", Pt(11)
+normal.paragraph_format.line_spacing = 1.5
+normal.paragraph_format.space_after = Pt(6)
+h1 = doc.styles["Heading 1"]
+h1.font.name, h1.font.size, h1.font.color.rgb = "Arial", Pt(16), RGBColor(0x1F, 0x3A, 0x5F)
+for a in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):                # quita la fuente del tema
+    h1.element.rPr.rFonts.attrib.pop(qn(f"w:{a}"), None)
+
+doc.add_paragraph("Título del documento", style="Title")
+doc.add_page_break()
+doc.add_paragraph("Índice", style="TOC Heading")
+campo(doc.add_paragraph(), r'TOC \o "1-3" \h \z \u', "Clic derecho > Actualizar campos")
+doc.add_page_break()
+
+doc.add_heading("Resultados", level=1)
+doc.add_paragraph("Primer hallazgo", style="List Bullet")
+
+# Tabla con título numerado y encabezado que se repite
+titulo = doc.add_paragraph("Tabla ", style="Caption")
+campo(titulo, r"SEQ Tabla \* ARABIC")
+titulo.add_run(". Alumnos por grupo")
+titulo.paragraph_format.keep_with_next = True
+tabla = doc.add_table(rows=1, cols=2, style="Table Grid")
+tabla.rows[0].cells[0].text, tabla.rows[0].cells[1].text = "Grupo", "Alumnos"
+rep = OxmlElement("w:tblHeader")
+tabla.rows[0]._tr.get_or_add_trPr().append(rep)
+for grupo, total in (("A", "[dato]"), ("B", "[dato]")):
+    celdas = tabla.add_row().cells
+    celdas[0].text, celdas[1].text = grupo, total
+
+# Pie: Página X de Y
+pie = sec.footer.paragraphs[0]
+pie.alignment = WD_ALIGN_PARAGRAPH.CENTER
+pie.add_run("Página ")
+campo(pie, "PAGE")
+pie.add_run(" de ")
+campo(pie, "NUMPAGES")
+
+doc.save("documento.docx")
+</script>
+<script type="text/plain" id="s-eq">
+# pip install python-docx latex2mathml lxml     (Windows con Word instalado)
+from docx import Document
+from latex2mathml.converter import convert
+from lxml import etree
+
+XSL = r"C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL"
+a_omml = etree.XSLT(etree.parse(XSL))
+
+def ecuacion(parrafo, latex):
+    """Convierte LaTeX en una ecuación nativa y editable de Word."""
+    parrafo._p.append(a_omml(etree.fromstring(convert(latex).encode("utf-8"))).getroot())
+
+doc = Document()
+doc.add_paragraph("Desviación estándar muestral:")
+ecuacion(doc.add_paragraph(), r"s=\sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}")
+doc.save("ecuacion.docx")
+</script>
+<script type="text/plain" id="s-tpl">
+# pip install docxtpl
+from docxtpl import DocxTemplate
+
+alumnos = [
+    {"nombre": "Alumno de ejemplo 1", "actividad": "Taller"},
+    {"nombre": "Alumno de ejemplo 2", "actividad": "Curso"},
+]
+for i, datos in enumerate(alumnos, start=1):
+    # plantilla.docx se diseña en Word y contiene {{ nombre }} y {{ actividad }}
+    doc = DocxTemplate("plantilla.docx")
+    doc.render(datos, autoescape=True)      # autoescape protege los caracteres & < >
+    doc.save(f"constancia_{i:02}.docx")
+</script>
+<script type="text/plain" id="s-dtp">
+// npm install docxtemplater pizzip
+const Docxtemplater = require("docxtemplater");
+const PizZip = require("pizzip");
+const fs = require("fs");
+
+// plantilla.docx se diseña en Word y contiene {nombre} y {actividad}
+const zip = new PizZip(fs.readFileSync("plantilla.docx", "binary"));
+const doc = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
+
+doc.render({ nombre: "Alumno de ejemplo", actividad: "Taller" });
+fs.writeFileSync("constancia.docx", doc.toBuffer());
+</script>
+<script type="text/plain" id="s-pan">
+# 1. Obtén una copia de la plantilla de estilos (una sola vez)
+pandoc -o reference.docx --print-default-data-file reference.docx
+
+# 2. Abre reference.docx en Word, modifica los estilos (Título 1, Normal, Tabla…) y guarda
+
+# 3. Convierte: índice en español y tablas numeradas
+pandoc guion.md -t docx+native_numbering -o documento.docx --reference-doc=reference.docx --toc --toc-depth=3 -M lang=es-MX -M toc-title="Índice"
+</script>
+<script type="text/plain" id="s-md">
+---
+title: Título del documento
+---
+
+# Resultados
+
+Texto con una ecuación: $\bar{x}=\frac{\sum x_i}{n}$ y una nota.[^1]
+
+| Grupo | Alumnos |
+|-------|---------|
+| A     | [dato]  |
+
+: Alumnos por grupo
+
+[^1]: Texto de la nota al pie.
+</script>
+<script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js"></script>
+<script src="../js/auth-config.js"></script><script src="../js/apps-gs.js"></script>
+<script src="../js/aula-header.js"></script>
+<script>
+/* ===== CATÁLOGO: cada elemento alimenta el checklist, la anatomía y el diccionario =====
+   id, t: título · w: nombre en Word · p: lo que se escribe en el prompt ({v} = opción elegida)
+   q: por qué pedirlo · r: cómo revisarlo · o: opciones · e: esencial */
+const GRUPOS = [
+  { id:'pag', t:'Página y secciones', i:'bi-file-earmark', c:2, items:[
+    { id:'tam', e:1, t:'Tamaño de papel', w:'Disposición › Tamaño', p:'Tamaño de página: {v}.', o:['Carta (21.59 × 27.94 cm)','Oficio México (21.6 × 34 cm)','A4 (21 × 29.7 cm)'], q:'Algunas herramientas usan A4 si no se indica otra cosa (por ejemplo, docx de JavaScript); al imprimir en Carta se recorren las páginas.', r:'Disposición › Tamaño muestra el papel que pediste.' },
+    { id:'mar', e:1, t:'Márgenes', w:'Disposición › Márgenes', p:'Márgenes: {v}.', o:['2.54 cm en los cuatro lados','3 cm a la izquierda (encuadernado) y 2.5 cm en los demás','2 cm en los cuatro lados','1.5 cm en los cuatro lados'], q:'Definen el ancho útil: de él dependen tablas e imágenes.', r:'Ninguna tabla ni imagen se sale del margen.' },
+    { id:'ori', t:'Orientación', w:'Disposición › Orientación', p:'Orientación: {v}.', o:['vertical en todo el documento','horizontal en todo el documento','vertical, con las tablas anchas en su propia sección horizontal'], q:'Mezclar orientaciones exige secciones distintas; si no lo pides, la tabla ancha se corta.', r:'Solo las páginas indicadas están en horizontal.' },
+    { id:'sec', t:'Secciones independientes', w:'Disposición › Saltos › Página siguiente', p:'Usa saltos de sección para separar portada, preliminares, cuerpo y anexos, de modo que cada parte tenga su propio encabezado, pie y numeración.', q:'En Word el encabezado, el pie, las columnas y la orientación pertenecen a la sección.', r:'Haz doble clic en el pie: debe decir «Sección 1», «Sección 2»…' },
+    { id:'cols', t:'Columnas', w:'Disposición › Columnas', p:'Cuerpo del texto en {v}, con salto de sección continuo para que el título quede a todo el ancho.', o:['2 columnas','3 columnas'], q:'Las columnas simuladas con tablas o tabuladores se rompen al editar.', r:'Al escribir, el texto fluye de una columna a la otra.' },
+    { id:'salto', e:1, t:'Saltos de página reales', w:'Párrafo › Salto de página anterior', p:'Controla los saltos con propiedades de párrafo («salto de página anterior», «conservar con el siguiente»); no uses párrafos vacíos para empujar el texto.', q:'Los renglones vacíos descuadran el documento en cuanto cambias una línea.', r:'Activa ¶ (Mostrar todo): no debe haber filas de ¶ vacíos.' }
+  ]},
+  { id:'est', t:'Estilos y texto enriquecido', i:'bi-type', c:5, items:[
+    { id:'est', e:1, t:'Estilos de título reales', w:'Inicio › Estilos › Título 1, 2, 3', p:'Usa los estilos integrados de Word: Título para el nombre del documento y Título 1, Título 2 y Título 3 para los apartados. Está prohibido simular títulos con negritas y tamaño de letra.', q:'De los estilos dependen el índice, el panel de navegación, la accesibilidad y el cambio de diseño en un clic.', r:'Vista › Panel de navegación muestra todos los apartados.' },
+    { id:'num', t:'Títulos numerados', w:'Lista multinivel vinculada a estilos', p:'Numera los títulos con una lista multinivel automática vinculada a los estilos (1, 1.1, 1.1.1); no escribas los números a mano.', q:'Si mueves un apartado, toda la numeración se corrige sola.', r:'Al seleccionar un título, el número no se puede marcar como texto.' },
+    { id:'fue', e:1, t:'Fuente y tamaño', w:'Estilo Normal', p:'Texto en {v}, definido en el estilo Normal y no párrafo por párrafo.', o:['Arial 11','Calibri 11','Aptos 12','Times New Roman 12','Georgia 11'], q:'Si la fuente vive en el estilo, la cambias una vez para todo el documento.', r:'Modifica el estilo Normal: debe cambiar todo el texto.' },
+    { id:'int', e:1, t:'Interlineado y espaciado', w:'Párrafo › Espaciado', p:'Interlineado {v}, definido en el estilo Normal; separa los párrafos con ese espaciado, nunca con renglones vacíos.', o:['1.5 con 6 pt después','1.15 con 8 pt después','sencillo con 6 pt después','doble sin espacio adicional'], q:'Da aire a la lectura sin meter párrafos vacíos.', r:'La separación se mantiene al agregar párrafos.' },
+    { id:'ali', t:'Alineación y sangría', w:'Párrafo › Alineación', p:'Alineación del cuerpo: {v}.', o:['a la izquierda','justificada','a la izquierda con sangría de primera línea de 1.27 cm'], q:'Evita que mezcle alineaciones entre apartados.', r:'Todos los párrafos del cuerpo coinciden.' },
+    { id:'color', t:'Paleta de color', w:'Diseño › Colores', p:'Paleta: {v}. Aplícala desde los estilos y en las tablas; el cuerpo del texto va en negro o gris muy oscuro.', o:['azul marino #1F3A5F y gris #64748B','azul #00205B y oro #EAAA00','verde #2F6B4F y arena #E9E4D4','guinda #7B1E3A y gris #64748B','blanco y negro, apta para fotocopiar'], q:'Con códigos hexadecimales el resultado es repetible; «bonito y profesional» no lo es.', r:'No hay más de dos o tres colores en todo el documento.' },
+    { id:'enf', t:'Énfasis con criterio', w:'Estilos Texto en negrita y Énfasis', p:'Texto enriquecido con medida: negritas solo en términos clave la primera vez que aparecen, cursivas para títulos de obras y extranjerismos, y sin subrayados que no sean enlaces.', q:'Si todo está resaltado, nada destaca.', r:'No hay párrafos completos en negritas.' },
+    { id:'lis', e:1, t:'Listas nativas', w:'Inicio › Viñetas / Numeración', p:'Viñetas y numeraciones con las listas automáticas de Word, con sus niveles y sangrías; nunca con guiones, asteriscos o números escritos a mano.', q:'Los símbolos sueltos son el error más común al convertir de Markdown a Word.', r:'Al dar Enter dentro de una lista se crea el siguiente punto.' },
+    { id:'cita', t:'Citas en bloque', w:'Estilo Cita', p:'Citas textuales largas con el estilo Cita (sangría en ambos lados) y su referencia.', q:'Distingue tu voz de la voz citada.', r:'Las citas tienen estilo propio en la galería.' },
+    { id:'idi', t:'Idioma de revisión', w:'Revisar › Idioma', p:'Marca el idioma del documento como español (México) para la corrección ortográfica.', q:'Si queda en inglés, Word subraya en rojo todo el texto.', r:'La barra de estado indica «Español (México)».' }
+  ]},
+  { id:'nav', t:'Índice, encabezado y pie', i:'bi-compass', c:3, items:[
+    { id:'por', t:'Portada', w:'Insertar › Portada', p:'Portada en su propia página con: institución, título, autor(es), grupo o área, fecha y lugar; sin encabezado ni número de página.', q:'Si no enumeras los datos, la IA los inventa o los omite.', r:'La portada no lleva número.' },
+    { id:'toc', e:1, t:'Índice automático', w:'Referencias › Tabla de contenido (campo TOC)', p:'Índice automático como campo TOC de Word, de los niveles 1 a 3, con enlaces y números de página. No lo escribas como texto fijo.', q:'Word lo arma con los estilos de título y lo actualiza cuando cambia el texto.', r:'Clic derecho sobre el índice › Actualizar campos.' },
+    { id:'lif', t:'Índices de tablas y figuras', w:'Referencias › Insertar tabla de ilustraciones', p:'Después del índice, agrega un índice de tablas y otro de figuras generados a partir de sus títulos numerados.', q:'Se usan en tesis e informes largos; solo funcionan si los títulos son campos SEQ.', r:'Al actualizar los campos aparecen todas las tablas y figuras.' },
+    { id:'enc', t:'Encabezado', w:'Insertar › Encabezado', p:'Encabezado con el título corto del documento a la izquierda y la institución a la derecha, a partir de la segunda página.', q:'Identifica las hojas sueltas al imprimir.', r:'No aparece en la portada.' },
+    { id:'pie', e:1, t:'Numeración de páginas', w:'Insertar › Número de página (campos PAGE y NUMPAGES)', p:'Pie de página con numeración automática: {v}.', o:['«Página X de Y», al centro','solo el número, a la derecha','preliminares en romanos (i, ii, iii) y cuerpo en arábigos desde 1'], q:'Debe ser un campo; un número escrito a mano se repite en todas las hojas.', r:'Cada página muestra un número distinto.' },
+    { id:'ref', t:'Referencias cruzadas', w:'Referencias › Referencia cruzada (campo REF)', p:'Cuando el texto mencione una tabla, figura o apartado («véase la Tabla 2»), usa referencias cruzadas de Word y no texto fijo.', q:'Si insertas otra tabla, las menciones se renumeran.', r:'Ctrl + clic en la mención lleva a la tabla.' },
+    { id:'hip', t:'Hipervínculos descriptivos', w:'Insertar › Vínculo', p:'Enlaces activos con texto descriptivo («Guía de accesibilidad de Microsoft»), no con la dirección completa ni «clic aquí».', q:'Un lector de pantalla puede leer solo la lista de enlaces: deben entenderse por sí mismos.', r:'Cada enlace abre la página correcta.' }
+  ]},
+  { id:'con', t:'Tablas, figuras y contenido especial', i:'bi-table', c:4, items:[
+    { id:'tab', t:'Tablas nativas', w:'Insertar › Tabla', p:'Tablas nativas de Word al ancho útil de la página, con encabezado sombreado que se repita en cada página, filas que no se partan, números alineados a la derecha y texto a la izquierda.', q:'Pídelas nativas: una tabla como imagen o con tabuladores no se puede editar.', r:'Al pasar a otra página se repite el encabezado.' },
+    { id:'cap', t:'Títulos numerados en tablas y figuras', w:'Referencias › Insertar título (campo SEQ)', p:'Cada tabla y figura lleva título numerado automático (campo SEQ con el estilo Descripción), por ejemplo «Tabla 1. Alumnos por grupo», y su fuente debajo.', q:'Es la base de los índices de tablas y de las referencias cruzadas.', r:'Selecciona el número: se sombrea en gris porque es un campo.' },
+    { id:'img', t:'Imágenes', w:'Insertar › Imágenes', p:'Imágenes en línea con el texto, centradas, sin deformar y a no más del ancho útil. Donde falte una imagen deja un recuadro con «[IMAGEN: descripción de lo que debe ir]».', q:'Las imágenes flotantes se mueven solas al editar.', r:'Al agregar texto arriba, la imagen baja junto con su párrafo.' },
+    { id:'alt', e:1, t:'Texto alternativo', w:'Clic derecho › Ver texto alternativo', p:'Escribe texto alternativo breve en cada imagen, gráfica y diagrama; marca como decorativas las que no aporten información.', q:'Lo leen los lectores de pantalla.', r:'Revisar › Comprobar accesibilidad no marca imágenes sin texto.' },
+    { id:'gra', t:'Gráficas', w:'Insertar › Gráfico', p:'Gráficas {v}, con título, nombres de ejes, unidades y fuente de los datos.', o:['nativas y editables de Word','como imagen PNG a 300 ppp hechas con matplotlib'], q:'Decide si necesitas editarlas después. Entrega siempre los datos: la IA no debe suponerlos.', r:'Los valores coinciden con tu tabla de datos.' },
+    { id:'dia', t:'Diagramas', w:'Insertar › SmartArt / Formas', p:'Diagramas (proceso, línea de tiempo o mapa conceptual) como imagen nítida e incluye al final el código editable que los generó.', q:'Pocas bibliotecas crean SmartArt; una imagen con su código fuente es más confiable.', r:'El texto se lee bien al 100 %.' },
+    { id:'ecu', t:'Ecuaciones nativas', w:'Insertar › Ecuación (OMML)', p:'Fórmulas como ecuaciones nativas y editables de Word (OMML), con fracciones, raíces y sumatorias en vertical; nunca como imagen ni como código LaTeX visible. Las importantes, centradas y numeradas a la derecha.', q:'Es frecuente recibir «\\frac{a}{b}» como texto.', r:'Al hacer clic aparece la pestaña Ecuación.' },
+    { id:'cod', t:'Bloques de código', w:'Estilo propio «Código»', p:'Fragmentos de código en un estilo de párrafo llamado «Código»: Consolas 9.5, fondo gris claro, sin corrección ortográfica y conservando la sangría.', q:'Con un estilo propio, cambias el aspecto de todos los fragmentos a la vez.', r:'No hay líneas partidas ni comillas tipográficas en el código.' },
+    { id:'call', t:'Cuadros destacados', w:'Tabla de una celda o párrafo con borde', p:'Cuadros para «Importante», «Ejemplo» y «Recuerda» hechos con un estilo de párrafo con borde izquierdo de color y fondo claro; no uses cuadros de texto flotantes.', q:'Los cuadros flotantes se desacomodan y muchos lectores de pantalla los omiten.', r:'El cuadro se mueve con el texto.' },
+    { id:'chk', t:'Casillas de verificación', w:'Programador › Control de casilla', p:'Listas de cotejo con casillas que se puedan marcar en Word (controles de contenido), no con el símbolo ☐ escrito.', q:'Así el documento se llena en pantalla.', r:'Al hacer clic, la casilla se marca.' },
+    { id:'esp', t:'Espacios para responder', w:'Tabla con bordes o tabulación con relleno', p:'Espacios de respuesta con renglones hechos mediante bordes de tabla o tabulaciones con relleno, no con guiones bajos repetidos.', q:'Las filas de «____» se rompen al escribir encima.', r:'Al escribir, la línea no se recorre.' },
+    { id:'fir', t:'Bloque de firmas', w:'Tabla sin bordes', p:'Bloque de firmas al final en una tabla sin bordes: línea, nombre, cargo y fecha, sin que se separe entre dos páginas.', q:'Mantiene alineados los nombres y los cargos.', r:'El bloque queda completo en una sola página.' }
+  ]},
+  { id:'aca', t:'Aparato académico', i:'bi-mortarboard', c:2, items:[
+    { id:'res', t:'Resumen y palabras clave', w:'Estilo Normal', p:'Resumen de {v} con objetivo, método, resultados y conclusión, seguido de 3 a 5 palabras clave.', o:['150 a 250 palabras','máximo 100 palabras','150 a 250 palabras en español e inglés (abstract)'], q:'Sin límite de palabras suele salir demasiado largo.', r:'Cuenta las palabras en Revisar › Contar palabras.' },
+    { id:'npie', t:'Notas al pie', w:'Referencias › Insertar nota al pie', p:'Aclaraciones como notas al pie automáticas de Word, no como texto al final de la página.', q:'Se renumeran y cambian de página solas.', r:'Doble clic en el número lleva a la nota.' },
+    { id:'refs', t:'Citas y referencias', w:'Sangría francesa en la lista final', p:'Citas en el texto y lista final de referencias en formato {v}, con sangría francesa. Usa únicamente las fuentes que te proporciono; si falta un dato escribe «[DATO FALTANTE]».', o:['APA 7','ISO 690','MLA 9','Vancouver'], q:'Las IA pueden inventar autores, títulos y DOI.', r:'Busca cada fuente: debe existir y decir lo que se le atribuye.' },
+    { id:'anx', t:'Anexos', w:'Título 1 + salto de página', p:'Anexos al final, cada uno en página nueva con título («Anexo A. …») y mencionado en el texto.', q:'Los anexos sin mención quedan perdidos.', r:'Aparecen en el índice.' },
+    { id:'glo', t:'Glosario', w:'Tabla de dos columnas', p:'Glosario en orden alfabético con término y definición breve.', q:'Útil para lectores que no conocen el tema.', r:'Los términos coinciden con los del texto.' }
+  ]},
+  { id:'rev', t:'Revisión, formularios y propiedades', i:'bi-chat-square-text', c:5, items:[
+    { id:'met', t:'Propiedades del archivo', w:'Archivo › Información', p:'Completa las propiedades del archivo: título, autor, asunto y palabras clave.', q:'Evita que el autor aparezca como «python-docx» u otro valor genérico.', r:'Archivo › Información muestra tus datos.' },
+    { id:'com', t:'Comentarios al margen', w:'Revisar › Nuevo comentario', p:'Señala con comentarios de Word los datos que debo confirmar y las decisiones que tomaste.', q:'Te dice qué revisar sin ensuciar el texto.', r:'Los comentarios aparecen en Revisar.' },
+    { id:'ctr', t:'Control de cambios', w:'Revisar › Control de cambios', p:'Si corriges un documento que te adjunto, registra las modificaciones con control de cambios para que pueda aceptarlas o rechazarlas.', q:'Sin esto no sabrás qué modificó.', r:'Revisar › Panel de revisiones lista los cambios.' },
+    { id:'cc', t:'Campos para llenar', w:'Programador › Controles de contenido', p:'Datos variables como controles de contenido (texto, fecha y lista desplegable) con una indicación en gris.', q:'Convierte el documento en un formato reutilizable.', r:'Con Tab se pasa de un campo a otro.' }
+  ]},
+  { id:'acc', t:'Accesibilidad', i:'bi-universal-access', c:3, items:[
+    { id:'ord', e:1, t:'Jerarquía sin saltos', w:'Panel de navegación', p:'No saltes niveles de título: después de un Título 1 sigue un Título 2, nunca un Título 3.', q:'El orden de títulos es el mapa que usa un lector de pantalla.', r:'El panel de navegación se ve como un esquema lógico.' },
+    { id:'tbs', t:'Tablas simples', w:'Diseño de tabla › Fila de encabezado', p:'Tablas simples: una fila de encabezado, sin celdas combinadas, sin tablas anidadas y sin filas o columnas en blanco.', q:'Un lector de pantalla cuenta celdas; las combinadas le hacen perder la posición.', r:'El Comprobador de accesibilidad no marca errores de tabla.' },
+    { id:'ctx', t:'Contraste y color', w:'Revisar › Comprobar accesibilidad', p:'Contraste mínimo de 4.5:1 entre texto y fondo, y ningún dato comunicado solo con color: acompáñalo con texto o símbolo.', q:'También ayuda al imprimir en blanco y negro.', r:'Imprime en escala de grises: se debe entender.' }
+  ]},
+  { id:'cal', t:'Reglas de contenido y verificación', i:'bi-shield-check', c:1, items:[
+    { id:'inv', e:1, t:'No inventar datos', w:'—', p:'No inventes cifras, nombres, fechas, citas ni referencias. Si falta información escribe «[POR COMPLETAR: qué dato falta]».', q:'Un hueco visible se corrige; un dato inventado se cuela.', r:'Busca «[» con Ctrl + B y completa cada pendiente.' },
+    { id:'pre', t:'Preguntar antes', w:'—', p:'Antes de empezar, hazme hasta 5 preguntas si falta algo que cambie el resultado; si no, continúa.', q:'Ahorra una ronda completa de correcciones.', r:'Las preguntas tratan de tu contenido, no de cosas obvias.' },
+    { id:'pla', t:'Esquema primero', w:'—', p:'Primero muéstrame el esquema de títulos con una línea por apartado y espera mi aprobación; después redacta y genera el archivo.', q:'Corregir un esquema toma un minuto; corregir 20 páginas, no.', r:'El documento final respeta el esquema aprobado.' },
+    { id:'sup', t:'Declarar supuestos', w:'—', p:'Al entregar, enumera aparte los supuestos que hiciste y lo que no pudiste cumplir.', q:'Hace visibles las limitaciones de la herramienta.', r:'La lista viene fuera del documento.' },
+    { id:'ver', e:1, t:'Autorrevisión final', w:'—', p:'Antes de entregar, abre el archivo generado y comprueba punto por punto los requisitos de este prompt; corrige lo que falle.', q:'Las guías de IA recomiendan pedir la verificación contra criterios concretos.', r:'Repite tú la revisión con la lista de esta página.' }
+  ]}
+];
+
+/* ===== Con qué se va a generar el archivo ===== */
+const HERR = {
+  chat:{ t:'Chat que crea archivos (ChatGPT, Claude, Gemini)', p:['Genera el documento y entrégamelo como archivo .docx descargable y editable; no me des solo el texto en el chat.','Puedes usar la biblioteca que prefieras (por ejemplo python-docx o docx de JavaScript) siempre que el resultado cumpla los requisitos de formato.','Si en esta conversación no puedes crear archivos, dímelo y entrégame un script completo de Python con python-docx.'] },
+  word:{ t:'Copilot o redacción dentro de Word', p:['Trabaja sobre el documento abierto en Word y aplica los estilos integrados (Título 1, Título 2, Normal, Descripción, Cita).','Inserta el índice, los títulos de tabla y los números de página con las funciones de Word.','Indícame qué pasos debo hacer yo a mano.'] },
+  pyd:{ t:'Python · python-docx', p:['Entrégame un script completo y ejecutable de Python 3 con python-docx (instalación: pip install python-docx) que genere el archivo .docx.','Define el formato en los estilos del documento (doc.styles) y usa «Heading 1», «List Bullet», «List Number» y «Caption».','python-docx no tiene una función directa para índice, SEQ, PAGE ni REF: insértalos como campos con OxmlElement (w:fldChar y w:instrText).','Al terminar imprime la ruta del archivo y recuérdame actualizar los campos al abrirlo (Ctrl + E y F9).'] },
+  js:{ t:'JavaScript · docx (navegador o Node)', p:['Entrégame una página HTML completa que genere el .docx en el navegador con la biblioteca docx 9 (https://cdn.jsdelivr.net/npm/docx@9/dist/index.iife.js, global «docx») y un botón para descargarlo con Packer.toBlob.','Usa HeadingLevel para los títulos, numbering.config para las listas, TableOfContents para el índice, SequentialIdentifier para numerar tablas y PageNumber en el pie.','En las tablas indica columnWidths y width en WidthType.DXA (twips), para que también se vean bien en Google Docs.','Activa features.updateFields para que Word ofrezca actualizar el índice al abrir.'] },
+  tpl:{ t:'Plantilla de Word + Python · docxtpl', p:['Usaré una plantilla .docx diseñada en Word. Dime exactamente qué etiquetas de docxtpl escribir en ella ({{ variable }}, {%p if … %}, {%tr for … %}) y en qué lugar.','Entrégame el script de Python con docxtpl (pip install docxtpl) que lea los datos de un CSV o Excel y genere un archivo por registro.','Usa render(datos, autoescape=True) para que los caracteres & < > no dañen el archivo.'] },
+  dtp:{ t:'Plantilla de Word + JavaScript · docxtemplater', p:['Usaré una plantilla .docx con etiquetas de docxtemplater ({nombre}, {#lista}…{/lista}). Dime qué escribir en la plantilla y dónde.','Entrégame el código con docxtemplater y PizZip, con las opciones paragraphLoop y linebreaks activas.','Muestra un mensaje claro si la plantilla tiene una etiqueta mal cerrada.'] },
+  pan:{ t:'Markdown + Pandoc', p:['Entrégame el contenido en un archivo Markdown para Pandoc: títulos con #, tablas con su título («: Título»), notas con [^1] y fórmulas entre signos $.','Dame el comando de Pandoc con --reference-doc=reference.docx, --toc, --toc-depth=3 y los metadatos lang=es-MX y toc-title="Índice".','Usa -t docx+native_numbering para numerar tablas y figuras, y dime qué estilos debo modificar en reference.docx.'] }
+};
+
+/* ===== Plantillas: usan los mismos elementos del checklist ===== */
+const BASE = ['tam','mar','salto','est','fue','int','lis','pie','alt','ord','inv','ver','idi','met'];
+const PLANT = [
+  { id:'inv', g:'Académico', i:'bi-journal-text', t:'Trabajo de investigación', d:'Portada, índice, desarrollo, conclusiones y referencias en APA 7.',
+    f:{ tipo:'trabajo de investigación documental', tema:'[TEMA]', publico:'profesor y compañeros de bachillerato', prop:'explicar el tema con fuentes confiables y llegar a una conclusión propia', ext:'8 a 10 páginas sin contar portada ni referencias', tono:'formal y claro',
+      est:'Portada\nÍndice\nIntroducción (tema, pregunta y propósito)\nDesarrollo (3 apartados con subtítulos)\nConclusiones\nReferencias', dat:'[PEGA AQUÍ TUS NOTAS Y FUENTES]' },
+    on:['por','toc','ali','npie','refs','cita','enc'], op:{ fue:'Times New Roman 12', int:'doble sin espacio adicional', ali:'a la izquierda con sangría de primera línea de 1.27 cm', refs:'APA 7', pie:'solo el número, a la derecha' } },
+  { id:'prot', g:'Académico', i:'bi-clipboard2-data', t:'Protocolo de investigación', d:'Planteamiento, objetivos, hipótesis, método y cronograma en tabla.',
+    f:{ tipo:'protocolo de investigación', tema:'[TEMA O PROBLEMA]', publico:'comité que evalúa proyectos', prop:'demostrar que el proyecto es viable y está bien delimitado', ext:'10 a 12 páginas', tono:'formal, en futuro para el método',
+      est:'Portada\nResumen\nPlanteamiento del problema\nPregunta de investigación\nObjetivo general y objetivos específicos\nHipótesis o supuesto\nMarco teórico\nMetodología (tipo de estudio, población, instrumentos, análisis)\nCronograma (tabla por semana)\nRecursos\nReferencias\nAnexos: instrumentos', dat:'Problema: [...]\nPoblación: [...]\nFechas de inicio y fin: [...]\nFuentes: [...]' },
+    on:['por','toc','num','res','tab','cap','ref','refs','anx','pre','pla','tbs'], op:{ refs:'APA 7', ori:'vertical, con las tablas anchas en su propia sección horizontal' }, mas:['ori'] },
+  { id:'tes', g:'Académico', i:'bi-mortarboard', t:'Tesina o tesis', d:'Preliminares en romanos, capítulos numerados e índices de tablas y figuras.',
+    f:{ tipo:'tesina', tema:'[TÍTULO]', publico:'sinodales y lectores académicos', prop:'presentar el proyecto completo con aparato académico', ext:'40 a 60 páginas; genera un capítulo por entrega', tono:'académico e impersonal',
+      est:'Portada\nAgradecimientos\nResumen\nÍndice general\nÍndice de tablas\nÍndice de figuras\nIntroducción\nCapítulo 1. Marco teórico\nCapítulo 2. Metodología\nCapítulo 3. Resultados\nCapítulo 4. Discusión\nConclusiones\nReferencias\nAnexos', dat:'[ADJUNTA TUS AVANCES Y LOS LINEAMIENTOS DE TU INSTITUCIÓN]\nSi mis lineamientos contradicen este prompt, siguen mis lineamientos.' },
+    on:['sec','por','toc','lif','num','enc','tab','cap','ref','img','npie','refs','cita','res','anx','pla','ctx','tbs'], op:{ mar:'3 cm a la izquierda (encuadernado) y 2.5 cm en los demás', pie:'preliminares en romanos (i, ii, iii) y cuerpo en arábigos desde 1', refs:'APA 7', res:'150 a 250 palabras en español e inglés (abstract)' } },
+  { id:'lab', g:'Académico', i:'bi-eyedropper', t:'Informe de laboratorio', d:'Datos en tabla, cálculos con ecuaciones, gráficas y análisis del error.',
+    f:{ tipo:'informe de práctica de laboratorio', tema:'[NOMBRE DE LA PRÁCTICA]', publico:'profesor de la asignatura', prop:'reportar qué se hizo, qué se obtuvo y qué significa', ext:'4 a 6 páginas', tono:'objetivo, en pasado',
+      est:'Datos de identificación (tabla)\nObjetivo\nHipótesis\nMateriales\nProcedimiento (pasos numerados)\nResultados (tabla de mediciones y gráfica)\nCálculos (un ejemplo desarrollado)\nAnálisis y fuentes de error\nConclusiones\nReferencias', dat:'Mediciones:\n[PEGA TU TABLA CON UNIDADES]' },
+    on:['tab','cap','gra','ecu','img','ref','tbs'], op:{ gra:'nativas y editables de Word' } },
+  { id:'esta', g:'Académico', i:'bi-bar-chart-line', t:'Reporte estadístico', d:'Tablas de frecuencia, medidas, gráficas y fórmulas nativas.',
+    f:{ tipo:'reporte de análisis estadístico', tema:'[VARIABLE O ESTUDIO]', publico:'estudiantes y profesores de Estadística', prop:'describir los datos e interpretar los resultados en su contexto', ext:'6 a 8 páginas', tono:'claro; cada resultado con su interpretación en una oración',
+      est:'Introducción y pregunta estadística\nDescripción de los datos (n, variable, tipo, unidad)\nTabla de distribución de frecuencias\nMedidas de tendencia central\nMedidas de dispersión y posición\nGráficas (histograma y diagrama de caja)\nInterpretación\nConclusiones', dat:'Datos (uno por línea o en tabla):\n[PEGA TUS DATOS]\nCalcula con código, no de memoria, y muestra n y Σ para que pueda comprobarlos.' },
+    on:['toc','tab','cap','ecu','gra','ref','tbs','ctx','sup'], op:{ gra:'como imagen PNG a 300 ppp hechas con matplotlib' } },
+  { id:'plan', g:'Docencia', i:'bi-calendar-week', t:'Planeación didáctica', d:'Secuencia por sesión con aprendizajes, actividades, recursos y evaluación.',
+    f:{ tipo:'planeación didáctica', tema:'[ASIGNATURA, UNIDAD Y TEMA]', publico:'profesor que la aplicará y academia que la revisa', prop:'organizar la secuencia y alinear aprendizajes, actividades y evaluación', ext:'4 a 6 páginas', tono:'institucional y práctico',
+      est:'Datos generales (tabla)\nAprendizajes esperados\nSecuencia por sesión (tabla: momento, actividad, tiempo, recursos, evidencia)\nEvaluación (criterios, instrumentos y porcentaje)\nAjustes y apoyos\nBibliografía', dat:'Aprendizajes del programa (cópialos tal cual, no los parafrasees):\n[PEGAR]\nNúmero de sesiones y duración: [...]' },
+    on:['ori','color','tab','cap','fir','tbs','pre'], op:{ ori:'horizontal en todo el documento', mar:'2 cm en los cuatro lados', int:'sencillo con 6 pt después', color:'azul #00205B y oro #EAAA00' } },
+  { id:'exa', g:'Docencia', i:'bi-ui-checks', t:'Examen con clave', d:'Reactivos, espacios de respuesta y clave en documento aparte.',
+    f:{ tipo:'examen escrito', tema:'[ASIGNATURA Y TEMAS]', publico:'estudiantes de bachillerato', prop:'evaluar los aprendizajes indicados', ext:'2 hojas por ambos lados', tono:'instrucciones breves y sin ambigüedad',
+      est:'Encabezado con nombre, grupo, fecha y calificación\nInstrucciones\nParte I. Opción múltiple (10 reactivos, 4 opciones)\nParte II. Problemas (3, con espacio para el procedimiento)\nTabla de puntaje\nEn archivo aparte: clave de respuestas con el desarrollo de cada problema', dat:'Aprendizajes por evaluar: [...]\nPuntaje: [...]\nResuelve cada reactivo y comprueba que solo una opción sea correcta.' },
+    on:['ecu','esp','tab','cols','sup'], op:{ mar:'2 cm en los cuatro lados', int:'1.15 con 8 pt después', cols:'2 columnas' } },
+  { id:'cua', g:'Docencia', i:'bi-book', t:'Cuadernillo de actividades', d:'Teoría breve, ejemplos resueltos, ejercicios y autoevaluación.',
+    f:{ tipo:'cuadernillo de actividades', tema:'[ASIGNATURA Y UNIDAD]', publico:'estudiantes de bachillerato', prop:'aprender el tema por cuenta propia, de lo sencillo a lo complejo', ext:'20 páginas; genera una unidad por entrega', tono:'cercano, de «tú», con oraciones cortas',
+      est:'Portada\nCómo usar el cuadernillo\nÍndice\nPor cada tema: propósito, explicación breve, ejemplo resuelto paso a paso, 5 ejercicios graduados y autoevaluación\nSoluciones\nGlosario\nReferencias', dat:'Temas y orden: [...]' },
+    on:['por','toc','num','color','call','ecu','tab','cap','esp','chk','img','glo','refs','pla'], op:{ refs:'APA 7' } },
+  { id:'rub', g:'Docencia', i:'bi-grid-3x3', t:'Rúbrica de evaluación', d:'Criterios por nivel, puntaje y espacio para observaciones.',
+    f:{ tipo:'rúbrica analítica', tema:'[PRODUCTO POR EVALUAR]', publico:'estudiantes y profesor', prop:'que el estudiante sepa qué se espera antes de entregar', ext:'1 página', tono:'descriptores observables; evita «bueno» o «adecuado»',
+      est:'Datos de identificación\nTabla: criterio, excelente, satisfactorio, en proceso, insuficiente y puntos (5 o 6 criterios)\nTotal\nObservaciones', dat:'Criterios y porcentajes: [...]' },
+    on:['ori','tab','color','tbs','ctx'], op:{ ori:'horizontal en todo el documento', mar:'1.5 cm en los cuatro lados', int:'sencillo con 6 pt después' } },
+  { id:'man', g:'Trabajo', i:'bi-tools', t:'Manual o guía paso a paso', d:'Procedimientos numerados, capturas, avisos y solución de problemas.',
+    f:{ tipo:'manual de usuario', tema:'[SISTEMA O PROCEDIMIENTO]', publico:'personas que lo usan por primera vez', prop:'completar cada tarea sin ayuda', ext:'12 a 15 páginas', tono:'directo, en imperativo; una acción por paso',
+      est:'Portada\nÍndice\nRequisitos\nPrimeros pasos\nTareas frecuentes (cada una: objetivo, pasos numerados, resultado esperado)\nSolución de problemas (tabla: síntoma, causa, qué hacer)\nPreguntas frecuentes\nHistorial de versiones', dat:'Pasos reales del sistema: [...]\nCapturas disponibles: [...]' },
+    on:['por','toc','num','color','call','img','cap','tab','ref','hip','cod'], op:{} },
+  { id:'inf', g:'Trabajo', i:'bi-file-earmark-bar-graph', t:'Informe ejecutivo', d:'Conclusión primero, indicadores, hallazgos y acciones.',
+    f:{ tipo:'informe ejecutivo', tema:'[PROYECTO O PERIODO]', publico:'directivos con cinco minutos para leer', prop:'decidir qué hacer a partir de los resultados', ext:'3 páginas', tono:'directo: primero la conclusión, después la evidencia',
+      est:'Resumen ejecutivo (máximo 120 palabras)\nIndicadores (tabla: indicador, meta, resultado, diferencia)\nHallazgos (3 a 5)\nRiesgos\nAcciones propuestas (tabla: acción, responsable, fecha)\nAnexo: datos', dat:'[PEGA LOS DATOS DEL PERIODO]' },
+    on:['color','tab','cap','gra','call','tbs','ctx','sup'], op:{ gra:'nativas y editables de Word' } },
+  { id:'act', g:'Trabajo', i:'bi-people', t:'Minuta o acta de reunión', d:'Asistentes, acuerdos con responsable y fecha, y firmas.',
+    f:{ tipo:'minuta de reunión', tema:'[NOMBRE DE LA REUNIÓN]', publico:'asistentes y personas que no estuvieron', prop:'dejar constancia de los acuerdos', ext:'1 a 2 páginas', tono:'neutral, en tercera persona',
+      est:'Datos de la reunión (fecha, hora, lugar)\nAsistentes (tabla)\nOrden del día\nResumen por punto\nAcuerdos (tabla: acuerdo, responsable, fecha límite)\nPendientes\nFirmas', dat:'Notas o transcripción:\n[PEGAR]\nNo atribuyas opiniones a nadie si no están en las notas.' },
+    on:['tab','fir','tbs','com'], op:{} },
+  { id:'ofi', g:'Trabajo', i:'bi-envelope-paper', t:'Oficio institucional', d:'Membrete, número de oficio, asunto, cuerpo y firma.',
+    f:{ tipo:'oficio', tema:'[ASUNTO]', publico:'[DESTINATARIO Y CARGO]', prop:'[SOLICITAR, INFORMAR O RESPONDER QUÉ]', ext:'1 página', tono:'formal, cortés y breve',
+      est:'Membrete en el encabezado (espacio para escudo)\nNúmero de oficio\nLugar y fecha\nAsunto\nDestinatario\nCuerpo (máximo 3 párrafos)\nDespedida\nFirma, nombre y cargo\nCopias', dat:'Datos de quien firma: [...]' },
+    on:['fir','cc','img'], op:{ mar:'3 cm a la izquierda (encuadernado) y 2.5 cm en los demás', int:'1.15 con 8 pt después' }, off:['pie'] },
+  { id:'cons', g:'Automatización', i:'bi-files', t:'Constancias en serie', d:'Una plantilla de Word y una lista de datos: un archivo por persona.', h:'tpl',
+    f:{ tipo:'plantilla de constancia y script que la llena', tema:'constancia de participación en [EVENTO]', publico:'participantes', prop:'generar una constancia por persona sin copiar y pegar', ext:'1 página por constancia', tono:'institucional',
+      est:'Membrete\nTexto: «Se otorga la presente constancia a {{ nombre }} por su participación en {{ evento }}»\nFecha y folio\nFirma', dat:'Columnas del archivo de datos: nombre, evento, horas, fecha, folio\nUsa datos ficticios en los ejemplos.' },
+    on:['ori','cc','fir','color'], op:{ ori:'horizontal en todo el documento' }, off:['pie','lis'] },
+  { id:'form', g:'Automatización', i:'bi-input-cursor-text', t:'Formato rellenable', d:'Campos de texto, fecha, listas desplegables y casillas.', h:'js',
+    f:{ tipo:'formato rellenable', tema:'[NOMBRE DEL TRÁMITE]', publico:'personas que lo llenan en computadora', prop:'recoger datos completos y uniformes', ext:'1 a 2 páginas', tono:'etiquetas cortas y una indicación por campo',
+      est:'Título e instrucciones\nDatos personales\nDatos del trámite\nLista de documentos (casillas)\nAviso de privacidad\nFirma', dat:'Campos: [NOMBRE, TIPO Y SI ES OBLIGATORIO]' },
+    on:['cc','chk','tab','fir','tbs'], op:{ int:'sencillo con 6 pt después' } },
+  { id:'bol', g:'Trabajo', i:'bi-newspaper', t:'Boletín a dos columnas', d:'Encabezado a todo el ancho, notas breves e imágenes.',
+    f:{ tipo:'boletín informativo', tema:'[TEMA Y NÚMERO]', publico:'comunidad escolar', prop:'informar en una lectura rápida', ext:'2 páginas', tono:'ágil; notas de 80 a 120 palabras',
+      est:'Cabezal con nombre, número y fecha\nNota principal\n3 notas breves\nAgenda (tabla)\nContacto', dat:'[PEGA LA INFORMACIÓN DE CADA NOTA]' },
+    on:['cols','color','img','call','tab','hip','ctx'], op:{ cols:'2 columnas', mar:'2 cm en los cuatro lados', int:'1.15 con 8 pt después' } },
+  { id:'corr', g:'Corrección', i:'bi-magic', t:'Corregir un documento existente', d:'Arregla estilos, listas e índice sin cambiar tu texto.',
+    f:{ tipo:'corrección de formato del documento que adjunto', tema:'[NOMBRE DEL ARCHIVO]', publico:'los mismos lectores del original', prop:'dejarlo con estructura real de Word sin alterar el contenido', ext:'la misma que el original', tono:'no modifiques la redacción',
+      est:'Conserva el orden y los apartados del original', dat:'Conserva palabra por palabra el texto, las cifras y las citas. Solo cambia el formato.\nEntrega una lista de lo que corregiste.' },
+    on:['toc','ctr','com','tab','cap','tbs','sup'], op:{} }
+];
+
+/* ===== Mensajes para corregir después ===== */
+const CORR = [
+  ['Los títulos no son estilos','El panel de navegación sale vacío. Regenera el archivo aplicando los estilos integrados Título 1, Título 2 y Título 3 a los apartados; quita el formato manual que los simula. No cambies el texto.'],
+  ['El índice no se actualiza','El índice es texto fijo. Sustitúyelo por un campo TOC de Word (niveles 1 a 3, con enlaces) y comprueba que tome los estilos de título.'],
+  ['Las fórmulas salen como LaTeX','Las fórmulas aparecen como código LaTeX. Conviértelas en ecuaciones nativas de Word (OMML) editables y revisa una por una que ningún símbolo se haya perdido.'],
+  ['Asteriscos y símbolos #','Quedaron marcas de Markdown (**, #, -) en el texto. Conviértelas en negritas, estilos de título y listas nativas de Word, y busca que no quede ninguna.'],
+  ['La tabla se sale de la página','La tabla rebasa el margen. Ajústala al ancho útil con anchos de columna fijos, texto que se ajuste en la celda y encabezado repetido. Si no cabe, ponla en una sección horizontal.'],
+  ['Hay páginas en blanco','Hay páginas o renglones en blanco. Quita los párrafos vacíos y los saltos duplicados; usa «salto de página anterior» en el estilo Título 1.'],
+  ['Todas las páginas tienen el mismo número','El número de página es texto fijo. Usa los campos PAGE y NUMPAGES, y oculta el número en la portada con «primera página diferente».'],
+  ['Inventó datos o referencias','Revisa cada cifra, cita y referencia contra el material que te di. Marca con «[SIN FUENTE]» todo lo que no aparezca ahí y no lo sustituyas por otro dato.'],
+  ['Quedó demasiado largo','Reduce el documento a [N] páginas: elimina repeticiones y relleno, y conserva todos los datos, tablas y conclusiones. No reduzcas la letra ni los márgenes.'],
+  ['Se cortó a la mitad','El documento quedó incompleto. Dime en qué apartado te detuviste y continúa desde ahí con los mismos estilos; no repitas lo anterior.']
+];
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ITEMS = GRUPOS.flatMap(g => g.items), ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  const KEY = 'aula-prompt-word';
+
+  /* ---------- Campos ---------- */
+  const CAMPOS = [
+    ['tipo','Tipo de documento','informe, manual, examen…',6],['tema','Tema o título','',6],['publico','¿Quién lo va a leer?','',6],['prop','¿Para qué sirve?','',6],
+    ['ext','Extensión','páginas o palabras',6],['tono','Tono','formal, cercano…',6],
+    ['est','Apartados, uno por línea','Introducción\nDesarrollo\nConclusiones',12,4],['dat','Tu material: datos, notas o fuentes','Pega aquí lo que la IA debe usar',12,4]
+  ];
+  const vacio = () => ({ f:{}, on:ITEMS.filter(i => i.e).map(i => i.id), op:{}, h:'chat', x:'md' });
+  let S = vacio();
+  try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.f && Array.isArray(g.on)) S = Object.assign(vacio(), g, { on:g.on.filter(id => ITEM[id]), h:HERR[g.h] ? g.h : 'chat' }); } catch (e) { /* sin guardado previo */ }
+
+  /* ---------- Prompt ---------- */
+  const linea = (id, op) => { const i = ITEM[id]; return i.p.replace('{v}', i.o ? (i.o.includes(op[id]) ? op[id] : i.o[0]) : ''); };
+  function prompt(s) {
+    const f = s.f, on = new Set(s.on), v = (k, d) => (f[k] || '').trim() || d, xml = s.x === 'xml';
+    const sec = (t, cuerpo) => { const id = norm(t).replace(/[^a-z]+/g, '_'); return xml ? `<${id}>\n${cuerpo}\n</${id}>` : `### ${t}\n${cuerpo}`; };
+    const ul = a => a.map(x => '- ' + x).join('\n');
+    const out = [];
+    out.push(sec('Objetivo', `Crea un documento de Word (.docx): ${v('tipo','[TIPO DE DOCUMENTO]')} sobre ${v('tema','[TEMA]')}.\nActúa como editor de documentos con dominio de Word: el archivo debe tener estructura real y seguir siendo editable, no solo verse bien.`));
+    out.push(sec('Contexto', ul([`Lectores: ${v('publico','[QUIÉN LO LEERÁ]')}.`,`Propósito: ${v('prop','[PARA QUÉ SIRVE]')}.`,`Extensión: ${v('ext','[PÁGINAS O PALABRAS]')}.`,`Tono: ${v('tono','claro y formal')}.`,'Idioma: español.'])));
+    const ap = v('est','').split('\n').map(x => x.trim()).filter(Boolean);
+    out.push(sec('Apartados', ap.length ? 'Respeta este orden:\n' + ap.map((x, n) => `${n + 1}. ${x}`).join('\n') : 'Propón los apartados adecuados para este tipo de documento.'));
+    const fmt = GRUPOS.filter(g => g.id !== 'cal').map(g => ({ g, l:g.items.filter(i => on.has(i.id)) })).filter(x => x.l.length);
+    if (fmt.length) out.push(sec('Formato en Word', fmt.map(x => `${x.g.t}:\n${ul(x.l.map(i => linea(i.id, s.op)))}`).join('\n\n')));
+    out.push(sec('Herramienta y entrega', ul(HERR[s.h].p.concat(extra(s, on)))));
+    const cal = GRUPOS.find(g => g.id === 'cal').items.filter(i => on.has(i.id));
+    if (cal.length) out.push(sec('Reglas', ul(cal.map(i => i.p))));
+    out.push(sec('Material', v('dat','[PEGA O ADJUNTA AQUÍ TUS DATOS, NOTAS Y FUENTES]')));
+    if (on.has('ver')) {
+      const r = ITEMS.filter(i => on.has(i.id) && ['est','toc','lis','pie','tab','cap','ecu','ord','alt','inv'].includes(i.id));
+      if (r.length) out.push(sec('Criterios de aceptación', 'El documento está terminado cuando se cumple todo esto:\n' + ul(r.map(i => CRIT[i.id]))));
+    }
+    return out.join('\n\n');
+  }
+  const CRIT = { est:'Todos los apartados aparecen en el panel de navegación.', toc:'El índice se actualiza con «Actualizar campos» y coincide con los títulos.', lis:'No queda ninguna viñeta ni número de lista escrito a mano.', pie:'Cada página muestra su propio número.', tab:'Ninguna tabla rebasa los márgenes y el encabezado se repite.', cap:'Tablas y figuras están numeradas con campos y en orden.', ecu:'No hay código LaTeX visible y cada ecuación se puede editar.', ord:'Los títulos no saltan de nivel.', alt:'Cada imagen tiene texto alternativo.', inv:'Todo dato proviene de mi material o está marcado como [POR COMPLETAR].' };
+  /* Indicaciones que solo hacen falta con cierta biblioteca */
+  function extra(s, on) {
+    const a = [];
+    if (s.h === 'pyd') {
+      if (on.has('ecu')) a.push('Para las ecuaciones convierte LaTeX a MathML con latex2mathml y de MathML a OMML con el archivo MML2OMML.XSL que instala Word.');
+      if (on.has('npie')) a.push('python-docx no tiene función para notas al pie: usa una plantilla .docx que ya las incluya o propón otra biblioteca, y explícame cuál elegiste.');
+      if (on.has('ctr')) a.push('python-docx no registra control de cambios: escribe las marcas w:ins y w:del con OxmlElement.');
+      if (on.has('com')) a.push('Usa python-docx 1.2 o posterior, que permite agregar comentarios.');
+    }
+    if (s.h === 'js') {
+      if (on.has('ecu')) a.push('Para las ecuaciones carga también https://cdn.jsdelivr.net/npm/docx@9/dist/math.iife.js y usa docxMath.latexToMath.');
+      if (on.has('npie')) a.push('Usa footnotes en Document y FootnoteReferenceRun para las notas al pie.');
+      if (on.has('ctr')) a.push('Usa InsertedTextRun y DeletedTextRun para el control de cambios.');
+    }
+    if (s.h === 'pan' && on.has('refs')) a.push('Para las referencias usa --citeproc con un archivo .bib y el estilo CSL correspondiente.');
+    return a;
+  }
+
+  /* ---------- Constructor ---------- */
+  $('#campos').innerHTML = CAMPOS.map(([k, t, ph, c, r]) => `<div class="col-md-${c}"><label class="form-label fw-bold small mb-1" for="f-${k}">${t}</label>${r ? `<textarea class="form-control" id="f-${k}" rows="${r}" placeholder="${esc(ph)}"></textarea>` : `<input class="form-control" id="f-${k}" placeholder="${esc(ph)}">`}</div>`).join('')
+    + `<div class="col-md-8"><label class="form-label fw-bold small mb-1" for="f-h">¿Con qué se va a generar?</label><select class="form-select" id="f-h">${Object.entries(HERR).map(([k, x]) => `<option value="${k}">${esc(x.t)}</option>`).join('')}</select></div>
+       <div class="col-md-4"><label class="form-label fw-bold small mb-1" for="f-x">Separadores</label><select class="form-select" id="f-x"><option value="md">Títulos ###</option><option value="xml">Etiquetas &lt;xml&gt;</option></select></div>`;
+  $('#lista').innerHTML = GRUPOS.map((g, n) => `<details class="grp k${g.c}" data-g="${g.id}" ${n < 2 ? 'open' : ''}><summary><i class="bi ${g.i}"></i><span>${g.t}</span><span class="ct"></span><i class="bi bi-chevron-down ar"></i></summary>${g.items.map(i => `
+    <div class="it"><input type="checkbox" class="form-check-input" id="c-${i.id}" data-c="${i.id}"><label for="c-${i.id}">${i.t}${i.e ? '<span class="es">esencial</span>' : ''}${i.w !== '—' ? `<span class="w">${i.w}</span>` : ''}</label>
+    <button type="button" class="ib" data-info="${i.id}" aria-expanded="false" aria-controls="x-${i.id}" aria-label="Por qué pedir: ${i.t}"><i class="bi bi-info-circle"></i></button>
+    ${i.o ? `<select class="form-select form-select-sm" data-o="${i.id}" aria-label="Opción de ${i.t}">${i.o.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : ''}
+    <div class="ex" id="x-${i.id}" hidden><b>Por qué:</b> ${esc(i.q)}<br><b>Compruébalo:</b> ${esc(i.r)}</div></div>`).join('')}</details>`).join('');
+
+  function pinta() {
+    CAMPOS.forEach(([k]) => { $('#f-' + k).value = S.f[k] || ''; });
+    $('#f-h').value = S.h; $('#f-x').value = S.x;
+    $$('[data-c]').forEach(c => { c.checked = S.on.includes(c.dataset.c); });
+    $$('[data-o]').forEach(o => { const i = ITEM[o.dataset.o]; o.value = i.o.includes(S.op[i.id]) ? S.op[i.id] : i.o[0]; });
+    calcula();
+  }
+  function calcula() {
+    const t = prompt(S); $('#out').textContent = t;
+    $('#cuenta').textContent = `${t.trim().split(/\s+/).length} palabras`;
+    GRUPOS.forEach(g => { $(`[data-g="${g.id}"] .ct`).textContent = `${g.items.filter(i => S.on.includes(i.id)).length} de ${g.items.length}`; });
+    $$('[data-o]').forEach(o => { o.hidden = !S.on.includes(o.dataset.o); });
+    const NOM = { tipo:'tipo de documento', tema:'tema', publico:'lectores', prop:'propósito', ext:'extensión', est:'apartados', dat:'tu material' };
+    const falta = Object.keys(NOM).filter(k => !(S.f[k] || '').trim()).map(k => NOM[k]);
+    const ese = ITEMS.filter(i => i.e), fe = ese.filter(i => !S.on.includes(i.id));
+    const pct = Math.round(((7 - falta.length) + (ese.length - fe.length)) / (7 + ese.length) * 100);
+    $('#met i').style.width = pct + '%'; $('#met').setAttribute('aria-valuenow', pct);
+    const pend = falta.concat(fe.map(i => i.t.toLowerCase()));
+    $('#falta').textContent = pend.length ? `Completo al ${pct} %. Falta: ${pend.slice(0, 3).join(', ')}${pend.length > 3 ? ` y ${pend.length - 3} más` : ''}.` : 'Tiene todo lo esencial. Cópialo y pégalo en tu IA.';
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* funciona sin guardar */ }
+  }
+  $('#campos').addEventListener('input', e => { const k = e.target.id.slice(2); if (k === 'h' || k === 'x') S[k] = e.target.value; else S.f[k] = e.target.value; calcula(); });
+  $('#lista').addEventListener('change', e => {
+    const c = e.target.dataset.c, o = e.target.dataset.o;
+    if (c) S.on = e.target.checked ? S.on.concat(c) : S.on.filter(x => x !== c);
+    if (o) S.op[o] = e.target.value;
+    if (c || o) calcula();
+  });
+  $('#lista').addEventListener('click', e => { const b = e.target.closest('[data-info]'); if (!b) return; const x = $('#x-' + b.dataset.info); x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); });
+  const ACAD = ['por','toc','num','ali','enc','tab','cap','ref','npie','refs','cita','res','anx','pla','tbs','idi','met'];
+  $$('[data-set]').forEach(b => b.addEventListener('click', () => { const ese = ITEMS.filter(i => i.e).map(i => i.id); S.on = b.dataset.set === 'nada' ? [] : b.dataset.set === 'ese' ? ese : [...new Set(ese.concat(ACAD))]; pinta(); }));
+  $('#abrir').addEventListener('click', e => { const abre = $$('.grp').some(g => !g.open); $$('.grp').forEach(g => { g.open = abre; }); e.target.textContent = abre ? 'Cerrar todos' : 'Abrir todos'; });
+  let dosPasos = 0;
+  $('#limpiar').addEventListener('click', e => { if (!dosPasos) { e.target.textContent = '¿Borrar todo?'; dosPasos = setTimeout(() => { dosPasos = 0; e.target.textContent = 'Empezar de nuevo'; }, 3500); return; } clearTimeout(dosPasos); dosPasos = 0; e.target.textContent = 'Empezar de nuevo'; S = vacio(); pinta(); });
+
+  /* ---------- Copiar y avisos ---------- */
+  let ta;
+  const aviso = t => { const a = $('#avisos'); a.textContent = t; a.classList.add('on'); clearTimeout(ta); ta = setTimeout(() => a.classList.remove('on'), 2200); };
+  async function copia(t) {
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) {
+      const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0';
+      (document.querySelector('.modal.show') || document.body).append(x); x.select();
+      const ok = document.execCommand('copy'); x.remove();
+      if (!ok) return aviso('No se pudo copiar. Selecciona el texto a mano.');
+    }
+    aviso('Copiado');
+  }
+  $('#copiar').addEventListener('click', () => copia(prompt(S)));
+  $('#bajar').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([prompt(S).replace(/\n/g, '\r\n')], { type:'text/plain;charset=utf-8' })); a.download = 'prompt-documento-word.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+
+  /* ---------- Plantillas ---------- */
+  const cfg = p => ({ f:Object.assign({}, p.f), on:ITEMS.map(i => i.id).filter(id => BASE.concat(p.on, p.mas || []).includes(id) && !(p.off || []).includes(id)), op:Object.assign({}, p.op), h:p.h || 'chat', x:'md' });
+  const cats = ['Todas', ...new Set(PLANT.map(p => p.g))]; let cat = 'Todas', act = null;
+  const KC = { 'Académico':2, 'Docencia':3, 'Trabajo':4, 'Automatización':5, 'Corrección':1 };
+  function cards() {
+    $('#filtros').innerHTML = cats.map(c => `<button class="chip ${c === cat ? 'on' : ''}" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
+    const q = norm($('#busca').value.trim());
+    const l = PLANT.filter(p => (cat === 'Todas' || p.g === cat) && norm(p.t + p.d + p.g).includes(q));
+    $('#cards').innerHTML = l.map(p => `<div class="col-sm-6 col-lg-4 col-xl-3"><button class="tpl k${KC[p.g]}" data-t="${p.id}"><span class="ic"><i class="bi ${p.i}"></i></span><b>${p.t}</b><small>${p.d}</small><span class="go">Ver prompt <i class="bi bi-arrow-right"></i></span></button></div>`).join('') || '<p class="text-secondary">No hay plantillas con ese nombre.</p>';
+  }
+  $('#filtros').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; cards(); } });
+  $('#busca').addEventListener('input', cards);
+  const modal = () => bootstrap.Modal.getOrCreateInstance($('#mT'));
+  $('#cards').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; act = PLANT.find(p => p.id === b.dataset.t); $('#mTt').textContent = act.t; $('#mTd').textContent = act.d; $('#mTp').textContent = prompt(cfg(act)); modal().show(); });
+  $('#mTc').addEventListener('click', () => copia($('#mTp').textContent));
+  $('#mTu').addEventListener('click', () => { S = cfg(act); pinta(); $('#mT').addEventListener('hidden.bs.modal', () => { $('#constructor').scrollIntoView(); aviso('Plantilla cargada'); }, { once:true }); modal().hide(); });
+
+  /* ---------- Anatomía ---------- */
+  function detalle(id) {
+    const i = ITEM[id]; $$('.hs').forEach(h => h.classList.toggle('on', h.dataset.h === id));
+    $('#det').innerHTML = `<h3 class="h5 fw-bold">${i.t}</h3><p class="text-secondary mb-2">${i.w}</p><b>Pídelo así</b><pre class="pr my-2">${esc(linea(id, S.op))}</pre><p><b>Por qué:</b> ${esc(i.q)}</p><p><b>Compruébalo:</b> ${esc(i.r)}</p><button class="btn btn-primary btn-sm rounded-pill fw-bold" data-add="${id}">${S.on.includes(id) ? 'Ya está en tu prompt' : 'Agregar a mi prompt'}</button>`;
+  }
+  $('#hoja').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) detalle(b.dataset.h); });
+  $('#det').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b && !S.on.includes(b.dataset.add)) { S.on.push(b.dataset.add); pinta(); detalle(b.dataset.add); aviso('Agregado a tu prompt'); } });
+
+  /* ---------- Antes y después ---------- */
+  $('#vs').innerHTML = [
+    ['Di el resultado, no el adjetivo','«Hazlo bonito y profesional».','«Arial 11, interlineado 1.5, títulos en azul #1F3A5F y tablas con encabezado sombreado».'],
+    ['Nombra el elemento de Word','«Pon los títulos grandes y en negritas».','«Aplica los estilos Título 1, 2 y 3 y genera un índice automático con campo TOC».'],
+    ['Pide lo que sí debe hacer','«No uses Markdown».','«Convierte las listas en viñetas nativas y las negritas en formato de Word».'],
+    ['Da la estructura completa','«Haz un informe del proyecto».','«Resumen (120 palabras), indicadores en tabla, tres hallazgos y acciones con responsable y fecha».'],
+    ['Separa instrucciones y material','Pegar las notas revueltas con las órdenes.','Usar secciones ### o etiquetas <material> para que la IA distinga qué obedecer y qué usar.'],
+    ['Explica el motivo','«Tablas sin celdas combinadas».','«Tablas sin celdas combinadas, porque lo leerá una persona con lector de pantalla».'],
+    ['Cierra con criterios de aceptación','«Revísalo bien».','«Termina cuando el panel de navegación muestre todos los apartados y ninguna tabla rebase el margen».']
+  ].map(x => `<div class="panel"><h3 class="h6 fw-bold">${x[0]}</h3><div class="vs"><div class="no"><b>Vago</b>${esc(x[1])}</div><div class="si"><b>Preciso</b>${esc(x[2])}</div></div></div>`).join('');
+
+  /* ---------- Bibliotecas ---------- */
+  const LIBS = [
+    { k:4, t:'docx · JavaScript', v:'9.23.0, licencia MIT', i:'npm install docx', u:'Botón «Descargar Word» en una página, sin servidor, o scripts de Node.', s:'Títulos, listas multinivel, tablas, notas al pie, comentarios, control de cambios, índice y ecuaciones desde LaTeX.', l:'Los números de página del índice los completa Word al actualizar los campos. No exporta a PDF.', h:'js', c:['s-js'] },
+    { k:2, t:'python-docx · Python', v:'1.2.0, licencia MIT', i:'pip install python-docx', u:'Crear documentos desde datos, notebooks o scripts.', s:'Estilos, secciones, tablas, imágenes, encabezados, pies y comentarios (desde la versión 1.2).', l:'Índice, SEQ y número de página se insertan como campos XML. Las ecuaciones requieren conversión.', h:'pyd', c:['s-py','s-eq'], n:['Documento completo','Ecuaciones'] },
+    { k:3, t:'docxtpl · Python con plantilla', v:'0.20.2, licencia LGPL 2.1', i:'pip install docxtpl', u:'Constancias, oficios y formatos en serie: diseñas en Word y Python llena los datos.', s:'Etiquetas Jinja2 dentro del documento, con condiciones y ciclos para párrafos y filas.', l:'Cada etiqueta debe quedar dentro del mismo fragmento de formato; escríbela de corrido y sin cambiarle el estilo a la mitad.', h:'tpl', c:['s-tpl'] },
+    { k:5, t:'docxtemplater · JavaScript con plantilla', v:'3.72.0, licencia MIT', i:'npm install docxtemplater pizzip', u:'Lo mismo que docxtpl, pero en Node o en el navegador.', s:'Variables, ciclos y condiciones; también funciona con PowerPoint y Excel.', l:'Varias funciones avanzadas son módulos de pago. Ejemplo tomado de su documentación; no se ejecutó.', h:'dtp', c:['s-dtp'] },
+    { k:1, t:'Pandoc · Markdown a Word', v:'3.9 en la prueba, licencia GPL', i:'Descarga desde pandoc.org', u:'Apuntes, manuales y artículos con mucho texto, notas y fórmulas.', s:'Convierte títulos, tablas, notas y LaTeX en elementos nativos; toma los estilos de un reference.docx.', l:'Sin toc-title el índice sale como «Table of Contents», y sin native_numbering las tablas no llevan número. En español las rotula «Cuadro 1».', h:'pan', c:['s-pan','s-md'], n:['Comandos','guion.md'] }
+  ];
+  $('#libs').innerHTML = LIBS.map((b, n) => `<article class="panel lib k${b.k}"><h3>${b.t}</h3><dl><dt>Versión</dt><dd>${b.v}</dd><dt>Instalar</dt><dd><code>${b.i}</code></dd><dt>Úsala para</dt><dd>${b.u}</dd><dt>Incluye</dt><dd>${b.s}</dd><dt>Ten en cuenta</dt><dd>${b.l}</dd></dl>
+    <div class="d-flex flex-wrap gap-2 my-3"><button class="btn btn-sm btn-primary rounded-pill fw-bold" data-frase="${b.h}">Copiar instrucciones para el prompt</button><button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-usar="${b.h}">Usar en mi prompt</button></div>
+    ${b.c.map((c, m) => `<details class="mb-2"><summary class="fw-bold">${b.n ? 'Ejemplo: ' + b.n[m] : 'Ver ejemplo de código'}</summary><div class="text-end my-1"><button class="btn btn-sm btn-outline-secondary rounded-pill" data-cod="${c}">Copiar código</button></div><pre class="pr" tabindex="0">${esc($('#' + c).textContent.trim())}</pre></details>`).join('')}</article>`).join('');
+  $('#libs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.cod) copia($('#' + d.cod).textContent.trim());
+    if (d.frase) copia(HERR[d.frase].p.map(x => '- ' + x).join('\n'));
+    if (d.usar) { S.h = d.usar; pinta(); $('#constructor').scrollIntoView(); aviso('Herramienta cambiada en tu prompt'); }
+  });
+  $('#comp').innerHTML = [
+    ['matplotlib (Python)','Gráficas como imagen de alta resolución','Genera las gráficas con matplotlib a 300 ppp y con texto alternativo.'],
+    ['latex2mathml (Python)','Primer paso para convertir LaTeX en ecuaciones de Word','Convierte cada fórmula de LaTeX a MathML con latex2mathml.'],
+    ['Mermaid (JavaScript)','Diagramas de flujo y líneas de tiempo a partir de texto','Haz el diagrama en Mermaid, insértalo como imagen y entrégame el código.'],
+    ['docx-preview (JavaScript)','Vista previa del .docx en una página web','Muestra una vista previa con docx-preview antes de descargar.'],
+    ['mammoth (JavaScript y Python)','Convierte .docx en HTML limpio','Extrae el contenido de mi .docx con mammoth y conserva los títulos.'],
+    ['docxcompose (Python)','Une varios .docx en uno','Une los capítulos con docxcompose y conserva los estilos del primero.'],
+    ['docx2pdf (Python)','Convierte a PDF usando Word instalado','Al final convierte el archivo a PDF con docx2pdf.']
+  ].map(x => `<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]} <button class="ib" data-cp="${esc(x[2])}" aria-label="Copiar frase"><i class="bi bi-clipboard"></i></button></td></tr>`).join('');
+
+  /* ---------- Revisión ---------- */
+  const REV = ['Ctrl + E y F9 para actualizar todos los campos','Vista › Panel de navegación: están todos los apartados y en orden','El índice coincide con los títulos y las páginas','Mostrar todo (¶): no hay renglones vacíos en serie','Al dar Enter en una lista se crea el siguiente punto','El encabezado de las tablas largas se repite','Las ecuaciones se pueden editar','Revisar › Comprobar accesibilidad: sin errores','Busqué «[» y completé los pendientes','Verifiqué cada cifra, cita y referencia','Archivo › Información: título y autor correctos','Vista previa de impresión: nada cortado ni páginas en blanco'];
+  $('#chk').innerHTML = REV.map((r, n) => `<label for="r${n}"><input type="checkbox" class="form-check-input" id="r${n}"><span>${r}</span></label>`).join('');
+  $('#corr').innerHTML = CORR.map(c => `<details class="border-bottom py-2"><summary class="fw-semibold">${c[0]}</summary><pre class="pr my-2">${esc(c[1])}</pre><button class="btn btn-sm btn-outline-primary rounded-pill" data-cp="${esc(c[1])}">Copiar</button></details>`).join('');
+
+  /* ---------- Diccionario ---------- */
+  function dic() {
+    const q = norm($('#bdic').value.trim());
+    $('#dic').innerHTML = GRUPOS.flatMap(g => g.items).filter(i => norm([i.t, i.w, i.p, i.q].join(' ')).includes(q)).map(i => `<tr><td><b>${i.t}</b></td><td>${i.w}</td><td>${esc(i.p.replace('{v}', i.o ? i.o[0] : ''))} <button class="ib" data-cp="${esc(i.p.replace('{v}', i.o ? i.o[0] : ''))}" aria-label="Copiar frase de ${i.t}"><i class="bi bi-clipboard"></i></button></td><td>${esc(i.r)}</td></tr>`).join('') || '<tr><td colspan="4">Sin resultados.</td></tr>';
+  }
+  $('#bdic').addEventListener('input', dic);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) copia(b.dataset.cp); });
+
+  /* ---------- Sección visible ---------- */
+  const nav = $$('.sec-nav a'), secs = nav.map(a => $(a.getAttribute('href')));
+  const marca = () => { let n = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 180) n = i; }); nav.forEach((a, i) => { const on = i === n; if (on && !a.classList.contains('on')) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 60; a.classList.toggle('on', on); }); };
+  addEventListener('scroll', marca, { passive:true });
+
+  pinta(); cards(); detalle('num'); dic(); marca();
+  window.PromptWord = { prompt, cfg };
+}());
+</script>
+<script src="../js/sw-registro.js" defer></script>
+</body>
+</html>

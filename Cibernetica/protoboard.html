@@ -147,6 +147,7 @@
                     <button class="btn btn-outline-dark" data-mode="metal"><i class="bi bi-layers-half me-1"></i>Rayos X</button>
                     <button class="btn btn-outline-primary" data-mode="tester"><i class="bi bi-speedometer2 me-1"></i>Probador (2 orificios)</button>
                   </div>
+                  <button type="button" class="btn btn-dark" data-3d="placa"><i class="bi bi-box me-1"></i>Verla en 3D</button>
                 </div>
                 <div class="canvas-wrap mb-3"><canvas id="proto-canvas" class="pick"></canvas></div>
                 <div id="continuity-badge" class="tip-box s-amp"><i class="bi bi-info-circle-fill me-1"></i>Mueve el cursor sobre los orificios para resaltar su pista metálica.</div>
@@ -161,9 +162,15 @@
               <div class="lesson-head h-2"><div class="num">2</div><div><h2 class="h4 fw-bold mb-0">Los Componentes del Ensamblaje</h2><small>Calcula la resistencia que protege a tu LED</small></div></div>
               <div class="card-body">
                 <div class="row g-3 mb-4">
-                  <div class="col-md-4"><div class="card component-card s-volt"><div class="card-body"><div class="fs-2 t-volt mb-1"><i class="bi bi-battery-charging"></i></div><h5 class="fw-bold">1. Fuente</h5><p class="small text-secondary mb-0">Entrega la tensión $V$. El terminal $+$ da energía y el $-$ es tierra (GND).</p></div></div></div>
-                  <div class="col-md-4"><div class="card component-card s-res"><div class="card-body"><div class="fs-2 t-res mb-1"><i class="bi bi-activity"></i></div><h5 class="fw-bold">2. Resistencia</h5><p class="small text-secondary mb-0">Absorbe el voltaje sobrante: $R = \frac{V - V_f}{I}$. Sin ella el LED se quema.</p></div></div></div>
-                  <div class="col-md-4"><div class="card component-card s-amp"><div class="card-body"><div class="fs-2 t-amp mb-1"><i class="bi bi-lightbulb-fill"></i></div><h5 class="fw-bold">3. LED</h5><p class="small text-secondary mb-0">Tiene polaridad: ánodo ($+$, pata larga) a la fuente y cátodo ($-$) a masa.</p></div></div></div>
+                  <div class="col-md-4"><div class="card component-card s-volt"><div class="card-body"><div class="fs-2 t-volt mb-1"><i class="bi bi-battery-charging"></i></div><h5 class="fw-bold">1. Fuente</h5><p class="small text-secondary mb-0">Entrega la tensión $V$. El terminal $+$ da energía y el $-$ es tierra (GND).</p><button type="button" class="btn btn-sm btn-dark rounded-pill mt-2" data-3d="fuente"><i class="bi bi-box me-1"></i>Ver en 3D</button></div></div></div>
+                  <div class="col-md-4"><div class="card component-card s-res"><div class="card-body"><div class="fs-2 t-res mb-1"><i class="bi bi-activity"></i></div><h5 class="fw-bold">2. Resistencia</h5><p class="small text-secondary mb-0">Absorbe el voltaje sobrante: $R = \frac{V - V_f}{I}$. Sin ella el LED se quema.</p><button type="button" class="btn btn-sm btn-dark rounded-pill mt-2" data-3d="resistencia"><i class="bi bi-box me-1"></i>Ver en 3D</button></div></div></div>
+                  <div class="col-md-4"><div class="card component-card s-amp"><div class="card-body"><div class="fs-2 t-amp mb-1"><i class="bi bi-lightbulb-fill"></i></div><h5 class="fw-bold">3. LED</h5><p class="small text-secondary mb-0">Tiene polaridad: ánodo ($+$, pata larga) a la fuente y cátodo ($-$) a masa.</p><button type="button" class="btn btn-sm btn-dark rounded-pill mt-2" data-3d="led"><i class="bi bi-box me-1"></i>Ver en 3D</button></div></div></div>
+                </div>
+
+                <!-- ESTUDIO 3D: Three.js y los modelos se descargan solo al pulsar un botón «Ver en 3D» -->
+                <div class="mb-4" id="estudio3d" style="scroll-margin-top:120px">
+                  <h6 class="fw-bold mb-2"><i class="bi bi-box-fill t-watt me-1"></i>Estudio 3D: mira cada elemento por dentro</h6>
+                  <div id="visor3d"><div class="tip-box s-watt text-center py-4"><p class="mb-2">Protoboard, fuente, batería, resistencia, LED, cable y circuito armado, en modelos que puedes girar y abrir.</p><button type="button" class="btn btn-dark rounded-pill" data-3d="placa"><i class="bi bi-play-circle-fill me-1"></i>Abrir el estudio 3D</button><div class="small text-secondary mt-2">Se descarga cerca de 1 MB solo la primera vez.</div></div></div>
                 </div>
 
                 <div class="panel border-start border-4 border-danger">
@@ -196,6 +203,7 @@
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                       <button class="btn btn-success" id="sim-sw"><i class="bi bi-toggle-on me-1"></i><span>Encendido</span></button>
                       <button class="btn btn-outline-primary" id="sim-auto"><i class="bi bi-magic me-1"></i>Resistencia ideal</button>
+                      <button type="button" class="btn btn-dark" data-3d="circuito"><i class="bi bi-box me-1"></i>Ver en 3D</button>
                       <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="sim-noR"><label class="form-check-label small text-danger fw-bold" for="sim-noR">Puentear resistencia</label></div>
                     </div>
                   </div>
@@ -529,6 +537,22 @@
       const d = simData(); if (!d.ok) return Swal.fire({ icon: 'info', title: 'Sube el voltaje', text: 'El voltaje debe superar el Vf del LED.' });
       sim.noR = false; $('#sim-noR').checked = false;
       $('#sim-r').value = Math.max(10, Math.min(1000, Math.round(e12Up((d.V - d.led.vf) / .015) / 10) * 10)); SoundFX.ok();
+    });
+
+    /* ---------- ESTUDIO 3D (enlazado con el simulador) ---------- */
+    const enlace3D = {
+      leer: () => ({ V: +$('#sim-v').value, R: +$('#sim-r').value, led: +$('#sim-led-col').value, on: sim.on, noR: sim.noR }),
+      poner(k, v) { if (k === 'on') { if (sim.on !== v) toggleSim(); } else if (k === 'noR') { sim.noR = v; $('#sim-noR').checked = v; } else $({ V: '#sim-v', R: '#sim-r', led: '#sim-led-col' }[k]).value = v; }
+    };
+    let visorP = null;
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-3d]'); if (!b) return; const id = b.dataset['3d'], caja = $('#visor3d');
+      if (!visorP) {
+        caja.innerHTML = '<div class="tip-box s-amp text-center py-5"><span class="spinner-border spinner-border-sm me-2"></span>Descargando la vista 3D…</div>';
+        visorP = Promise.all([import('../js/3d/visor.js'), import('../js/3d/protoboard.js')]).then(([v, m]) => v.crearVisor(caja, { modelos: m.crearModelos(enlace3D), inicial: id }))
+          .catch(err => { console.warn('[protoboard 3D]', err); visorP = null; caja.innerHTML = '<div class="tip-box s-res"><i class="bi bi-exclamation-triangle-fill me-1"></i>No se pudo cargar la vista 3D. Revisa tu conexión y vuelve a intentarlo.</div>'; });
+      } else visorP.then(v => v && v.mostrar(id));
+      $('#estudio3d').scrollIntoView({ behavior: 'smooth' });
     });
 
     /* ---------- LECCIÓN 4 ---------- */

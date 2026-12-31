@@ -11,7 +11,7 @@ Autor: Pedro Nequiz · 2026
 import json, os, re, subprocess, sys
 SRC = 'libs/bootstrap-icons-1.11.3'
 OUT = 'libs/bootstrap-icons-1.11.3-aula'
-VER = '20261231'
+VER = '20261231b'
 css = open(f'{SRC}/bootstrap-icons.min.css', encoding='utf8').read()
 allic = dict(re.findall(r'\.bi-([a-z0-9-]+)::before\{content:"\\([0-9a-f]+)"\}', css))
 text = []
