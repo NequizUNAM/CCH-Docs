@@ -1,6 +1,6 @@
 # Administrador de Apps GS
 
-**Versión 1.1.0** · 31-dic-2026
+**Versión 1.2.0** · 31-dic-2026
 
 Guarda en un solo lugar, para cada proyecto: URL de la aplicación, del editor, de la hoja y de la carpeta de Drive,
 además de versión, estado, contraseñas y notas. Conserva los valores anteriores de cada campo, para recuperar una
@@ -10,7 +10,7 @@ dirección que se cambió por error.
 
 | | Desde el Aula | Desde la hoja de cálculo |
 |---|---|---|
-| Se abre en | `Apps_GS/administrador/` | La URL `/exec` del administrador |
+| Se abre en | `index.html#admin`, con la contraseña maestra | La URL `/exec` del administrador |
 | Guarda en | Este navegador | Las hojas `Proyectos_GS` e `Historial_GS` |
 | Contraseñas | No las maneja | En la columna `clave` de `Proyectos_GS` |
 | «Guardar en el Aula» | Genera `js/apps-gs.js` para reemplazarlo | Puede subirlo directo a GitHub |
@@ -64,6 +64,9 @@ Reglas generales: [Contraseñas de los proyectos](../README.md#contraseñas-de-l
 
 ## Seguridad
 
+La contraseña maestra oculta el administrador en el Aula, pero no protege datos: el sitio es público y `js/apps-gs.js`
+se puede leer sin ella. Por eso ahí no hay contraseñas ni enlaces privados.
+
 `doPost` es la única función abierta al público. Las demás comprueban que quien las usa es el dueño.
 Quien tenga acceso a la hoja puede ver las contraseñas: no la compartas.
 
@@ -71,5 +74,6 @@ Quien tenga acceso a la hoja puede ver las contraseñas: no la compartas.
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 1.2.0 | 31-dic-2026 | El administrador del Aula se abre dentro del index, después de desbloquear. Opciones con iconos |
 | 1.1.0 | 31-dic-2026 | Las contraseñas pasan de «Hoja 1» a la columna `clave` de `Proyectos_GS`; «Hoja 1» se elimina |
 | 1.0.0 | 31-dic-2026 | Primera versión, con `Instalar.gs` para crear la estructura de la hoja |

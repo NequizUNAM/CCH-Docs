@@ -1,5 +1,5 @@
 /**
- * ADMINISTRADOR DE APPS GS · v1.1.0
+ * ADMINISTRADOR DE APPS GS · v1.2.0
  * Guarda en una hoja de cálculo las direcciones de todos los proyectos de Apps Script
  * y puede publicarlas en el Aula Digital (js/apps-gs.js en GitHub).
  *

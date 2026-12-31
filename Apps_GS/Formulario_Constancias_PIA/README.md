@@ -1,6 +1,6 @@
 # Portal de Constancias PIA
 
-**Versión 4.1.0** · `Codigo.gs` e `index.html`, solo locales
+**Versión 4.1.1** · `Codigo.gs` e `index.html`, solo locales
 
 El profesorado del Programa Institucional de Asesorías consulta y descarga sus constancias selladas, y la coordinación
 administra los registros que llegan por un formulario de Google.
@@ -16,7 +16,8 @@ administra los registros que llegan por un formulario de Google.
 
 **Coordinación** (con contraseña)
 - Sube o reemplaza la constancia sellada; la anterior va a la papelera de Drive.
-- Cambia estado y comentario, corrige el RFC, detecta duplicados y elimina registros.
+- Cambia estado y comentario, corrige el RFC y elimina registros.
+- Ve cuántas veces volvió a subir cada profesor el mismo informe: la etiqueta azul «Vuelto a subir» abre todos sus envíos.
 - Mueve a un histórico los registros de más de 60 días, con un botón o cada noche entre 2:00 y 3:00.
 
 Estados: En proceso, Disponible, Disponible en plataforma, Requiere corrección y Recoger en Edificio W. Un informe por
@@ -62,5 +63,6 @@ Reglas generales: [Contraseñas de los proyectos](../README.md#contraseñas-de-l
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 4.1.1 | 31-dic-2026 | «Duplicado» pasa a «Vuelto a subir», en azul: es un contador, no un error. La tabla se recorre con el scroll de la página, sin uno propio |
 | 4.1.0 | 31-dic-2026 | El profesor ya no sube el PDF corregido en el portal: ve el motivo y un botón al formulario. Se elimina `subirCorreccion` |
 | 4.0.0 | 25-dic-2026 (fecha del archivo) | Primera versión documentada |

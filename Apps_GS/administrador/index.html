@@ -5,8 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administrador de Apps GS</title>
 <!-- La misma página funciona en dos lugares:
-     · en el Aula: lee js/apps-gs.js y guarda los cambios en este navegador;
+     · en el Aula, dentro de index.html#admin: lee js/apps-gs.js y guarda los cambios en este navegador;
      · en Apps Script: lee y guarda en la hoja de cálculo (ver Codigo.gs). -->
+<script>
+/* En el Aula solo se abre dentro del index, que pide la contraseña maestra. Íconos: del sitio o, en Apps Script, de jsDelivr. */
+(() => {
+  const gs = typeof google !== 'undefined' && !!(google.script && google.script.run);
+  if (!gs && self === top) return location.replace('../../index.html#admin');
+  if (!gs) document.documentElement.className = 'aula';
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = (gs ? 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/' : '../../libs/bootstrap-icons-1.11.1/') + 'bootstrap-icons.min.css';
+  document.head.append(l);
+})();
+</script>
 <style>
 :root{--c1:#e03131;--c2:#1c7ed6;--c3:#2f9e44;--c4:#f08c00;--p1:#fdeaea;--p2:#e7f1fb;--p3:#e6f6ea;--p4:#fff4e0;--ink:#0f172a;--ink2:#1e293b;--text:#334155;--muted:#5b6b80;--line:#e2e8f0;--sh:0 4px 10px rgba(15,23,42,.06)}
 *{box-sizing:border-box}
@@ -36,10 +47,10 @@ button:disabled{opacity:.55;cursor:default}
 .Activo{background:var(--p3);color:#1e6b30}.En{background:var(--p4);color:#8a4b00}.Obsoleto{background:#e9edf3;color:#475569}
 .links{display:flex;flex-wrap:wrap;gap:.45rem}
 .links>span{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.87rem}
-.links a,.links button,.links i{border:0;border-radius:0;padding:.42rem .7rem;font:600 .87rem/1.3 inherit;font-family:inherit;color:#125a9c;text-decoration:none;background:#fff}
+.links a,.links button,.links em{border:0;border-radius:0;padding:.42rem .7rem;font:600 .87rem/1.3 inherit;font-family:inherit;color:#125a9c;text-decoration:none;background:#fff}
 .links a:hover,.links button:hover{background:var(--p2)}
 .links button{border-left:1px solid var(--line);color:var(--text)}
-.links i{color:#8a4b00;background:var(--p4);font-style:normal}
+.links em{color:#8a4b00;background:var(--p4);font-style:normal}
 .empty{background:#fff;border-radius:16px;padding:2rem;text-align:center;color:var(--text)}
 dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 1.5rem));max-height:92vh;box-shadow:0 18px 40px rgba(15,23,42,.3);color:inherit}
 dialog::backdrop{background:rgba(15,23,42,.55)}
@@ -55,6 +66,11 @@ dialog h2{margin:0 0 1rem;font-size:1.25rem}
 details{margin-top:1rem}summary{cursor:pointer;font-weight:600}
 .h{border-top:1px solid var(--line);padding:.5rem 0;font-size:.85rem;overflow-wrap:anywhere}
 #msg{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:.7rem 1.1rem;max-width:calc(100vw - 2rem);width:max-content;box-shadow:0 10px 25px rgba(15,23,42,.3);z-index:5}
+.aula header{background:none;color:var(--text);border:0;padding:1rem 1rem 0}.aula header h1,.aula #volver{display:none}.aula #modo{color:var(--text);max-width:none}
+button,.b,.links a,.links em,.tag{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.busca{position:relative;flex:1 1 220px}.busca .bi{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--muted)}.busca input{padding-left:2.3rem}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--p2);color:#125a9c;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem;flex:none}
+.p .top>div{flex:1}.links .cp{min-width:38px}
 [hidden]{display:none!important}
 .p .top>div{min-width:0}.p .top>button{flex:none}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}}
@@ -68,11 +84,11 @@ details{margin-top:1rem}summary{cursor:pointer;font-weight:600}
 </div></header>
 <main class="w">
   <div class="bar">
-    <input type="search" id="q" placeholder="Buscar proyecto, carpeta o dirección" aria-label="Buscar proyecto">
-    <button type="button" id="nuevo">Nuevo proyecto</button>
-    <button type="button" id="exportar">Descargar respaldo</button>
-    <button type="button" id="importar">Cargar respaldo</button>
-    <button type="button" id="publicar" class="pri">Guardar en el Aula</button>
+    <div class="busca"><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="q" placeholder="Buscar proyecto, carpeta o dirección" aria-label="Buscar proyecto"></div>
+    <button type="button" id="nuevo"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nuevo proyecto</button>
+    <button type="button" id="exportar"><i class="bi bi-download" aria-hidden="true"></i>Descargar respaldo</button>
+    <button type="button" id="importar"><i class="bi bi-upload" aria-hidden="true"></i>Cargar respaldo</button>
+    <button type="button" id="publicar" class="pri"><i class="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>Guardar en el Aula</button>
     <input type="file" id="archivo" accept=".json,application/json" hidden>
   </div>
   <div class="list" id="lista"></div>
@@ -84,9 +100,9 @@ details{margin-top:1rem}summary{cursor:pointer;font-weight:600}
   <details id="hist"><summary>Cambios anteriores</summary><div id="hist-l"></div></details>
   <p class="err" id="err" role="alert" hidden></p>
   <div class="foot">
-    <button type="button" class="del" id="borrar">Eliminar</button>
-    <button type="button" id="cancelar">Cancelar</button>
-    <button type="submit" class="pri" id="ok">Guardar</button>
+    <button type="button" class="del" id="borrar"><i class="bi bi-trash3" aria-hidden="true"></i>Eliminar</button>
+    <button type="button" id="cancelar"><i class="bi bi-x-lg" aria-hidden="true"></i>Cancelar</button>
+    <button type="submit" class="pri" id="ok"><i class="bi bi-check-lg" aria-hidden="true"></i>Guardar</button>
   </div>
 </form></dialog>
 <div id="msg" role="status" hidden></div>
@@ -119,7 +135,9 @@ const CAMPOS = [
 const CLAVES = CAMPOS.map(c => c[0]).concat('actualizado');
 const PRIVADOS = ['editor', 'hoja', 'carpeta', 'clave', 'notas'];
 const PUBLICOS = ['id', 'nombre', 'tipo', 'descripcion', 'estado', 'version', 'url', 'directorio', 'usadoEn', 'icono', 'menu', 'llave'];
-const ENLACES = [['url', 'Aplicación'], ['editor', 'Editor'], ['hoja', 'Hoja'], ['carpeta', 'Carpeta Drive']];
+const ENLACES = [['url', 'Aplicación', 'box-arrow-up-right'], ['editor', 'Editor', 'code-slash'], ['hoja', 'Hoja', 'file-earmark-spreadsheet'], ['carpeta', 'Carpeta Drive', 'folder2-open']];
+const ICO_ESTADO = { 'Activo': 'check-circle-fill', 'En desarrollo': 'tools', 'Obsoleto': 'archive-fill' };
+const ico = n => `<i class="bi bi-${n}" aria-hidden="true"></i>`;
 /* La contraseña solo se maneja en la hoja, nunca en este navegador. */
 const normal = p => Object.fromEntries(CLAVES.map(k => [k, String(p && p[k] != null ? p[k] : '').trim()]));
 
@@ -194,12 +212,12 @@ function pintar() {
   const quitar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const q = quitar($('#q').value.trim());
   const l = S.proyectos.filter(p => !q || quitar(CLAVES.map(k => p[k]).join(' ')).includes(q));
-  $('#lista').innerHTML = l.map(p => `<article class="p"><div class="top"><div><h2>${esc(p.nombre)}</h2>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}</div>
-      <button type="button" data-ed="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}">Editar</button></div>
-    <div class="links">${ENLACES.map(([k, t]) => /^https:\/\//.test(p[k])
-      ? `<span><a href="${esc(p[k])}" target="_blank" rel="noopener noreferrer">${t}</a><button type="button" data-cp="${esc(p[k])}" aria-label="Copiar ${t} de ${esc(p.nombre)}">Copiar</button></span>`
-      : `<span><i>Falta: ${t}</i></span>`).join('')}${p.clave ? `<span><button type="button" data-cp="${esc(p.clave)}" data-que="Contraseña copiada.">Copiar contraseña</button></span>` : ''}</div>
-    <div class="meta"><span class="tag ${esc(p.estado.split(' ')[0])}">${esc(p.estado)}</span>${[p.tipo, p.version && 'v' + p.version, p.directorio, p.usadoEn && 'Se usa en ' + p.usadoEn, p.actualizado && 'Cambió el ' + p.actualizado].filter(Boolean).map(esc).join(' · ')}</div></article>`).join('')
+  $('#lista').innerHTML = l.map(p => `<article class="p"><div class="top"><span class="ico">${ico(/^bi-[a-z0-9-]+$/.test(p.icono) ? p.icono.slice(3) : 'google')}</span><div><h2>${esc(p.nombre)}</h2>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}</div>
+      <button type="button" data-ed="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}">${ico('pencil-square')}Editar</button></div>
+    <div class="links">${ENLACES.map(([k, t, n]) => /^https:\/\//.test(p[k])
+      ? `<span><a href="${esc(p[k])}" target="_blank" rel="noopener noreferrer">${ico(n)}${t}</a><button type="button" class="cp" data-cp="${esc(p[k])}" title="Copiar dirección" aria-label="Copiar ${t} de ${esc(p.nombre)}">${ico('copy')}</button></span>`
+      : `<span><em>${ico('exclamation-circle')}Falta: ${t}</em></span>`).join('')}${p.clave ? `<span><button type="button" data-cp="${esc(p.clave)}" data-que="Contraseña copiada.">${ico('key-fill')}Copiar contraseña</button></span>` : ''}</div>
+    <div class="meta"><span class="tag ${esc(p.estado.split(' ')[0])}">${ico(ICO_ESTADO[p.estado] || 'circle')}${esc(p.estado)}</span>${[p.tipo, p.version && 'v' + p.version, p.directorio, p.usadoEn && 'Se usa en ' + p.usadoEn, p.actualizado && 'Cambió el ' + p.actualizado].filter(Boolean).map(esc).join(' · ')}</div></article>`).join('')
     || `<div class="empty">${S.proyectos.length ? 'Ningún proyecto coincide con la búsqueda.' : 'La hoja aún no tiene proyectos. Usa «Cargar respaldo» con el archivo que descargaste desde el administrador del Aula, o agrega uno nuevo.'}</div>`;
 }
 
@@ -304,7 +322,10 @@ $('#publicar').addEventListener('click', () => ejecutar($('#publicar'), async ()
 $('#modo').textContent = EN_GS ? 'Los datos se guardan en tu hoja de cálculo.'
   : 'Los cambios se guardan solo en este navegador. Descarga un respaldo o conecta tu hoja de cálculo para no perderlos.';
 if (EN_GS) $('#volver').remove();
-datos.cargar().then(actualizar, e => { $('#modo').textContent = 'No se pudo cargar: ' + texto(e); });
+/* La misma sesión que abre el index (js/aula-header.js) */
+const abierto = () => { try { return sessionStorage.getItem('aula-unlocked') === '1'; } catch (e) { return false; } };
+if (!EN_GS && !abierto()) { $('main').remove(); $('#modo').textContent = 'Desbloquea el Aula para usar el administrador.'; }
+else datos.cargar().then(actualizar, e => { $('#modo').textContent = 'No se pudo cargar: ' + texto(e); });
 </script>
 </body>
 </html>

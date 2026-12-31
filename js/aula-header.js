@@ -194,6 +194,7 @@
       box.innerHTML = `<nav class="navbar navbar-expand-xl navbar-dark app-navbar sticky-top"><div class="container-fluid px-lg-4">${brandHTML(MENU.brand)}
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="mainMenu"><ul class="navbar-nav ms-auto mb-2 mb-xl-0 align-items-xl-center">${groups}
+          <li class="nav-item ms-xl-2 my-1 my-xl-0"><a class="btn btn-sm btn-warning rounded-pill fw-bold" href="${esc(resolveHref('index.html#admin'))}" title="Administrador de Apps GS"><i class="bi bi-sliders me-1" aria-hidden="true"></i>Administrar</a></li>
           <li class="nav-item ms-xl-2"><button class="btn btn-sm btn-outline-light rounded-pill fw-bold" type="button" data-lock><i class="bi bi-unlock-fill me-1"></i>Bloquear</button></li></ul></div></div></nav>`;
       initKeys(box);
     }

@@ -9,9 +9,9 @@ Reúne los programas de Apps Script del Aula Digital: su documentación, su vers
 
 | Carpeta | Proyecto | Versión | Código | Para qué sirve |
 |---|---|---|---|---|
-| [`administrador/`](administrador/README.md) | Administrador de Apps GS | 1.1.0 | Completo | Guarda y publica las direcciones de todos los proyectos |
+| [`administrador/`](administrador/README.md) | Administrador de Apps GS | 1.2.0 | Completo | Guarda y publica las direcciones de todos los proyectos |
 | `Asistencias-PAE/` | PAE · Asistencia | 1.1.0 | Completo | Asistencia con código del día, calificaciones y participaciones |
-| [`Formulario_Constancias_PIA/`](Formulario_Constancias_PIA/README.md) | Constancias PIA | 4.1.0 | Completo | Entrega de constancias selladas y corrección de informes |
+| [`Formulario_Constancias_PIA/`](Formulario_Constancias_PIA/README.md) | Constancias PIA | 4.1.1 | Completo | Entrega de constancias selladas y corrección de informes |
 | [`Pagina_prompts/`](Pagina_prompts/README.md) | Página de prompts | Sin asignar | Archivos vacíos | Banco de prompts |
 | [`catalogador-trayectoria/`](catalogador-trayectoria/README.md) | Catalogador de trayectoria CCH | Sin asignar | Falta | Trayectoria curricular |
 | [`equipos-forms/`](equipos-forms/README.md) | Página de equipos | Sin asignar | Falta | Registro de equipos (obsoleta) |

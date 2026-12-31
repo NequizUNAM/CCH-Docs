@@ -25,7 +25,7 @@
     .app-navbar .nav-link.active-group{color:#fff;border-bottom:2px solid #e8590c}
     /* ===== Colores por grupo ===== */
     .c-com{--gc:#f08c00;--gp:#fff4e0} .c-cua{--gc:#d6336c;--gp:#fdeef4} .c-mat{--gc:#7048e8;--gp:#efeafc}
-    .c-cib{--gc:#1c7ed6;--gp:#e7f1fb} .c-est{--gc:#2f9e44;--gp:#e6f6ea} .c-ext{--gc:#0c8599;--gp:#e3f6f8} .c-gs{--gc:#4263eb;--gp:#edf2ff}
+    .c-cib{--gc:#1c7ed6;--gp:#e7f1fb} .c-est{--gc:#2f9e44;--gp:#e6f6ea} .c-ext{--gc:#0c8599;--gp:#e3f6f8} .c-gs{--gc:#4263eb;--gp:#edf2ff} .c-adm{--gc:#c2410c;--gp:#fff1e6}
     /* ===== Hero ===== */
     .hero{background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;padding:3.2rem 1rem 2.6rem;border-bottom:5px solid #e8590c;box-shadow:var(--shadow-md);position:relative;overflow:hidden}
     .hero .fl{position:absolute;font-size:3rem;opacity:.1;font-weight:700;animation:floaty 7s ease-in-out infinite;pointer-events:none;user-select:none}
@@ -85,6 +85,8 @@
     .gs-card .row-link{padding:0}
     .gs-card .row-link:hover{background:none}
     .gs-card .ri{width:42px;height:42px;border-radius:12px;background:var(--gp);font-size:1.2rem}
+    .adm-frame{display:block;width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid #dbe4ff;border-radius:20px;background:#f4f6fb}
+    #home:has(.adm-frame){scroll-margin-top:62px}
     .gs-note{font-size:.82rem;color:var(--muted)}
     /* ===== Bloqueado / vacío ===== */
     .lock-card{border:2px dashed #cbd5e1;border-radius:16px;background:#fff}
@@ -155,18 +157,29 @@
           <button type="button" class="clr" id="q-clr" aria-label="Borrar búsqueda" hidden><i class="bi bi-x-lg"></i></button></div>
         <div class="stats"><span class="st"><b>${total}</b>páginas</span><span class="st"><b>${MENU.groups.length}</b>secciones</span><span class="st"><b>${apps}</b>apps de Google</span></div>`;
       chips.innerHTML = `<div class="chips"><div class="container"><div class="scroller" role="tablist" aria-label="Filtrar por sección">
-          <button type="button" class="chip on" data-g="all" role="tab" aria-selected="true"><i class="bi bi-grid-fill"></i>Todo</button>
-          ${MENU.groups.map(g => `<button type="button" class="chip ${g.color}" data-g="${g.id}" role="tab" aria-selected="false"><i class="bi ${g.icon}"></i>${esc(g.short || g.label)}<span class="n">${g.items.length}</span></button>`).join('')}
+          <button type="button" class="chip" data-g="all" role="tab"><i class="bi bi-grid-fill"></i>Todo</button>
+          ${MENU.groups.map(g => `<button type="button" class="chip ${g.color}" data-g="${g.id}" role="tab"><i class="bi ${g.icon}"></i>${esc(g.short || g.label)}<span class="n">${g.items.length}</span></button>`).join('')}
+          <button type="button" class="chip c-adm" data-g="admin" role="tab"><i class="bi bi-sliders"></i>Administrador</button>
         </div></div></div>`;
       const q = document.getElementById('q'), clr = document.getElementById('q-clr');
-      q.addEventListener('input', () => { state.q = q.value; clr.hidden = !q.value; renderHome(true); });
+      q.addEventListener('input', () => { state.q = q.value; clr.hidden = !q.value; if (state.g === 'admin') marcar('all'); renderHome(true); });
       clr.addEventListener('click', () => { q.value = ''; state.q = ''; clr.hidden = true; renderHome(true); q.focus(); });
-      chips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-        state.g = c.dataset.g;
-        chips.querySelectorAll('.chip').forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-selected', x === c ? 'true' : 'false'); });
-        renderHome(true);
-        document.getElementById('home').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      }));
+      q.value = state.q; clr.hidden = !q.value;
+      chips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => elegir(c.dataset.g)));
+      marcar(state.g);
+    }
+
+    /* Marca la sección en los chips. La del administrador también queda en la dirección: index.html#admin */
+    function marcar(g) {
+      state.g = g;
+      document.querySelectorAll('#chips-bar .chip').forEach(x => { const on = x.dataset.g === g; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      if ((location.hash === '#admin') !== (g === 'admin')) history.replaceState(null, '', g === 'admin' ? '#admin' : location.pathname + location.search);
+    }
+    function elegir(g) {
+      if (g === 'admin' && state.q) { state.q = ''; const q = document.getElementById('q'); q.value = ''; document.getElementById('q-clr').hidden = true; }
+      marcar(g);
+      renderHome(true);
+      document.getElementById('home').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
 
     function renderHome(unlocked) {
@@ -174,6 +187,13 @@
       if (window.bootstrap && bootstrap.Popover) box.querySelectorAll('[data-aula-pw]').forEach(b => { const p = bootstrap.Popover.getInstance(b); if (p) p.dispose(); });
       if (!unlocked) {
         box.innerHTML = `<div class="lock-card text-center p-5 mt-5 rv"><i class="bi bi-lock-fill display-4 text-secondary"></i><h2 class="h4 fw-bold mt-2">Contenido bloqueado</h2><p class="text-muted mb-3">Pulsa «Desbloquear» e ingresa la contraseña para ver los temas.</p><button class="btn btn-primary rounded-pill px-4 fw-bold" type="button" data-unlock><i class="bi bi-lock-fill me-1"></i>Desbloquear</button></div>`;
+        return;
+      }
+      if (state.g === 'admin') {
+        if (box.querySelector('.adm-frame')) return;   // ya está abierto: no se pierde lo que se esté editando
+        const url = (window.AULA_APPS.apps.find(a => a.id === 'administrador') || {}).url;
+        box.innerHTML = `<div class="sec-h"><span class="badge-n"><i class="bi bi-sliders"></i></span><div><h2>Administrador de Apps GS</h2><p>Direcciones, hojas, carpetas y versiones de cada proyecto.${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir el conectado a la hoja <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>` : ''}</p></div></div>
+          <iframe class="adm-frame" src="Apps_GS/administrador/index.html" title="Administrador de Apps GS"></iframe>`;
         return;
       }
       const shown = MENU.groups.filter(g => state.g === 'all' || state.g === g.id)
@@ -191,14 +211,22 @@
           <div class="gs-band ${x.g.color} rv"><div class="row g-3">${x.items.map(i => `<div class="col-sm-6 col-lg-4 d-flex"><ul class="list-unstyled m-0 w-100"><li class="gs-card">
             <a class="row-link" ${linkAttrs(i)}><span class="ri"><i class="bi ${i.icon}"></i></span><span class="tx"><b>${hl(i.label)}</b><small>script.google.com</small></span><i class="bi bi-box-arrow-up-right go" aria-hidden="true"></i></a>${keyBtn(i)}</li></ul></div>`).join('')}</div>
             <p class="gs-note mt-3 mb-0"><i class="bi bi-key-fill text-warning me-1"></i>Las páginas con llave piden contraseña: pulsa la llave para abrir la hoja de cálculo donde está.</p>
-            <p class="mt-2 mb-0"><a class="btn btn-sm btn-outline-primary rounded-pill fw-bold" href="${esc((window.AULA_APPS.apps.find(a => a.id === 'administrador') || {}).url || 'Apps_GS/administrador/index.html')}"><i class="bi bi-sliders me-1"></i>Administrar direcciones</a></p></div>`;
+            <p class="mt-2 mb-0"><a class="btn btn-sm btn-outline-primary rounded-pill fw-bold" href="#admin"><i class="bi bi-sliders me-1"></i>Administrar proyectos</a></p></div>`;
       });
       if (!shown.length) html = `<div class="empty text-center p-5 mt-4"><i class="bi bi-search display-5 text-secondary"></i><h2 class="h5 fw-bold mt-2">Sin resultados</h2><p class="text-muted mb-0">No hay páginas que coincidan con «${esc(state.q)}».</p></div>`;
       box.innerHTML = html;
       AulaHeader.initKeys(box);
     }
 
-    document.addEventListener('aula-auth', e => { renderTools(e.detail.unlocked); renderHome(e.detail.unlocked); });
+    let abierto = false;
+    document.addEventListener('aula-auth', e => {
+      const u = e.detail.unlocked;
+      if (u && location.hash === '#admin') state.g = 'admin';
+      if (!u && abierto) { state.q = ''; marcar('all'); }
+      abierto = u;
+      renderTools(u); renderHome(u);
+    });
+    addEventListener('hashchange', () => { if (AulaHeader.isUnlocked() && location.hash === '#admin') elegir('admin'); });
   </script>
 </body>
 </html>
