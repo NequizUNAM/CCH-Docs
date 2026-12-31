@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.2.0` (Nueva página: Tipos de modelos de IA con ejemplos)  
+> **Versión General:** `v2.2.1` (Flujo Vivo carga en segundo plano: recortes, código con defer y confeti diferido)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 31 de Diciembre de 2026  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -345,7 +345,7 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Cibernetica/diagramas_flujo.html`
 - **Título en Navegador:** Flujo Vivo · Diagramas de flujo que se ejecutan
 - **Encabezado Principal (`<h1>`):** Flujo Vivo: diagramas que se ejecutan
-- **Versión:** `v1.0.0` | **Última Modificación:** `2026-12-31` | **Peso:** `27.4 KB` + `js/flujo-vivo.js` `75.7 KB`
+- **Versión:** `v1.1.0` | **Última Modificación:** `2026-12-31` | **Peso:** `28.1 KB` + `js/flujo-vivo.js` `76.7 KB`
 - **Objetivo Pedagógico:** Crear diagramas de flujo, ejecutarlos paso a paso y detectar flujos incompletos.
 - **Funcionalidades e Interactividad:** 8 símbolos arrastrables que se unen, ejecución animada con ventanas en las decisiones y entradas, variables, prueba de escritorio, revisión automática, 7 ejemplos, 3 retos, y guardar o exportar (JSON, PNG, texto y CSV).
 - **Modo estudio:** el taller llena la ventana. Se abre con el botón o con `#estudio` al final de la dirección. El menú «Ver» muestra u oculta Símbolos, Editar, Ejecución, Revisión, Guía y Prueba de escritorio.
@@ -353,6 +353,7 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Seguridad / Control de Acceso:** Integrado con aula-header.js. Las instrucciones se interpretan sin `eval`.
 - **Funciones Clave en Código:** `analiza()`, `valor()`, `sentencias()`, `trazo()`, `revisa()`, `inicia()`, `sincroniza()`, `seccion()`
 - **Diagnóstico de Auditoría / Notas de Control:** Para agregar ejemplos edita `EJ`; para retos, `RETO`.
+- **Orden de carga (v1.1.0):** primero el texto y los colores (Bootstrap e íconos recortados `-aula` y el estilo propio en `<head>`; la barra superior tiene un fondo reservado mientras llega el menú). Después, con `defer` y sin detener el dibujo: `js/flujo-vivo.js` (el taller), Bootstrap JS, `auth-config.js`, `apps-gs.js` y `aula-header.js`. El confeti ya no se descarga al abrir: `flujo-vivo.js` lo pide cuando la página está quieta, o al terminar un diagrama si aún no llegaba; con movimiento reducido no se descarga nunca. Pie «Autor: Pedro Nequiz · 2026» (oculto en modo estudio).
 
 #### `Cibernetica/taller_computo.html`
 - **Título en Navegador:** Taller de Cómputo · Guía interactiva
@@ -783,6 +784,15 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.2.1 (31-Dic-2026):**
+  - **Carga de `Cibernetica/diagramas_flujo.html` (Flujo Vivo v1.1.0):**
+    - Usa los recortes `libs/bootstrap-5.3.3-aula/` y `libs/bootstrap-icons-1.11.3-aula/` en vez de las librerías completas. Al recorte de Bootstrap se le agregó a mano `.ms-lg-auto` (la única clase de la página que le faltaba); los íconos ya estaban todos.
+    - Todo el código va con `defer` (antes Bootstrap JS, `auth-config`, `apps-gs` y `aula-header` detenían la lectura de la página) y `flujo-vivo.js` corre primero.
+    - Confeti diferido: se pide en segundo plano cuando la página ya cargó (`requestIdleCallback`), nunca con movimiento reducido.
+    - Precarga de la fuente de íconos recortada y fondo reservado para la barra superior, para que no brinque el contenido.
+    - Medido comprimido (gzip, como lo entrega GitHub Pages): lo que el navegador espera antes de pintar baja de 52.7 KB a 36.7 KB; todo lo necesario para que el taller funcione, de 252 KB a 141 KB (la fuente de íconos pasa de 130 KB a 42 KB); el confeti (6.9 KB) llega después.
+    - Pie «Autor: Pedro Nequiz · 2026» agregado.
 
 - **v2.2.0 (31-Dic-2026):**
   - Nueva página `Extras/tipos_modelos_ia.html` («Tipos de modelos de IA con ejemplos») y su entrada en el menú Extras de `js/aula-header.js`.

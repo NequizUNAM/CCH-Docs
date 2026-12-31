@@ -14,6 +14,13 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], NS = 'http://www.w3.org/2000/svg';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), lim = (x, a, b) => Math.max(a, Math.min(b, x));
 let calma = false; try { calma = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) {}
+/* Confeti en segundo plano: no se descarga al abrir la página. Se pide cuando la página ya cargó y está quieta,
+   o al terminar un diagrama si todavía no llegaba. Con movimiento reducido no se descarga nunca. */
+const CONF = new URL('../libs/canvas-confetti-1.9.2/confetti.browser.js', (document.currentScript || {}).src || location.href).href;
+let pideConf = null;
+const cargaConf = () => window.confetti ? Promise.resolve() : pideConf || (pideConf = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = CONF; s.async = true; s.onload = ok; s.onerror = () => { pideConf = null; mal(); }; document.head.appendChild(s); }));
+const festeja = () => { if (!calma) cargaConf().then(() => window.confetti && confetti({ particleCount: 90, spread: 75, origin: { y: .7 } }), () => {}); };
+if (!calma) { const ocioso = () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => cargaConf().catch(() => {}), { timeout: 5000 }); document.readyState === 'complete' ? ocioso() : addEventListener('load', ocioso, { once: true }); }
 
 /* ================= 1. Lenguaje de las instrucciones ================= */
 class Falla extends Error {}
@@ -199,7 +206,7 @@ async function inicia(paso) {
   try {
     for (;;) {
       R.pasos++; $('#pasoT').textContent = `Paso ${R.pasos} · ${TIPO[n.t].n}`; enfoca(n); const el = elN(n.id); el.classList.add('activo'); let s; try { s = await ejecuta(n); } catch (e) { if (e instanceof Falla) { e.n = n; } throw e; } tabla(n); el.classList.remove('activo'); el.classList.add('visto');
-      if (n.t === 'fin') { escribe('sis', `■ Fin. ${R.pasos} pasos.`); ultimo = 'fin'; avisa('¡El diagrama terminó correctamente!'); if (window.confetti && !calma) confetti({ particleCount: 90, spread: 75, origin: { y: .7 } }); break; }
+      if (n.t === 'fin') { escribe('sis', `■ Fin. ${R.pasos} pasos.`); ultimo = 'fin'; avisa('¡El diagrama terminó correctamente!'); festeja(); break; }
       const e = salen(n.id).find(x => x.s === s); if (!e) throw Object.assign(new Falla(n.t === 'decision' ? `La respuesta fue ${s === 'si' ? 'Sí' : 'No'}, pero ese camino no está conectado.` : 'De aquí no sale ningún camino.'), { n, corte: 1 }); await siguiente(); await viaja(e); n = nodo(e.b);
       if (R.pasos >= tope) { const r = await pregunta({ c: '#f08c00', html: `<div class="dh"><i class="bi bi-arrow-repeat"></i>¿Un ciclo sin fin?</div><div class="db"><p class="dq">Van ${R.pasos} pasos y no se llega al Fin.</p><p>Revisa que algo cambie dentro del ciclo para que la decisión pueda salir de él.</p><div class="dsn"><button type="button" class="si" data-r="s" data-foco><b>Seguir</b><small>300 pasos más</small></button><button type="button" class="no" data-r="n"><b>Detener</b><small>y revisar</small></button></div></div>` }); if (r === 'n') throw new Alto(); tope += 300; }
     }

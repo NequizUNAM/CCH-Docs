@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flujo Vivo · Diagramas de flujo que se ejecutan</title>
 <meta name="description" content="Crea diagramas de flujo arrastrando símbolos, únelos y ejecútalos: la corriente recorre cada camino y te pregunta en las decisiones.">
-<link href="../libs/bootstrap-5.3.3/bootstrap.min.css" rel="stylesheet">
-<link href="../libs/bootstrap-icons-1.11.3/bootstrap-icons.min.css" rel="stylesheet">
+<!-- Carga: primero el texto y los colores (estos dos CSS recortados y el estilo de abajo); el código y las animaciones van después, sin detener el dibujo. -->
+<link href="../libs/bootstrap-5.3.3-aula/bootstrap.min.css" rel="stylesheet">
+<link href="../libs/bootstrap-icons-1.11.3-aula/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="preload" href="../libs/bootstrap-icons-1.11.3-aula/fonts/bootstrap-icons-aula.woff2?v=20261231b" as="font" type="font/woff2" crossorigin>
 <style>
 :root{--c1:#e03131;--c2:#1c7ed6;--c3:#2f9e44;--c4:#f08c00;--c5:#7048e8;--p1:#fdeaea;--p2:#e7f1fb;--p3:#e6f6ea;--p4:#fff4e0;--p5:#efeafc;--ink:#0f172a;--ink2:#1e293b;--text:#334155;--muted:#56637a;--line:#e2e8f0;--shadow-sm:0 4px 10px rgba(15,23,42,.06);--shadow-md:0 10px 25px rgba(15,23,42,.12);--shadow-lg:0 18px 40px rgba(15,23,42,.18)}
 html{scroll-padding-top:115px}
 body{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1e293b;background:#f6f8fb}
 :focus-visible{outline:3px solid #f08c00!important;outline-offset:2px}
-#app-header{position:sticky;top:0;z-index:1050}
+#app-header{position:sticky;top:0;z-index:1050}#app-header:empty{min-height:56px;background:linear-gradient(90deg,#0f172a,#1e293b)}
 .app-navbar{background:linear-gradient(90deg,#0f172a,#1e293b);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:1050}
 .app-navbar .dropdown-menu{border:0;border-radius:14px;box-shadow:var(--shadow-lg);padding:.5rem}.app-navbar .dropdown-item{border-radius:8px;padding:.5rem .8rem}.app-navbar .dropdown-item.active{background:#1c7ed6}
 .hero-header{background:linear-gradient(135deg,#0f172a,#1e293b 60%,#334155);color:#fff;border-bottom:5px solid #e8590c;box-shadow:var(--shadow-md);padding:2rem 0 1.7rem}
@@ -95,6 +97,7 @@ section{padding-top:1.8rem}
 .estudio .cu3 #paleta{grid-row:1;width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.estudio .pz{flex:0 0 84px;touch-action:pan-x}.estudio .pz svg{height:34px}
 .estudio .cu3 #lienzoC{grid-column:1;grid-row:2}#est-tabla{grid-column:1;grid-row:3;height:28vh}.estudio .cu3 .lat{grid-column:1;grid-row:4;width:auto;height:36vh;border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+.pie{font-size:.78rem;color:var(--muted);text-align:center;padding:1rem 0 1.4rem}.estudio .pie{display:none}
 @media print{#app-header,.sec-nav,.bar,#paleta,.lat,.flo,#avisos{display:none!important}.cu3{display:block}}
 </style>
 </head>
@@ -174,13 +177,14 @@ section{padding-top:1.8rem}
   <div class="tip-box"><b>¿Un ciclo que no termina?</b> Revisa que algo cambie en cada vuelta. A los 300 pasos te preguntará si quieres seguir.</div>
 </section>
 </main>
+<footer class="pie">Autor: Pedro Nequiz · 2026</footer>
 <dialog id="dialogo"><div id="dlg"></div></dialog>
 <div id="avisos" role="status" aria-live="polite"></div>
-<script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js"></script>
-<script src="../js/auth-config.js"></script><script src="../js/apps-gs.js"></script><script src="../js/aula-header.js"></script>
-<script src="../libs/canvas-confetti-1.9.2/confetti.browser.js" defer></script>
+<!-- Todo el código va con defer: se descarga en segundo plano y corre en este orden cuando el texto ya está. Primero el taller; el confeti lo pide flujo-vivo.js cuando la página está quieta. -->
 <script src="../js/flujo-vivo.js" defer></script>
-<script>addEventListener('load',()=>{const e=[...document.querySelectorAll('.sec-nav a')],s=e.map(a=>document.querySelector(a.getAttribute('href'))),f=()=>{let k=0;s.forEach((x,i)=>{if(x.getBoundingClientRect().top<180)k=i});e.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()})</script>
+<script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js" defer></script>
+<script src="../js/auth-config.js" defer></script><script src="../js/apps-gs.js" defer></script><script src="../js/aula-header.js" defer></script>
+<script>addEventListener('DOMContentLoaded',()=>{const e=[...document.querySelectorAll('.sec-nav a')],s=e.map(a=>document.querySelector(a.getAttribute('href'))),f=()=>{let k=0;s.forEach((x,i)=>{if(x.getBoundingClientRect().top<180)k=i});e.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()})</script>
 <script src="../js/sw-registro.js" defer></script>
 </body>
 </html>
