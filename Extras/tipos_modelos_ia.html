@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipos de modelos de IA con ejemplos · Aula Digital CCH</title>
+<meta name="description" content="Qué tipos de modelos de IA hay en Claude, Gemini y Copilot, cómo razonan (rápido o a fondo) y analogías animadas para entenderlos: tokens, contexto, temperatura, tamaño, alucinaciones, herramientas, velocidad y costo.">
+<link rel="stylesheet" href="../libs/bootstrap-5.3.3-aula/bootstrap.min.css">
+<link rel="stylesheet" href="../libs/bootstrap-icons-1.11.3-aula/bootstrap-icons.min.css">
+<style>
+/* ===== Tipos de modelos de IA con ejemplos · v1.0.0 · 31-dic-2026 =====
+   Fondo blanco, sin librerías extra: todo es CSS y SVG.
+   Las animaciones solo corren en la sección (nav-pill) abierta, porque Bootstrap
+   oculta las demás con display:none. */
+:root{
+  --ink:#0f172a; --text:#1e293b; --muted:#475569; --line:#e2e8f0; --soft:#f8fafc;
+  --nino:#e8590c; --nino-t:#b8460a; --nino-p:#fff4e6; --nino-b:#ffd8a8;
+  --ado:#1c7ed6;  --ado-t:#1864ab;  --ado-p:#e7f5ff;  --ado-b:#a5d8ff;
+  --adu:#7048e8;  --adu-t:#5f3dc4;  --adu-p:#f3f0ff;  --adu-b:#d0bfff;
+  --ok:#2b8a3e; --ok-p:#ebfbee; --bad:#c92a2a; --bad-p:#fff5f5;
+  --shadow:0 6px 18px rgba(15,23,42,.08);
+}
+html{scroll-padding-top:110px}
+body{background:#fff;color:var(--text);font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:1.02rem}
+:focus-visible{outline:3px solid var(--nino)!important;outline-offset:2px}
+a{color:#1864ab}
+.hero{background:#fff;border-bottom:1px solid var(--line);border-top:6px solid var(--adu);padding:2rem 0 1.4rem}
+.hero h1{font-weight:800;color:var(--ink);font-size:clamp(1.5rem,3.6vw,2.4rem)}
+.hero .lead{color:var(--muted);max-width:880px}
+.chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;padding:.25rem .75rem;font-size:.88rem;margin:.15rem .25rem .15rem 0;background:var(--soft)}
+.aviso{background:#fff9db;border:1px solid #ffe066;border-left:6px solid #f08c00;border-radius:12px;padding:.8rem 1rem}
+.pills-wrap{position:sticky;top:56px;z-index:1010;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.pills-wrap .nav{flex-wrap:nowrap;overflow-x:auto;padding:.55rem 0;gap:.4rem;scrollbar-width:thin}
+.pills-wrap .nav-link{white-space:nowrap;border:1px solid var(--line);color:var(--text);font-weight:600;border-radius:999px;padding:.4rem .95rem}
+.pills-wrap .nav-link.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.pills-wrap .nav-link .n{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--soft);color:var(--ink);font-size:.8rem;margin-right:.35rem;border:1px solid var(--line)}
+.pills-wrap .nav-link.active .n{background:#fff}
+.nivel{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+h2.sec{font-weight:800;color:var(--ink);font-size:clamp(1.25rem,2.8vw,1.7rem);margin:1.6rem 0 .4rem}
+h3.blk{font-weight:800;color:var(--ink);font-size:1.2rem;margin:0}
+.card-a{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:1.1rem;height:100%}
+.escena{background:var(--soft);border:1px solid var(--line);border-radius:14px;min-height:170px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:.6rem}
+.capas3{margin-top:.8rem}
+.capa{border-radius:10px;padding:.55rem .75rem;margin-bottom:.45rem;border:1px solid var(--line)}
+.capa b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.1rem}
+.capa.pop{background:var(--nino-p);border-color:var(--nino-b)} .capa.pop b{color:var(--nino-t)}
+.capa.den{background:var(--ado-p);border-color:var(--ado-b)}  .capa.den b{color:var(--ado-t)}
+.capa.tec{background:var(--adu-p);border-color:var(--adu-b)}  .capa.tec b{color:var(--adu-t)}
+.capa .src{font-size:.85rem}
+.mono{font-family:Consolas,'Courier New',monospace}
+footer.autor{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding:.8rem 0;text-align:center;background:#fff}
+.tabla-m{font-size:.92rem}
+.tabla-m th{background:var(--soft);color:var(--ink)}
+.badge-p{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.15rem .55rem;font-size:.8rem;font-weight:700;border:1px solid}
+.badge-p.nino{color:var(--nino-t);background:var(--nino-p);border-color:var(--nino-b)}
+.badge-p.ado{color:var(--ado-t);background:var(--ado-p);border-color:var(--ado-b)}
+.badge-p.adu{color:var(--adu-t);background:var(--adu-p);border-color:var(--adu-b)}
+
+/* ---------- 1. Analogías animadas ---------- */
+.lego{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
+.lego span{display:inline-block;padding:.45rem .55rem;border-radius:6px;color:#fff;font-weight:700;position:relative;animation:legoIn 6s infinite;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.lego span::before{content:"";position:absolute;top:-6px;left:22%;width:12px;height:6px;border-radius:3px 3px 0 0;background:inherit}
+.lego span::after{content:"";position:absolute;top:-6px;right:22%;width:12px;height:6px;border-radius:3px 3px 0 0;background:inherit}
+@keyframes legoIn{0%,8%{transform:translateY(-40px);opacity:0}18%,85%{transform:translateY(0);opacity:1}100%{opacity:0}}
+.mochila{display:flex;align-items:center;gap:.8rem;width:100%;justify-content:center}
+.mochila .bolsa{width:150px;height:120px;border:4px solid #495057;border-radius:28px 28px 16px 16px;position:relative;background:#fff;overflow:hidden}
+.mochila .bolsa::before{content:"";position:absolute;top:-16px;left:45px;width:52px;height:24px;border:4px solid #495057;border-bottom:0;border-radius:16px 16px 0 0}
+.mochila .doc{position:absolute;left:8px;width:130px;height:16px;border-radius:4px;font-size:.68rem;color:#fff;padding-left:6px;line-height:16px;opacity:0}
+.mochila .doc:nth-child(1){background:#1c7ed6;animation:doc1 10s infinite}
+.mochila .doc:nth-child(2){background:#2b8a3e;animation:doc2 10s infinite}
+.mochila .doc:nth-child(3){background:#e8590c;animation:doc3 10s infinite}
+.mochila .doc:nth-child(4){background:#7048e8;animation:doc4 10s infinite}
+.mochila .doc:nth-child(5){background:#c2255c;animation:doc5 10s infinite}
+@keyframes doc1{0%{top:-20px;opacity:0}6%,64%{top:94px;opacity:1}72%,100%{top:150px;opacity:0}}
+@keyframes doc2{0%,14%{top:-20px;opacity:0}20%,64%{top:74px;opacity:1}72%,100%{top:94px;opacity:1}}
+@keyframes doc3{0%,28%{top:-20px;opacity:0}34%,64%{top:54px;opacity:1}72%,100%{top:74px;opacity:1}}
+@keyframes doc4{0%,42%{top:-20px;opacity:0}48%,64%{top:34px;opacity:1}72%,100%{top:54px;opacity:1}}
+@keyframes doc5{0%,56%{top:-20px;opacity:0}64%{top:14px;opacity:1}72%,100%{top:34px;opacity:1}}
+.mochila .olvido{font-size:.85rem;color:var(--bad);font-weight:700;opacity:0;animation:olv 10s infinite}
+@keyframes olv{0%,66%{opacity:0}72%,95%{opacity:1}100%{opacity:0}}
+.dial{width:150px;height:90px}
+.dial .aguja{transform-origin:75px 80px;transition:transform .4s ease}
+.palabras{display:flex;flex-wrap:wrap;gap:.3rem}
+.palabras .pw{border:1px solid var(--line);border-radius:8px;padding:.15rem .45rem;font-size:.85rem;background:#fff}
+.palabras .pw.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.biblio{display:flex;gap:1.4rem;align-items:flex-end;justify-content:center}
+.estante{border-bottom:5px solid #8d6e63;display:flex;gap:2px;align-items:flex-end;padding:0 4px}
+.estante i{display:block;width:8px;border-radius:2px 2px 0 0;animation:libro 6s infinite;transform-origin:bottom}
+@keyframes libro{0%,10%{transform:scaleY(0)}30%,90%{transform:scaleY(1)}100%{transform:scaleY(1)}}
+.globo{background:#fff;border:2px solid #868e96;border-radius:14px;padding:.4rem .7rem;font-size:.92rem;position:relative;max-width:240px}
+.alu .sello{position:absolute;right:-10px;top:-14px;transform:rotate(-12deg);border:3px solid var(--bad);color:var(--bad);font-weight:800;border-radius:8px;padding:0 .35rem;background:#fff;opacity:0;animation:sello 8s infinite}
+@keyframes sello{0%,35%{opacity:0;transform:rotate(-12deg) scale(2)}42%,90%{opacity:1;transform:rotate(-12deg) scale(1)}100%{opacity:0}}
+.alu .corr{opacity:0;animation:corr 8s infinite;color:var(--ok);font-weight:700}
+@keyframes corr{0%,55%{opacity:0}62%,92%{opacity:1}100%{opacity:0}}
+.tools .t{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:1.6rem;opacity:0;animation:toolIn 7s infinite}
+.tools .t:nth-of-type(2){animation-delay:.4s}
+@keyframes toolIn{0%,25%{opacity:0;transform:scale(.3)}35%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.tools .res{opacity:0;animation:resIn 7s infinite;font-weight:800;color:var(--ok)}
+@keyframes resIn{0%,50%{opacity:0}58%,90%{opacity:1}100%{opacity:0}}
+.pista{width:100%;max-width:360px}
+.carril{position:relative;height:44px;border-bottom:2px dashed #adb5bd;margin-bottom:.35rem}
+.carril .veh{position:absolute;bottom:2px;left:0;font-size:1.8rem;line-height:1}
+.carril.bici .veh{animation:viaje 5s infinite;--dur:40%}
+.carril.cam .veh{animation:viajeL 5s infinite}
+@keyframes viaje{0%{left:0}40%,100%{left:calc(100% - 40px)}}
+@keyframes viajeL{0%{left:0}90%,100%{left:calc(100% - 40px)}}
+.carril .meta{position:absolute;right:0;top:-4px;font-size:.75rem;color:var(--muted)}
+.carril .costo{position:absolute;left:0;top:-4px;font-size:.75rem;font-weight:700}
+
+/* ---------- 2. Laboratorio de personajes ---------- */
+.lab{border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);background:#fff;padding:1rem}
+.instr{background:var(--soft);border:1px dashed #adb5bd;border-radius:12px;padding:.6rem .85rem;font-weight:600}
+.checklist .form-check{border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem .45rem 2.2rem;margin-bottom:.35rem;background:#fff}
+.checklist .form-check:has(input:checked){background:var(--ok-p);border-color:#b2f2bb}
+.checklist small{display:block;color:var(--muted);line-height:1.2}
+.escenario{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+@media (max-width:767px){.escenario{grid-template-columns:1fr}}
+.per{border-radius:16px;border:2px solid var(--line);padding:.7rem;background:#fff;display:flex;flex-direction:column;min-width:0}
+.per.nino{border-color:var(--nino-b)} .per.ado{border-color:var(--ado-b)} .per.adu{border-color:var(--adu-b)}
+.per .tipo{display:flex;align-items:center;gap:.5rem;border-radius:12px;padding:.4rem .55rem}
+.per.nino .tipo{background:var(--nino-p);color:var(--nino-t)} .per.ado .tipo{background:var(--ado-p);color:var(--ado-t)} .per.adu .tipo{background:var(--adu-p);color:var(--adu-t)}
+.per .tipo .ico{font-size:1.6rem;line-height:1}
+.per .tipo strong{display:block;line-height:1.1}
+.per .tipo small{display:block;font-size:.76rem;line-height:1.15;color:var(--text)}
+.fig{position:relative;height:190px;display:flex;align-items:flex-end;justify-content:center;margin:.4rem 0}
+.fig svg.cuerpo{height:100%;width:auto;overflow:visible}
+.fig .burbuja{position:absolute;top:0;left:50%;transform:translate(-50%,-30px);opacity:0;background:#fff;border:2px solid #868e96;border-radius:12px;padding:.1rem .5rem;font-size:.75rem;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.fig .anillos{position:absolute;left:50%;top:55%;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none}
+.fig .anillos span{position:absolute;inset:0;border-radius:50%;border:3px solid currentColor;opacity:0}
+.per.nino .anillos{color:var(--nino)} .per.ado .anillos{color:var(--ado)} .per.adu .anillos{color:var(--adu)}
+.per.nino .anillos{width:80px;height:80px;margin:-40px 0 0 -40px}
+.fig .puntos{position:absolute;right:8%;top:22%;font-size:1.4rem;letter-spacing:.1rem;color:var(--adu-t);opacity:0}
+.fig .aro{position:absolute;left:4px;top:4px;width:44px;height:44px;opacity:0}
+.fig .aro circle.p{stroke-dasharray:113;stroke-dashoffset:113}
+/* recibir la instrucción: la burbuja baja, la figura pulsa y salen ondas */
+.per.recibe .burbuja{animation:baja .5s ease-out forwards}
+@keyframes baja{to{transform:translate(-50%,0);opacity:1}}
+.per.recibe svg.cuerpo{animation:pulso var(--pd) ease-in-out .5s var(--pn);transform-origin:50% 100%}
+@keyframes pulso{0%,100%{transform:scale(1);opacity:1}45%{transform:scale(1.12);opacity:.55}}
+.per.recibe .anillos span{animation:onda var(--pd) ease-out .5s var(--pn)}
+.per.recibe .anillos span:nth-child(2){animation-delay:calc(.5s + var(--pd) / 3)}
+@keyframes onda{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.per.ado.recibe .balanza{animation:balanza calc(var(--pd)) ease-in-out .5s var(--pn);transform-origin:60px 96px}
+@keyframes balanza{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}70%{transform:rotate(12deg)}}
+.per.adu.recibe .puntos{animation:puntos .9s steps(1) .5s 4}
+@keyframes puntos{0%{opacity:1;clip-path:inset(0 66% 0 0)}33%{opacity:1;clip-path:inset(0 33% 0 0)}66%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0}}
+.per.adu.recibe .aro{opacity:1}
+.per.adu.recibe .aro circle.p{animation:aro calc(var(--pd) * 3) linear .5s forwards}
+@keyframes aro{to{stroke-dashoffset:0}}
+.listo{font-size:.8rem;font-weight:700;color:var(--ok)}
+.capas-per{display:flex;flex-direction:column;gap:.3rem}
+.capa-per{display:flex;gap:.45rem;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:.3rem .5rem;font-size:.86rem;background:#fff;animation:aparece .35s ease-out}
+.capa-per .e{font-size:1.15rem;line-height:1.1;flex:0 0 auto}
+.capa-per .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;font-weight:700}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.barra{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:.2rem}
+.barra i{display:block;height:100%;border-radius:4px}
+.pensar ol{margin:.1rem 0 0;padding-left:1.1rem}
+.salida{margin-top:.5rem;border-top:1px dashed var(--line);padding-top:.5rem;min-height:2rem}
+.mini-x{border-collapse:collapse;font-size:.78rem;margin-bottom:.35rem;background:#fff}
+.mini-x th,.mini-x td{border:1px solid #ced4da;padding:.05rem .35rem}
+.mini-x th{background:#e9ecef}
+.mini-x td.inv{background:var(--bad-p);color:var(--bad);font-weight:800}
+.mini-x td.f{color:#2b8a3e;font-family:Consolas,monospace}
+.etq{font-size:.8rem;border-radius:8px;padding:.25rem .45rem;margin-top:.3rem}
+.etq.mal{background:var(--bad-p);color:var(--bad);border:1px solid #ffc9c9}
+.etq.bien{background:var(--ok-p);color:var(--ok);border:1px solid #b2f2bb}
+.etq.info{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+.fichas{display:flex;flex-wrap:wrap;gap:0;transition:gap .6s ease}
+.fichas.sep{gap:.3rem}
+.ficha{position:relative;background:#f6e7c1;border:1px solid #c9a96e;border-radius:4px;min-width:26px;height:30px;padding:0 .3rem;display:grid;place-items:center;font-weight:800;color:#3b2f1a;box-shadow:0 2px 0 #c9a96e;transition:transform .6s ease}
+.ficha sub{position:absolute;right:2px;bottom:1px;font-size:.55rem;font-weight:600}
+.calc{display:inline-block;background:#343a40;color:#c3fae8;font-family:Consolas,monospace;border-radius:8px;padding:.25rem .6rem;font-size:1.2rem}
+.pantalla{background:#0f172a;color:#e9ecef;font-family:Consolas,monospace;border-radius:8px;padding:.4rem .55rem;font-size:.8rem;line-height:1.35}
+.manos{font-size:1.4rem;letter-spacing:.1rem}
+.manos span{display:inline-block;animation:conteo 1.2s ease-in-out infinite}
+.manos span:nth-child(2){animation-delay:.3s}
+@keyframes conteo{50%{transform:translateY(-5px) rotate(-8deg)}}
+
+/* ---------- 4. Técnico ---------- */
+.grafo{width:100%;height:auto}
+.grafo .nodo rect,.grafo .nodo polygon{fill:#fff;stroke:#495057;stroke-width:2;cursor:pointer;transition:fill .2s}
+.grafo .nodo:hover rect,.grafo .nodo:hover polygon,.grafo .nodo.sel rect,.grafo .nodo.sel polygon{fill:#fff9db;stroke:#f08c00}
+.grafo .nodo text{font-size:14px;font-weight:700;fill:#0f172a;pointer-events:none}
+.grafo .arista{fill:none;stroke:#868e96;stroke-width:2.5;stroke-dasharray:8 6;animation:flujo 1.2s linear infinite}
+.grafo .arista.si{stroke:var(--adu)} .grafo .arista.no{stroke:var(--nino)}
+.grafo .lbl{font-size:12px;font-weight:700}
+@keyframes flujo{to{stroke-dashoffset:-28}}
+.info-nodo{min-height:90px}
+.btn-esf.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chart text{font-size:12px;fill:#334155}
+.chart .eje{stroke:#495057;stroke-width:1.5}
+.chart .rej{stroke:#e9ecef}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app-header"></div>
+
+<header class="hero">
+  <div class="container">
+    <div class="nivel mb-1"><i class="bi bi-stars"></i> Extras · Inteligencia artificial</div>
+    <h1>Tipos de modelos de IA con ejemplos</h1>
+    <p class="lead mb-2">Claude, Gemini y Copilot no tienen un solo modelo: tienen modelos rápidos, equilibrados y otros que piensan a fondo antes de responder. Aquí lo vemos primero con dibujos y analogías, y al final con lo técnico.</p>
+    <div class="mb-3">
+      <span class="chip"><i class="bi bi-lightning-charge-fill text-warning"></i> Pensar rápido</span>
+      <span class="chip"><i class="bi bi-hourglass-split text-primary"></i> Pensar despacio</span>
+      <span class="chip"><i class="bi bi-diagram-3-fill text-success"></i> Grafo y gráficas</span>
+      <span class="chip"><i class="bi bi-journal-text"></i> Con referencias oficiales</span>
+    </div>
+    <div class="aviso small"><b>Ojo: son analogías.</b> Los modelos no son niños, adolescentes ni adultos, ni piensan como personas. Las comparaciones sirven para entender la idea; los datos reales y sus fuentes están en las secciones 3, 4 y 5.</div>
+  </div>
+</header>
+
+<div class="pills-wrap">
+  <div class="container">
+    <ul class="nav nav-pills" id="pills" role="tablist">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="t-analogias" data-bs-toggle="pill" data-bs-target="#p-analogias" type="button" role="tab" aria-controls="p-analogias" aria-selected="true"><span class="n">1</span>Analogías</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-personajes" data-bs-toggle="pill" data-bs-target="#p-personajes" type="button" role="tab" aria-controls="p-personajes" aria-selected="false"><span class="n">2</span>Pensar rápido o despacio</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-modelos" data-bs-toggle="pill" data-bs-target="#p-modelos" type="button" role="tab" aria-controls="p-modelos" aria-selected="false"><span class="n">3</span>Los modelos hoy</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-tecnico" data-bs-toggle="pill" data-bs-target="#p-tecnico" type="button" role="tab" aria-controls="p-tecnico" aria-selected="false"><span class="n">4</span>Técnico: grafo y gráficas</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-refs" data-bs-toggle="pill" data-bs-target="#p-refs" type="button" role="tab" aria-controls="p-refs" aria-selected="false"><span class="n">5</span>Referencias</button></li>
+    </ul>
+  </div>
+</div>
+
+<main class="container pb-5">
+<div class="tab-content">
+
+<!-- ======================= 1. ANALOGÍAS ======================= -->
+<section class="tab-pane fade show active" id="p-analogias" role="tabpanel" aria-labelledby="t-analogias" tabindex="0">
+  <h2 class="sec">1. Siete analogías para entender un modelo de IA</h2>
+  <p class="text-secondary">Cada bloque tiene una animación y tres capas: <span class="badge-p nino">en palabras sencillas</span> <span class="badge-p ado">qué pasa por dentro</span> <span class="badge-p adu">el término técnico</span>.</p>
+  <div class="row g-3">
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">🧱 Tokens: piezas de Lego</h3>
+      <div class="escena mt-2"><div class="lego" aria-label="La frase se parte en piezas">
+        <span style="background:#e03131;animation-delay:0s">Dis</span><span style="background:#1c7ed6;animation-delay:.25s">eña</span><span style="background:#2b8a3e;animation-delay:.5s">&nbsp;una</span><span style="background:#f08c00;animation-delay:.75s">&nbsp;hoja</span><span style="background:#7048e8;animation-delay:1s">&nbsp;de</span><span style="background:#c2255c;animation-delay:1.25s">&nbsp;Excel</span>
+      </div></div>
+      <div class="capas3">
+        <div class="capa pop"><b>En palabras sencillas</b>El modelo no lee palabras completas: parte lo que escribes en piezas pequeñas, como bloques de Lego, y con ellas arma su respuesta.</div>
+        <div class="capa den"><b>Qué pasa por dentro</b>Una pieza puede ser una palabra, un pedazo de palabra, una letra o un signo. Todo lo que lee y escribe el modelo se cuenta en piezas: así se mide cuánto cabe y cuánto cuesta.</div>
+        <div class="capa tec"><b>Término técnico</b><i>Token</i>: la unidad mínima que procesa un modelo de lenguaje. El <i>tokenizador</i> convierte el texto en una lista de tokens; en español suele haber más tokens que palabras. <span class="src">Fuente: <a href="https://platform.claude.com/docs/es/about-claude/glossary" target="_blank" rel="noopener">glosario de Anthropic</a>.</span></div>
+      </div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">🎒 Ventana de contexto: la mochila</h3>
+      <div class="escena mt-2"><div class="mochila">
+        <div class="bolsa" aria-label="Mochila que se llena"><div class="doc">mensaje 1</div><div class="doc">mensaje 2</div><div class="doc">mensaje 3</div><div class="doc">mensaje 4</div><div class="doc">mensaje 5</div></div>
+        <div class="olvido">El mensaje 1 ya no cabe:<br>el modelo lo «olvida»</div>
+      </div></div>
+      <div class="capas3">
+        <div class="capa pop"><b>En palabras sencillas</b>El modelo carga en una mochila todo lo que tiene que tomar en cuenta en esta plática. La mochila tiene un tamaño: si ya no cabe algo, lo más viejo se queda afuera.</div>
+        <div class="capa den"><b>Qué pasa por dentro</b>En la mochila van tus mensajes, los del modelo, los archivos que subes y hasta lo que el modelo piensa. Es su memoria de trabajo, distinta de lo que aprendió al entrenarse.</div>
+        <div class="capa tec"><b>Término técnico</b><i>Ventana de contexto</i>: cuántos tokens puede considerar el modelo a la vez, medida en tokens. Los modelos actuales de Claude tienen 1 millón de tokens; lo que cambia entre modelos es qué tan bien aprovechan esa mochila. <span class="src">Fuentes: <a href="https://platform.claude.com/docs/es/about-claude/glossary" target="_blank" rel="noopener">glosario</a> y <a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">modelos de Claude</a>.</span></div>
+      </div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">🎛️ Temperatura: el dial</h3>
+      <div class="escena mt-2 flex-column gap-2">
+        <svg class="dial" viewBox="0 0 150 90" aria-hidden="true">
+          <path d="M15 80 A60 60 0 0 1 135 80" fill="none" stroke="#e9ecef" stroke-width="14"/>
+          <path d="M15 80 A60 60 0 0 1 75 20" fill="none" stroke="#74c0fc" stroke-width="14"/>
+          <path d="M75 20 A60 60 0 0 1 135 80" fill="none" stroke="#ffa8a8" stroke-width="14"/>
+          <g class="aguja" id="agujaT"><line x1="75" y1="80" x2="75" y2="28" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/></g>
+          <circle cx="75" cy="80" r="7" fill="#0f172a"/>
+          <text x="8" y="90" font-size="10" fill="#1864ab">segura</text><text x="104" y="90" font-size="10" fill="#c92a2a">creativa</text>
+        </svg>
+        <div class="w-100" style="max-width:340px">
+          <label class="form-label small mb-0" for="tempR">Temperatura: <b id="tempV">0.2</b></label>
+          <input type="range" class="form-range" id="tempR" min="0" max="1.5" step="0.1" value="0.2">
+          <div class="small mb-1">«El cielo es ___» <button class="btn btn-sm btn-outline-dark py-0 ms-1" id="tempBtn" type="button">Generar</button> → <b id="tempOut">azul</b></div>
+          <div class="palabras" id="tempPal"></div>
+        </div>
+      </div>
+      <div class="capas3">
+        <div class="capa pop"><b>En palabras sencillas</b>Es una perilla: abajo el modelo contesta lo más seguro; arriba se arriesga y es más creativo, pero también puede salirse del tema.</div>
+        <div class="capa den"><b>Qué pasa por dentro</b>Para cada pieza siguiente el modelo calcula qué tan probable es cada opción. Con temperatura baja casi siempre elige la más probable; con alta, las menos probables tienen más oportunidad. Prueba el dial: el porcentaje de cada palabra cambia.</div>
+        <div class="capa tec"><b>Término técnico</b><i>Temperatura</i>: parámetro que controla qué tan aleatoria es la elección del siguiente token; divide las puntuaciones antes de convertirlas en probabilidades (softmax). Ni con 0 la salida es totalmente idéntica siempre. No depende del tamaño del modelo: es un ajuste de cada petición. <span class="src">Fuente: <a href="https://platform.claude.com/docs/es/about-claude/glossary" target="_blank" rel="noopener">glosario de Anthropic</a>.</span></div>
+      </div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">📚 Tamaño del modelo: la biblioteca</h3>
+      <div class="escena mt-2"><div class="biblio" id="biblio" aria-label="Biblioteca chica frente a biblioteca enorme"></div></div>
+      <div class="capas3">
+        <div class="capa pop"><b>En palabras sencillas</b>Un modelo chico es como una biblioteca de salón: encuentra rápido, pero tiene pocos libros. Uno grande es como la Biblioteca Central: sabe de casi todo, pero buscar ahí cuesta más.</div>
+        <div class="capa den"><b>Qué pasa por dentro</b>Lo que el modelo «sabe» quedó guardado al entrenarse con muchísimo texto. Un modelo más grande guarda más relaciones entre ideas y resuelve mejor lo difícil, pero cada respuesta necesita más cálculo.</div>
+        <div class="capa tec"><b>Término técnico</b><i>Parámetros</i>: los números ajustados en el <i>preentrenamiento</i>, donde el modelo aprende a predecir el siguiente token; después se afina para seguir instrucciones (por ejemplo, con <i>RLHF</i>). En Claude, Haiku es el chico y rápido; Opus y Fable, los grandes. <span class="src">Fuentes: <a href="https://platform.claude.com/docs/es/about-claude/glossary" target="_blank" rel="noopener">glosario</a> y <a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">modelos de Claude</a>.</span></div>
+      </div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">🙋 Alucinaciones: el alumno que inventa</h3>
+      <div class="escena mt-2 alu"><div class="d-flex align-items-center gap-2">
+        <span style="font-size:2.6rem">🧒</span>
+        <div><div class="globo">«La capital de Australia es Sídney. ¡Seguro!»<span class="sello">INVENTADO</span></div>
+        <div class="corr small mt-2">✔ Es Canberra. Lo dijo con seguridad, pero estaba mal.</div></div>
+      </div></div>
+      <div class="capas3">
+        <div class="capa pop"><b>En palabras sencillas</b>Como el alumno que no estudió y, en vez de decir «no sé», inventa una respuesta que suena bien y la dice muy seguro.</div>
+        <div class="capa den"><b>Qué pasa por dentro</b>El modelo escribe lo que suena más probable, no consulta una lista de verdades. Si en su entrenamiento le convenía «adivinar» más que admitir que no sabe, tiende a adivinar.</div>
+        <div class="capa tec"><b>Término técnico</b><i>Alucinación</i>: respuesta fluida y convincente pero falsa. Se reduce dejando que el modelo diga «no sé», pidiéndole citas de las fuentes y verificando con herramientas. <span class="src">Fuentes: <a href="https://openai.com/index/why-language-models-hallucinate/" target="_blank" rel="noopener">OpenAI, por qué alucinan</a> y <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Anthropic, reducir alucinaciones</a>.</span></div>
+      </div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">🧮 Herramientas: calculadora e internet</h3>
+      <div class="escena mt-2 tools"><div class="text-center">
+        <div class="mb-2"><span style="font-size:2.4rem">🧑‍🎓</span> <span class="globo d-inline-block">¿3 847 × 29?</span></div>
+        <span class="t">🧮</span> <span class="t">🌐</span>
+        <div class="res mt-2">= 111 563 (con calculadora, sin adivinar)</div>
+      </div></div>
+      <div class="capas3">
+        <div class="capa pop"><b>En palabras sencillas</b>El mismo alumno saca mejor calificación si le prestas calculadora e internet: ya no tiene que adivinar las cuentas ni los datos recientes.</div>
+        <div class="capa den"><b>Qué pasa por dentro</b>El modelo decide que necesita ayuda, pide usar una herramienta (calcular, buscar en la web, leer un archivo), recibe el resultado y con eso termina su respuesta.</div>
+        <div class="capa tec"><b>Término técnico</b><i>Uso de herramientas</i> (<i>tool use</i> o <i>function calling</i>): el modelo genera una llamada estructurada a una función externa y el sistema le devuelve el resultado. Es la base de los <i>agentes</i>. <span class="src">Fuente: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Anthropic, uso de herramientas</a>.</span></div>
+      </div>
+    </article></div>
+
+    <div class="col-lg-12"><article class="card-a">
+      <h3 class="blk">🚲 Velocidad y costo: bici o camión</h3>
+      <div class="row g-3 align-items-center mt-1">
+        <div class="col-md-6"><div class="escena"><div class="pista">
+          <div class="carril bici"><span class="costo text-success">💰 barato</span><span class="meta">🏁</span><span class="veh">🚲</span></div>
+          <div class="carril cam"><span class="costo text-danger">💰💰💰💰 caro</span><span class="meta">🏁</span><span class="veh">🚚</span></div>
+        </div></div></div>
+        <div class="col-md-6"><div class="capas3 mt-0">
+          <div class="capa pop"><b>En palabras sencillas</b>Para llevar una carta, la bici llega antes y casi no cuesta. Para una mudanza necesitas el camión, aunque tarde y cueste más.</div>
+          <div class="capa den"><b>Qué pasa por dentro</b>Los modelos grandes, y pensar más, gastan más tokens y más tiempo. Por eso conviene usar el modelo chico para tareas simples y repetitivas, y el grande para lo difícil.</div>
+          <div class="capa tec"><b>Término técnico</b><i>Latencia</i> y <i>precio por millón de tokens</i>. Ejemplo real: Claude Haiku 5.5 cuesta desde 0.10 / 0.50 USD (entrada / salida) y Claude Fable 5.2, 8 / 40 USD. <span class="src">Fuente: <a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">modelos de Claude</a>, consultado el 31-dic-2026.</span></div>
+        </div></div>
+      </div>
+    </article></div>
+
+  </div>
+</section>
+
+<!-- ======================= 2. PERSONAJES ======================= -->
+<section class="tab-pane fade" id="p-personajes" role="tabpanel" aria-labelledby="t-personajes" tabindex="0">
+  <h2 class="sec">2. Pensar rápido o pensar despacio</h2>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="capa pop h-100"><b>En palabras sencillas</b>A veces contestas sin pensar («¿2 + 2?»). Otras veces te detienes, haces un plan y lo revisas («organiza la feria de ciencias»). Los modelos de IA también tienen esos dos modos.</div></div>
+    <div class="col-md-4"><div class="capa den h-100"><b>Qué pasa por dentro</b>En el modo «despacio», antes de responder el modelo escribe un borrador de razonamiento: divide el problema en pasos, prueba y corrige. Mientras más esfuerzo le pides, más largo es ese borrador y mejor resuelve lo difícil, pero tarda y cuesta más.</div></div>
+    <div class="col-md-4"><div class="capa tec h-100"><b>Término técnico</b><i>Cadena de pensamiento</i> (<i>chain of thought</i>), <i>razonamiento extendido o adaptativo</i> y <i>nivel de esfuerzo</i> (<i>effort</i>, <i>thinking level</i>). Algunos productos usan un <i>enrutador</i> que decide solo qué tan a fondo pensar. Detalles en la sección 4.</div></div>
+  </div>
+
+  <div class="lab">
+    <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
+      <div class="flex-grow-1" style="min-width:240px">
+        <label class="form-label fw-bold mb-1" for="selEj"><i class="bi bi-list-check"></i> Elige la instrucción</label>
+        <select class="form-select" id="selEj"></select>
+      </div>
+      <button class="btn btn-dark" id="btnDar" type="button"><i class="bi bi-send-fill me-1"></i>Dar la instrucción</button>
+    </div>
+    <div class="instr mb-3" id="txtInstr"></div>
+
+    <div class="row g-3">
+      <div class="col-lg-3">
+        <div class="fw-bold mb-1"><i class="bi bi-ui-checks"></i> Ve agregando</div>
+        <div class="checklist" id="checklist"></div>
+        <div class="d-flex gap-2 mt-1">
+          <button class="btn btn-sm btn-outline-secondary" id="btnTodo" type="button">Marcar todo</button>
+          <button class="btn btn-sm btn-outline-secondary" id="btnLimpiar" type="button">Solo solicitud</button>
+        </div>
+        <div class="mt-2" id="tempLab" hidden>
+          <label class="form-label small mb-0" for="tempR2">Temperatura de los tres: <b id="tempV2">0.7</b></label>
+          <input type="range" class="form-range" id="tempR2" min="0" max="1.5" step="0.1" value="0.7">
+        </div>
+      </div>
+      <div class="col-lg-9"><div class="escenario" id="escenario"></div>
+        <div class="etq info mt-2" id="notaEj" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3. MODELOS HOY ======================= -->
+<section class="tab-pane fade" id="p-modelos" role="tabpanel" aria-labelledby="t-modelos" tabindex="0">
+  <h2 class="sec">3. Los modelos hoy: Claude, Gemini y Copilot</h2>
+  <p class="text-secondary mb-2">Consultado en las páginas oficiales en diciembre de 2026. Los nombres cambian seguido: revisa las referencias antes de usar esta tabla en clase. La columna «Personaje» indica a quién se parece en la sección 2.</p>
+
+  <h3 class="blk mt-3">Claude (Anthropic)</h3>
+  <div class="row g-3 mt-0">
+    <div class="col-lg-8"><div class="table-responsive"><table class="table table-sm table-bordered align-middle tabla-m">
+      <thead><tr><th>Modelo</th><th>Para qué sirve (según Anthropic)</th><th>Esfuerzo por defecto</th><th>Personaje</th></tr></thead>
+      <tbody>
+        <tr><td><b>Claude Haiku 5.5</b></td><td>Tareas de mucho volumen y que deben ser rápidas: clasificar, extraer datos, repartir trabajo.</td><td>medio</td><td><span class="badge-p nino">⚡ niño</span></td></tr>
+        <tr><td><b>Claude Sonnet 5.6</b></td><td>La mejor combinación de velocidad e inteligencia.</td><td>medio</td><td><span class="badge-p ado">⚖️ adolescente</span></td></tr>
+        <tr><td><b>Claude Opus 5.6</b></td><td>Programación y trabajo de conocimiento de larga duración; la recomendación general de Anthropic.</td><td>medio</td><td><span class="badge-p adu">🧠 adulto</span></td></tr>
+        <tr><td><b>Claude Fable 5.2</b></td><td>Razonamiento exigente y trabajo de largo aliento.</td><td>alto</td><td><span class="badge-p adu">🧠 adulto experto</span></td></tr>
+      </tbody></table></div></div>
+    <div class="col-lg-4">
+      <div class="capa pop"><b>En palabras sencillas</b>Todos los modelos de Claude pueden pensar antes de responder; el modelo decide cuánto, y tú le pones el nivel de esfuerzo.</div>
+      <div class="capa tec"><b>Técnico</b><i>Pensamiento adaptativo</i> (siempre activo en Fable, Opus y Sonnet) y parámetro <span class="mono">effort</span>: low, medium, high, xhigh y max. Antes se usaba un presupuesto fijo de tokens (<span class="mono">budget_tokens</span>). En la app: selector de modelo, «Esfuerzo» e interruptor «Thinking». Ventana de contexto: 1 millón de tokens.</div>
+    </div>
+  </div>
+
+  <h3 class="blk mt-3">Gemini (Google)</h3>
+  <div class="row g-3 mt-0">
+    <div class="col-lg-8"><div class="table-responsive"><table class="table table-sm table-bordered align-middle tabla-m">
+      <thead><tr><th>Dónde</th><th>Opción</th><th>Para qué sirve (según Google)</th><th>Personaje</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4">App de Gemini</td><td><b>Auto</b></td><td>Elige por ti entre un modelo ligero y Hydrogen, y el nivel de pensamiento de cada pregunta.</td><td><span class="badge-p ado">⚖️ enrutador</span></td></tr>
+        <tr><td><b>Gemini 4 Hydrogen</b></td><td>Rápido; equilibra rendimiento y velocidad para el chat diario.</td><td><span class="badge-p ado">⚖️ adolescente</span></td></tr>
+        <tr><td><b>Gemini 4 Neon</b></td><td>Inteligencia de frontera para análisis profundo y flujos complejos.</td><td><span class="badge-p adu">🧠 adulto</span></td></tr>
+        <tr><td><b>Gemini 4 Carbon</b></td><td>El más potente: programación avanzada y problemas largos y difíciles.</td><td><span class="badge-p adu">🧠 adulto experto</span></td></tr>
+        <tr><td rowspan="3">API para desarrolladores</td><td><b>Gemini 3.5 Flash-Lite</b></td><td>El más rápido y económico, para mucho volumen.</td><td><span class="badge-p nino">⚡ niño</span></td></tr>
+        <tr><td><b>Gemini 3.8 Flash</b></td><td>El Flash más capaz, para agentes y programación.</td><td><span class="badge-p ado">⚖️ adolescente</span></td></tr>
+        <tr><td><b>Gemini 4 Argon</b></td><td>Modelo insignia de razonamiento.</td><td><span class="badge-p adu">🧠 adulto</span></td></tr>
+      </tbody></table></div></div>
+    <div class="col-lg-4">
+      <div class="capa pop"><b>En palabras sencillas</b>En la app eliges el modelo y qué tanto piensa: poco, medio o mucho. Si no eliges, «Auto» lo decide por ti.</div>
+      <div class="capa tec"><b>Técnico</b>Niveles de pensamiento Low, Medium y High en la app (Low por defecto). En la API, <span class="mono">thinking_level</span> (minimal, low, medium, high) y resúmenes de pensamiento opcionales; los tokens de pensamiento se cobran. La app y la API usan nombres distintos.</div>
+    </div>
+  </div>
+
+  <h3 class="blk mt-3">Copilot (Microsoft)</h3>
+  <div class="row g-3 mt-0">
+    <div class="col-lg-8"><div class="table-responsive"><table class="table table-sm table-bordered align-middle tabla-m">
+      <thead><tr><th>Modo</th><th>Qué hace (según Microsoft)</th><th>Personaje</th></tr></thead>
+      <tbody>
+        <tr><td><b>Smart</b></td><td>Piensa rápido o a fondo según la tarea; es el modo recomendado.</td><td><span class="badge-p ado">⚖️ enrutador</span></td></tr>
+        <tr><td><b>Think Deeper</b></td><td>Responde más despacio, con razonamiento cuidadoso, para temas complicados.</td><td><span class="badge-p adu">🧠 adulto</span></td></tr>
+        <tr><td><b>Study and Learn</b></td><td>Aprendizaje guiado paso a paso, con preguntas.</td><td><span class="badge-p adu">🧠 adulto que enseña</span></td></tr>
+        <tr><td><b>Quick response</b></td><td>Respuesta rápida. Microsoft aún lo lista, pero desde enero de 2026 muchos usuarios ya no lo ven (respuesta de Microsoft, 1-mar-2026).</td><td><span class="badge-p nino">⚡ niño</span></td></tr>
+      </tbody></table></div></div>
+    <div class="col-lg-4">
+      <div class="capa pop"><b>En palabras sencillas</b>Copilot casi no te deja elegir modelo: tú eliges el modo y él decide qué tan a fondo pensar.</div>
+      <div class="capa tec"><b>Técnico</b>Usa modelos de OpenAI con <i>enrutamiento en tiempo real</i>: lo simple va a un modelo rápido y lo complejo a uno de razonamiento. Microsoft no publica qué modelo exacto usa hoy cada modo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 4. TÉCNICO ======================= -->
+<section class="tab-pane fade" id="p-tecnico" role="tabpanel" aria-labelledby="t-tecnico" tabindex="0">
+  <h2 class="sec">4. Técnico: el recorrido de una instrucción</h2>
+  <p class="text-secondary">Toca cada nodo del grafo para ver qué hace.</p>
+  <div class="card-a">
+    <svg class="grafo" viewBox="0 0 900 270" role="img" aria-label="Grafo del recorrido de una instrucción en un modelo de IA">
+      <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#868e96"/></marker></defs>
+      <path class="arista" d="M150 55 H185" marker-end="url(#fl)"/>
+      <path class="arista" d="M325 55 H360" marker-end="url(#fl)"/>
+      <path class="arista" d="M500 55 H535" marker-end="url(#fl)"/>
+      <path class="arista" d="M675 55 H712" marker-end="url(#fl)"/>
+      <path class="arista si" d="M780 92 V178" marker-end="url(#fl)"/>
+      <path class="arista" d="M710 210 H655" marker-end="url(#fl)"/>
+      <path class="arista" d="M515 210 H480" marker-end="url(#fl)"/>
+      <path class="arista" d="M585 232 C585 262 760 262 760 236" marker-end="url(#fl)"/>
+      <path class="arista no" d="M745 72 C620 130 420 140 410 182" marker-end="url(#fl)"/>
+      <text class="lbl" x="790" y="140" fill="#5f3dc4">sí: pensar</text>
+      <text class="lbl" x="560" y="128" fill="#b8460a">no: responder directo</text>
+      <text class="lbl" x="620" y="266" fill="#495057">más pasos</text>
+      <g class="nodo" data-k="instr" tabindex="0"><rect x="10" y="30" width="140" height="50" rx="10"/><text x="80" y="60" text-anchor="middle">💬 Instrucción</text></g>
+      <g class="nodo" data-k="tok" tabindex="0"><rect x="185" y="30" width="140" height="50" rx="10"/><text x="255" y="60" text-anchor="middle">🧱 Tokenizador</text></g>
+      <g class="nodo" data-k="ctx" tabindex="0"><rect x="360" y="30" width="140" height="50" rx="10"/><text x="430" y="60" text-anchor="middle">🎒 Contexto</text></g>
+      <g class="nodo" data-k="mod" tabindex="0"><rect x="535" y="30" width="140" height="50" rx="10"/><text x="605" y="60" text-anchor="middle">📚 Modelo</text></g>
+      <g class="nodo" data-k="dec" tabindex="0"><polygon points="780,18 845,55 780,92 715,55"/><text x="780" y="60" text-anchor="middle">¿Pensar?</text></g>
+      <g class="nodo" data-k="raz" tabindex="0"><rect x="710" y="182" width="150" height="54" rx="10"/><text x="785" y="214" text-anchor="middle">💭 Razonamiento</text></g>
+      <g class="nodo" data-k="her" tabindex="0"><rect x="515" y="186" width="140" height="48" rx="10"/><text x="585" y="215" text-anchor="middle">🧮 Herramientas</text></g>
+      <g class="nodo" data-k="res" tabindex="0"><rect x="340" y="186" width="140" height="48" rx="10"/><text x="410" y="215" text-anchor="middle">✅ Respuesta</text></g>
+    </svg>
+    <div class="info-nodo capa tec mt-2" id="infoNodo"><b>Nodo</b>Toca un nodo para ver su explicación.</div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-6"><div class="card-a">
+      <h3 class="blk">Dato real: el modelo decide cuánto pensar</h3>
+      <p class="small text-secondary mb-1">Tokens de pensamiento que usó Claude con pensamiento adaptativo y esfuerzo por defecto, en una prueba publicada por Anthropic.</p>
+      <svg class="chart w-100" viewBox="0 0 420 170" role="img" aria-label="Pregunta de capital: 0 a 6 tokens. Problema de precios con dos opciones: 90 a 163 tokens.">
+        <line class="eje" x1="150" y1="20" x2="150" y2="130"/><line class="eje" x1="150" y1="130" x2="410" y2="130"/>
+        <g id="ejeX"></g>
+        <text x="142" y="58" text-anchor="end">¿Capital de un país?</text>
+        <rect x="150" y="42" width="8" height="24" fill="#e8590c" rx="3"><title>0 a 6 tokens</title></rect>
+        <text x="164" y="59" font-weight="700">0–6</text>
+        <text x="142" y="103" text-anchor="end">Problema de precios</text>
+        <rect x="290" y="87" width="104" height="24" fill="#7048e8" rx="3" opacity=".85"><title>90 a 163 tokens</title></rect>
+        <text x="342" y="104" text-anchor="middle" fill="#fff" font-weight="700">90–163</text>
+        <text x="280" y="165" text-anchor="middle">tokens de pensamiento</text>
+      </svg>
+      <div class="small">Fuente: <a href="https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive" target="_blank" rel="noopener">Anthropic, pensamiento adaptativo</a>.</div>
+    </div></div>
+    <div class="col-lg-6"><div class="card-a">
+      <h3 class="blk">Más esfuerzo: mejor, pero más lento y caro</h3>
+      <p class="small text-secondary mb-1">Gráfica <b>ilustrativa</b> (no son datos medidos): la calidad sube cada vez menos y el tiempo y el costo siguen creciendo.</p>
+      <div class="btn-group btn-group-sm mb-1" role="group" aria-label="Nivel de esfuerzo" id="grpEsf">
+        <button class="btn btn-outline-dark btn-esf" data-i="0" type="button">bajo</button>
+        <button class="btn btn-outline-dark btn-esf active" data-i="1" type="button">medio</button>
+        <button class="btn btn-outline-dark btn-esf" data-i="2" type="button">alto</button>
+        <button class="btn btn-outline-dark btn-esf" data-i="3" type="button">máximo</button>
+      </div>
+      <svg class="chart w-100" viewBox="0 0 420 200" id="chartEsf" role="img" aria-label="Gráfica ilustrativa de calidad, tiempo y costo según el nivel de esfuerzo"></svg>
+      <div class="small" id="txtEsf"></div>
+    </div></div>
+  </div>
+
+  <div class="card-a mt-3">
+    <h3 class="blk mb-2">Las perillas de razonamiento en cada empresa</h3>
+    <div class="table-responsive"><table class="table table-sm table-bordered tabla-m mb-2">
+      <thead><tr><th>Empresa</th><th>Parámetro</th><th>Valores</th><th>Detalle</th></tr></thead>
+      <tbody>
+        <tr><td>Anthropic (Claude)</td><td class="mono">effort</td><td>low · medium · high · xhigh · max</td><td>Señal de comportamiento, no un límite exacto: con esfuerzo bajo igual piensa en problemas difíciles, solo que menos.</td></tr>
+        <tr><td>Google (Gemini)</td><td class="mono">thinking_level</td><td>minimal · low · medium · high</td><td>Varía por modelo. Bajar el nivel es la forma recomendada de reducir costo y espera.</td></tr>
+        <tr><td>OpenAI (modelos de Copilot)</td><td class="mono">reasoning.effort</td><td>none · low · medium · high · xhigh · max</td><td>Los tokens de razonamiento no se ven, pero ocupan contexto y se cobran como salida.</td></tr>
+      </tbody></table></div>
+    <div class="row g-2">
+      <div class="col-md-6"><div class="capa tec h-100"><b>Cadena de pensamiento</b>Pedir al modelo que escriba pasos intermedios mejora mucho su desempeño en aritmética, sentido común y razonamiento simbólico (Wei et al., 2022). Los modelos de razonamiento actuales ya están entrenados para hacerlo solos.</div></div>
+      <div class="col-md-6"><div class="capa tec h-100"><b>Cómputo al responder</b>OpenAI mostró con o1 (2024) que el desempeño mejora con más entrenamiento por refuerzo y con más tiempo para pensar al responder (<i>test-time compute</i>). De ahí vienen los niveles de esfuerzo.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 5. REFERENCIAS ======================= -->
+<section class="tab-pane fade" id="p-refs" role="tabpanel" aria-labelledby="t-refs" tabindex="0">
+  <h2 class="sec">5. Referencias</h2>
+  <p class="text-secondary">Páginas oficiales y artículos, consultados en diciembre de 2026 (la mayoría en inglés).</p>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card-a"><h3 class="blk mb-2">Anthropic (Claude)</h3><ul class="mb-0">
+      <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a>: modelos actuales, precios, contexto y pensamiento.</li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive" target="_blank" rel="noopener">Adaptive thinking</a>: cómo decide cuánto pensar.</li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort</a>: niveles de esfuerzo.</li>
+      <li><a href="https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings" target="_blank" rel="noopener">Cambiar el modelo, el esfuerzo y el pensamiento</a> en la app.</li>
+      <li><a href="https://platform.claude.com/docs/es/about-claude/glossary" target="_blank" rel="noopener">Glosario (español)</a>: tokens, contexto, temperatura, RLHF.</li>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use</a>: herramientas.</li>
+      <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Reduce hallucinations</a>.</li>
+    </ul></div></div>
+    <div class="col-lg-6"><div class="card-a"><h3 class="blk mb-2">Google (Gemini)</h3><ul class="mb-0">
+      <li><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Gemini models</a>: modelos de la API.</li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">Gemini thinking</a>: niveles y resúmenes de pensamiento.</li>
+      <li><a href="https://support.google.com/googleone/answer/18648722?hl=en" target="_blank" rel="noopener">Modelos en la app de Gemini</a>: Auto, Hydrogen, Neon, Carbon y niveles.</li>
+    </ul></div>
+    <div class="card-a mt-3"><h3 class="blk mb-2">Microsoft (Copilot)</h3><ul class="mb-0">
+      <li><a href="https://www.microsoft.com/en-us/microsoft-copilot/for-individuals/do-more-with-ai/general-ai/what-is-smart-mode-in-copilot" target="_blank" rel="noopener">What is Smart mode</a> (24-feb-2026).</li>
+      <li><a href="https://microsoft.com/en-us/microsoft-copilot/for-individuals/do-more-with-ai/general-ai/whats-new-with-gpt-5-in-copilot" target="_blank" rel="noopener">GPT-5 en Copilot</a>: enrutamiento en tiempo real.</li>
+      <li><a href="https://learn.microsoft.com/en-us/answers/questions/5792101/quick-response-mode-missing-in-copilot" target="_blank" rel="noopener">Microsoft Q&amp;A sobre Quick response</a> (1-mar-2026).</li>
+    </ul></div></div>
+    <div class="col-lg-12"><div class="card-a"><h3 class="blk mb-2">Razonamiento e investigación</h3><ul class="mb-0">
+      <li><a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">OpenAI, Reasoning models</a>: tokens y niveles de razonamiento.</li>
+      <li><a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener">OpenAI, Learning to reason with LLMs</a> (12-sep-2024).</li>
+      <li><a href="https://openai.com/index/why-language-models-hallucinate/" target="_blank" rel="noopener">OpenAI, Why language models hallucinate</a>.</li>
+      <li>Wei, J. et al. (2022). <a href="https://arxiv.org/abs/2201.11903v5" target="_blank" rel="noopener">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>. NeurIPS 2022.</li>
+    </ul></div></div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="autor">Autor: Pedro Nequiz · 2026</footer>
+
+<script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js" defer></script>
+<script src="../js/auth-config.js" defer></script><script src="../js/apps-gs.js" defer></script><script src="../js/aula-header.js" defer></script>
+<script src="../js/sw-registro.js" defer></script>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 1. Temperatura (softmax real sobre puntuaciones fijas) ---------- */
+const PAL=[['azul',4.0],['inmenso',2.3],['gris',2.0],['un lienzo',1.0],['infinito',0.8],['de mermelada',-0.5]];
+function probs(T){const t=Math.max(T,0.05);const e=PAL.map(p=>Math.exp(p[1]/t));const s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s);}
+function pintaTemp(sel){
+  const T=+$('#tempR').value; $('#tempV').textContent=T.toFixed(1);
+  $('#agujaT').style.transform='rotate('+(-90+Math.min(T/1.5,1)*180)+'deg)';
+  const p=probs(T);
+  $('#tempPal').innerHTML=PAL.map((w,i)=>'<span class="pw'+(w[0]===sel?' sel':'')+'">'+esc(w[0])+' '+Math.round(p[i]*100)+'%</span>').join('');
+}
+function generaTemp(){const p=probs(+$('#tempR').value);let r=Math.random(),i=0;for(;i<p.length-1;i++){if((r-=p[i])<=0)break;}$('#tempOut').textContent=PAL[i][0];pintaTemp(PAL[i][0]);}
+$('#tempR').addEventListener('input',()=>pintaTemp());
+$('#tempBtn').addEventListener('click',generaTemp);
+pintaTemp('azul');
+
+/* ---------- 1. Biblioteca ---------- */
+(function(){
+  const col=['#e03131','#1c7ed6','#2b8a3e','#f08c00','#7048e8','#c2255c','#0c8599'];
+  const est=(n,alto,lbl)=>{let h='';for(let i=0;i<n;i++)h+='<i style="height:'+(alto-(i*7%14))+'px;background:'+col[i%7]+';animation-delay:'+(i*0.05).toFixed(2)+'s"></i>';return '<div class="text-center"><div class="estante">'+h+'</div><div class="small mt-1">'+lbl+'</div></div>';};
+  $('#biblio').innerHTML=est(5,40,'Modelo chico<br><b>rápido</b>')+'<div>'+[0,1,2].map(()=>est(16,40,'')).join('').replace(/<div class="small mt-1"><\/div>/g,'')+'<div class="small text-center">Modelo grande<br><b>sabe más</b></div></div>';
+})();
+
+/* ---------- 2. Laboratorio de personajes ---------- */
+/* Personajes: cada uno representa un tipo de modelo (es una analogía).
+   pd = duración de un pulso (ms) y pn = cuántos pulsos: mientras más razona, más dura. */
+const PER=[
+  {id:'nino',nombre:'Niño',ico:'⚡',tipo:'Modelo rápido',modelos:'Claude Haiku · Gemini Flash-Lite · Copilot rápido',pd:500,pn:1},
+  {id:'ado', nombre:'Adolescente',ico:'⚖️',tipo:'Modelo equilibrado',modelos:'Claude Sonnet · Gemini Flash / Hydrogen · Copilot Smart',pd:800,pn:2},
+  {id:'adu', nombre:'Adulto',ico:'🧠',tipo:'Modelo que piensa a fondo',modelos:'Claude Opus / Fable · Gemini Neon / Carbon · Copilot Think Deeper',pd:1100,pn:3}
+];
+/* Casillas del checklist, en orden. */
+const CAPAS=[
+  {id:'solicitud',e:'💬',n:'Solicitud',d:'Recibe la instrucción, partida en tokens.'},
+  {id:'velocidad',e:'⏱️',n:'Velocidad',d:'Qué tan rápido responde y cuánto cuesta.'},
+  {id:'conocimiento',e:'📚',n:'Conocimiento',d:'El tamaño de su biblioteca.'},
+  {id:'memoria',e:'🎒',n:'Memoria',d:'Cómo usa su mochila (contexto).'},
+  {id:'herramientas',e:'🧰',n:'Herramientas',d:'Con qué se ayuda.'},
+  {id:'creatividad',e:'🎛️',n:'Creatividad',d:'La perilla de la temperatura.'},
+  {id:'pensar',e:'💭',n:'Pensar antes de responder',d:'Cuánto razona (esfuerzo).'},
+  {id:'resultado',e:'✅',n:'Resultado',d:'Lo que entrega.'}
+];
+/* Lo que no cambia con el ejemplo */
+const FIJO={
+  velocidad:{nino:['🚲','Responde en un instante y cuesta poco.',95,'#e8590c'],ado:['🚗','Rápido y con buena carga.',65,'#1c7ed6'],adu:['🚚','Tarda más y cuesta más, pero carga mucho.',30,'#7048e8']},
+  conocimiento:{nino:['📕','Biblioteca chica: sabe lo básico.',25,'#e8590c'],ado:['📚','Biblioteca mediana: sabe bastante.',60,'#1c7ed6'],adu:['🏛️','Biblioteca enorme: sabe de casi todo.',95,'#7048e8']},
+  memoria:{nino:['🎒','Misma mochila, pero se le pierde lo del fondo.'],ado:['🎒','Encuentra casi todo lo que trae.'],adu:['🎒','Encuentra y relaciona todo lo que trae.']}
+};
+
+/* ===== EJEMPLOS =====
+   Para agregar uno nuevo, copia un objeto de esta lista y cambia:
+   id, titulo (lo que sale en el menú), instruccion, herramientas, pensar (pasos por personaje),
+   resultado (función que regresa HTML para cada personaje) y nota (opcional). */
+const barras=(datos,o)=>{o=o||{};const W=150,H=74,max=o.max||10,bw=Math.floor((W-20)/datos.length)-6;let s='<svg viewBox="0 0 '+W+' '+(H+18)+'" width="100%" style="max-width:190px" role="img" aria-label="Gráfica de barras">';
+  if(o.titulo)s+='<text x="'+(W/2)+'" y="9" font-size="9" text-anchor="middle" font-weight="700">'+esc(o.titulo)+'</text>';
+  if(o.ejes)s+='<line x1="14" y1="12" x2="14" y2="'+H+'" stroke="#495057"/><line x1="14" y1="'+H+'" x2="'+W+'" y2="'+H+'" stroke="#495057"/><text x="11" y="15" font-size="7" text-anchor="end">10</text><text x="11" y="'+H+'" font-size="7" text-anchor="end">0</text>';
+  datos.forEach((d,i)=>{const h=Math.round((Math.min(d[1],max*1.15))/max*(H-14))+(o.chueco?((i%2)?4:-3):0);const x=18+i*(bw+6);
+    s+='<rect x="'+x+'" y="'+(H-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+(o.color||'#1c7ed6')+'" '+(o.chueco?'transform="rotate('+((i%2)?3:-4)+' '+(x+bw/2)+' '+H+')"':'')+'/>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(H+10)+'" font-size="8" text-anchor="middle">'+esc(d[0])+'</text>';
+    if(o.valores)s+='<text x="'+(x+bw/2)+'" y="'+(H-h-2)+'" font-size="8" text-anchor="middle" font-weight="700">'+d[1]+'</text>';});
+  if(o.prom){const y=H-Math.round(o.prom/max*(H-14));s+='<line x1="14" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="#c92a2a" stroke-dasharray="3 2"/><text x="'+(W-2)+'" y="'+(y-2)+'" font-size="7" text-anchor="end" fill="#c92a2a">prom. '+o.prom+'</text>';}
+  return s+'</svg>';};
+const tabla=(filas,extra)=>'<table class="mini-x"><tr><th></th><th>A · Alumno</th><th>B · Calif.</th></tr>'+filas.map((f,i)=>'<tr><th>'+(i+2)+'</th><td>'+esc(f[0])+'</td><td'+(f[2]?' class="'+f[2]+'"':'')+'>'+esc(f[1])+'</td></tr>').join('')+(extra||'')+'</table>';
+const fichas=(piezas,cls)=>'<div class="fichas '+(cls||'')+'">'+piezas.map((p,i)=>'<span class="ficha">'+esc(p)+'<sub>'+((i*37+11)%97)+'</sub></span>').join('')+'</div>';
+const etq=(t,c)=>'<div class="etq '+c+'">'+t+'</div>';
+
+const EJEMPLOS=[
+ {id:'excel',titulo:'Diseñar una hoja de Excel con una gráfica sencilla',
+  instruccion:'Diseña una hoja de Excel con una gráfica sencilla de las calificaciones de Ana (8), Luis (6), Sofía (9) y Toño (7).',
+  herramientas:{nino:['✏️','Lápiz y papel: dibuja la tabla a mano.'],ado:['📊','Excel básico: tabla y gráfica de barras.'],adu:['💻','Excel con fórmulas y revisión de datos.']},
+  pensar:{nino:['¡Barras!'],ado:['Hago la tabla','Inserto una gráfica de barras'],adu:['¿Qué datos hay? 4 alumnos, escala de 0 a 10','Tabla con encabezados','Fórmula del promedio','Gráfica de barras con título y ejes','Reviso que todo esté entre 0 y 10']},
+  resultado:{
+   nino:()=>tabla([['Ana','8'],['Luis','11','inv'],['Sofía','9']])+barras([['A',8],['L',11],['S',9]],{color:'#e8590c',chueco:true})+etq('⚠️ Inventó un 11 (la escala es de 0 a 10) y se le olvidó Toño: eso es una alucinación.','mal'),
+   ado:()=>tabla([['Ana','8'],['Luis','6'],['Sofía','9'],['Toño','7']])+barras([['Ana',8],['Luis',6],['Sofía',9],['Toño',7]],{titulo:'Calificaciones',color:'#1c7ed6'})+etq('✔ Correcta y sencilla. No calculó el promedio.','bien'),
+   adu:()=>tabla([['Ana','8'],['Luis','6'],['Sofía','9'],['Toño','7']],'<tr><th>6</th><td><b>Promedio</b></td><td class="f">=PROMEDIO(B2:B5) → 7.5</td></tr>')+barras([['Ana',8],['Luis',6],['Sofía',9],['Toño',7]],{titulo:'Calificaciones del grupo',color:'#7048e8',ejes:true,valores:true,prom:7.5})+etq('✔ Agregó el promedio, ejes y título, y revisó los datos.','bien')},
+  nota:null},
+ {id:'formula',titulo:'Resolver una operación matemática',
+  instruccion:'Resuelve 12 × 8 + 5.',
+  herramientas:{nino:['🖐️','Cuenta con las manos.'],ado:['🧮','Calculadora.'],adu:['💻','Computadora: hace la cuenta y la comprueba.']},
+  pensar:{nino:['8, 16, 24… (cuenta de 8 en 8 con los dedos)'],ado:['Primero 12 × 8','Luego le sumo 5'],adu:['Jerarquía: primero la multiplicación','12 × 8 = 96','96 + 5 = 101','Compruebo: 101 − 5 = 96 y 96 ÷ 8 = 12 ✓']},
+  resultado:{
+   nino:()=>'<div class="manos" aria-hidden="true"><span>🖐️</span><span>🖐️</span></div><div class="globo d-inline-block">«¡Es 99!»</div>'+etq('⚠️ Se perdió contando y lo dijo muy seguro: alucinación.','mal'),
+   ado:()=>'<div class="calc">12×8+5 = 101</div>'+etq('✔ Correcto, aunque no muestra los pasos.','bien'),
+   adu:()=>'<div class="pantalla">&gt; 12 × 8 = 96<br>&gt; 96 + 5 = 101<br>&gt; comprobación: (101 − 5) ÷ 8 = 12 ✓</div>'+etq('✔ 101, con pasos y comprobación.','bien')},
+  nota:null},
+ {id:'scrabble',titulo:'Partir una palabra en fichas, como en Scrabble',
+  instruccion:'Parte la palabra «inteligencia» en piezas.',
+  herramientas:{nino:['🔤','El abecedario.'],ado:['📖','Las reglas de las sílabas.'],adu:['🧩','Un diccionario de piezas frecuentes (tokenizador).']},
+  pensar:{nino:['Una ficha por letra'],ado:['Separo por sílabas'],adu:['Busco las piezas más frecuentes que ya conozco','Menos piezas: menos tokens, más rápido de leer']},
+  resultado:{
+   nino:()=>fichas('inteligencia'.split(''))+etq('12 fichas: letra por letra (caracteres).','info'),
+   ado:()=>fichas(['in','te','li','gen','cia'])+etq('5 fichas: sílabas.','info'),
+   adu:()=>fichas(['intel','igencia'])+etq('2 fichas: subpalabras, como un tokenizador real.','info')},
+  nota:'En la vida real, todos los modelos de una misma familia usan el mismo tokenizador. Aquí los tres personajes muestran tres formas de partir una palabra para que se vea qué es un token; los modelos actuales usan subpalabras. Los números pequeños de cada ficha son como su número en el diccionario de piezas (son ilustrativos).'}
+];
+
+const cuerpo={
+  nino:'<svg class="cuerpo" viewBox="0 0 120 190" aria-hidden="true"><circle cx="60" cy="98" r="20" fill="#ffe8cc" stroke="#b8460a" stroke-width="2"/><path d="M42 92 Q60 70 78 92" fill="#b8460a"/><circle cx="53" cy="100" r="2.4"/><circle cx="67" cy="100" r="2.4"/><path d="M53 108 Q60 114 67 108" stroke="#0f172a" stroke-width="2" fill="none"/><rect x="42" y="120" width="36" height="42" rx="12" fill="#e8590c"/><rect x="45" y="160" width="10" height="26" rx="4" fill="#495057"/><rect x="65" y="160" width="10" height="26" rx="4" fill="#495057"/></svg>',
+  ado:'<svg class="cuerpo" viewBox="0 0 120 190" aria-hidden="true"><circle cx="60" cy="52" r="20" fill="#ffe8cc" stroke="#1864ab" stroke-width="2"/><path d="M40 48 Q48 24 80 42 L80 48 Q62 38 40 48z" fill="#1864ab"/><circle cx="53" cy="55" r="2.4"/><circle cx="67" cy="55" r="2.4"/><path d="M54 63 Q60 67 66 63" stroke="#0f172a" stroke-width="2" fill="none"/><rect x="38" y="76" width="44" height="58" rx="14" fill="#1c7ed6"/><g class="balanza"><line x1="30" y1="96" x2="90" y2="96" stroke="#0f172a" stroke-width="3"/><path d="M24 96 L30 108 L36 96" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M84 96 L90 108 L96 96" fill="none" stroke="#0f172a" stroke-width="2"/></g><circle cx="60" cy="96" r="4" fill="#0f172a"/><rect x="43" y="132" width="13" height="54" rx="5" fill="#495057"/><rect x="64" y="132" width="13" height="54" rx="5" fill="#495057"/></svg>',
+  adu:'<svg class="cuerpo" viewBox="0 0 120 190" aria-hidden="true"><circle cx="60" cy="26" r="20" fill="#ffe8cc" stroke="#5f3dc4" stroke-width="2"/><path d="M40 22 Q60 0 80 22 Q60 14 40 22z" fill="#5f3dc4"/><rect x="47" y="22" width="11" height="7" rx="2" fill="none" stroke="#0f172a" stroke-width="1.6"/><rect x="62" y="22" width="11" height="7" rx="2" fill="none" stroke="#0f172a" stroke-width="1.6"/><line x1="58" y1="25" x2="62" y2="25" stroke="#0f172a" stroke-width="1.6"/><path d="M54 37 Q60 41 66 37" stroke="#0f172a" stroke-width="2" fill="none"/><rect x="34" y="50" width="52" height="76" rx="16" fill="#7048e8"/><path d="M60 52 L54 64 L60 70 L66 64z" fill="#fff"/><rect x="40" y="124" width="15" height="62" rx="6" fill="#495057"/><rect x="65" y="124" width="15" height="62" rx="6" fill="#495057"/></svg>'
+};
+const aro='<svg class="aro" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#e5dbff" stroke-width="5"/><circle class="p" cx="22" cy="22" r="18" fill="none" stroke="#7048e8" stroke-width="5" stroke-linecap="round" transform="rotate(-90 22 22)"/></svg>';
+
+const estado={ej:EJEMPLOS[0],capas:new Set(['solicitud']),listo:false,temp:0.7};
+
+function construir(){
+  $('#selEj').innerHTML=EJEMPLOS.map(e=>'<option value="'+e.id+'">'+esc(e.titulo)+'</option>').join('');
+  $('#checklist').innerHTML=CAPAS.map(c=>'<div class="form-check"><input class="form-check-input" type="checkbox" id="c-'+c.id+'" value="'+c.id+'"'+(estado.capas.has(c.id)?' checked':'')+'><label class="form-check-label" for="c-'+c.id+'">'+c.e+' <b>'+c.n+'</b><small>'+c.d+'</small></label></div>').join('');
+  $('#escenario').innerHTML=PER.map(p=>'<div class="per '+p.id+'" id="per-'+p.id+'" style="--pd:'+p.pd+'ms;--pn:'+p.pn+'"><div class="tipo"><span class="ico" aria-hidden="true">'+p.ico+'</span><div><strong>'+p.nombre+' · '+p.tipo+'</strong><small>'+p.modelos+'</small></div></div><div class="fig"><div class="burbuja"></div><div class="anillos"><span></span><span></span></div>'+(p.id==='adu'?aro+'<div class="puntos" aria-hidden="true">•••</div>':'')+cuerpo[p.id]+'</div><div class="capas-per"></div><div class="salida" aria-live="polite"></div></div>').join('');
+}
+const fila=(c,ico,html)=>'<div class="capa-per"><span class="e" aria-hidden="true">'+ico+'</span><div class="flex-grow-1"><span class="lbl">'+c.n+'</span>'+html+'</div></div>';
+function tempTxt(T){return T<0.4?'segura':(T<1?'equilibrada':'muy creativa');}
+function pintar(){
+  const ej=estado.ej;
+  $('#txtInstr').innerHTML='<i class="bi bi-chat-quote-fill me-1"></i>'+esc(ej.instruccion);
+  const nota=$('#notaEj'); nota.hidden=!ej.nota; nota.textContent=ej.nota||'';
+  $('#tempLab').hidden=!estado.capas.has('creatividad');
+  PER.forEach(p=>{
+    const raiz=$('#per-'+p.id); raiz.querySelector('.burbuja').textContent=ej.instruccion;
+    let h='';
+    CAPAS.forEach(c=>{
+      if(!estado.capas.has(c.id)||c.id==='resultado')return;
+      if(c.id==='solicitud')h+=fila(c,c.e,'Recibe: «'+esc(ej.instruccion.length>60?ej.instruccion.slice(0,58)+'…':ej.instruccion)+'»');
+      else if(c.id==='velocidad'||c.id==='conocimiento'){const v=FIJO[c.id][p.id];h+=fila(c,v[0],esc(v[1])+'<div class="barra"><i style="width:'+v[2]+'%;background:'+v[3]+'"></i></div>');}
+      else if(c.id==='memoria'){const v=FIJO.memoria[p.id];h+=fila(c,v[0],esc(v[1]));}
+      else if(c.id==='herramientas'){const v=ej.herramientas[p.id];h+=fila(c,v[0],esc(v[1]));}
+      else if(c.id==='creatividad'){h+=fila(c,c.e,'Temperatura '+estado.temp.toFixed(1)+' ('+tempTxt(estado.temp)+'). La misma perilla para los tres.');}
+      else if(c.id==='pensar'){const pasos=ej.pensar[p.id];h+=fila(c,c.e,'<div class="pensar"><ol>'+pasos.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>');}
+    });
+    raiz.querySelector('.capas-per').innerHTML=h;
+    const sal=raiz.querySelector('.salida');
+    if(!estado.listo){sal.innerHTML='<span class="small text-secondary">Esperando la instrucción…</span>';}
+    else if(estado.capas.has('resultado')){sal.innerHTML='<span class="lbl small fw-bold text-uppercase text-secondary">✅ Resultado</span>'+ej.resultado[p.id]();const f=sal.querySelector('.fichas');if(f)setTimeout(()=>{f.classList.add('sep');f.querySelectorAll('.ficha').forEach((x,i)=>x.style.transform='rotate('+((i%3)-1)*4+'deg)');},350);}
+    else sal.innerHTML='<span class="listo">✓ Listo. Marca «Resultado» para ver lo que entrega.</span>';
+  });
+}
+let timers=[];
+const reducido=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function darInstruccion(){
+  timers.forEach(clearTimeout);timers=[];
+  if(!estado.capas.has('solicitud')){estado.capas.add('solicitud');$('#c-solicitud').checked=true;}
+  estado.listo=false;pintar();
+  PER.forEach((p,i)=>{
+    const raiz=$('#per-'+p.id);raiz.classList.remove('recibe');void raiz.offsetWidth;
+    const ini=reducido?0:i*250, dur=reducido?0:500+p.pd*p.pn+(p.id==='adu'?p.pd*0.3:0);
+    timers.push(setTimeout(()=>raiz.classList.add('recibe'),ini));
+    timers.push(setTimeout(()=>{raiz.classList.remove('recibe');raiz.dataset.listo='1';
+      if(PER.every(q=>$('#per-'+q.id).dataset.listo==='1')){estado.listo=true;pintar();}
+      else{const sal=raiz.querySelector('.salida');sal.innerHTML='<span class="listo">✓ Ya respondió</span>';}
+    },ini+dur));
+  });
+  PER.forEach(p=>delete $('#per-'+p.id).dataset.listo);
+}
+construir();pintar();
+$('#selEj').addEventListener('change',e=>{estado.ej=EJEMPLOS.find(x=>x.id===e.target.value)||EJEMPLOS[0];estado.listo=false;pintar();});
+$('#checklist').addEventListener('change',e=>{if(!e.target.matches('input'))return;e.target.checked?estado.capas.add(e.target.value):estado.capas.delete(e.target.value);pintar();if(e.target.value==='solicitud'&&e.target.checked)darInstruccion();});
+$('#btnDar').addEventListener('click',darInstruccion);
+$('#btnTodo').addEventListener('click',()=>{CAPAS.forEach(c=>estado.capas.add(c.id));construirChecks();pintar();});
+$('#btnLimpiar').addEventListener('click',()=>{estado.capas=new Set(['solicitud']);construirChecks();pintar();});
+function construirChecks(){CAPAS.forEach(c=>{$('#c-'+c.id).checked=estado.capas.has(c.id);});}
+$('#tempR2').addEventListener('input',e=>{estado.temp=+e.target.value;$('#tempV2').textContent=estado.temp.toFixed(1);pintar();});
+
+/* ---------- 4. Grafo ---------- */
+const NODOS={
+  instr:['💬 Instrucción','Lo que escribes: tu pregunta o encargo.','Llega como texto, junto con lo que ya se dijo en la conversación y los archivos.','Prompt del usuario y mensaje del sistema.'],
+  tok:['🧱 Tokenizador','Parte tu texto en piezas de Lego.','Cada pieza se vuelve un número que el modelo entiende.','Tokenización en subpalabras; cada token tiene un id.'],
+  ctx:['🎒 Contexto','Todo lo que el modelo trae en la mochila para esta respuesta.','Tu mensaje, lo anterior, los archivos y, si piensa, su propio razonamiento.','Ventana de contexto medida en tokens (p. ej., 1 millón en Claude).'],
+  mod:['📚 Modelo','La biblioteca que predice cuál pieza sigue.','Calcula qué tan probable es cada token siguiente y elige uno con la temperatura.','Red neuronal tipo transformer con miles de millones de parámetros.'],
+  dec:['¿Pensar?','Decide si contesta de volada o se detiene a pensar.','En Claude lo decide el pensamiento adaptativo; en Gemini y Copilot, el nivel o el enrutador.','Pensamiento adaptativo, thinking_level o enrutamiento de modelos.'],
+  raz:['💭 Razonamiento','Escribe un borrador con pasos antes de contestar.','Plantea un plan, lo prueba y corrige. Más esfuerzo, borrador más largo.','Tokens de pensamiento: ocupan contexto y se cobran como salida, aunque no siempre se muestran.'],
+  her:['🧮 Herramientas','Pide prestada la calculadora o busca en internet.','El modelo pide una herramienta, recibe el resultado y puede volver a pensar (el ciclo «más pasos»).','Tool use o function calling; es la base de los agentes.'],
+  res:['✅ Respuesta','Lo que te entrega.','La respuesta final, que puede venir con un resumen de lo que pensó.','Tokens de salida; si se acaba el límite máximo, la respuesta puede quedar incompleta.']
+};
+document.querySelectorAll('.grafo .nodo').forEach(g=>{
+  const ver=()=>{document.querySelectorAll('.grafo .nodo').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');const n=NODOS[g.dataset.k];
+    $('#infoNodo').className='info-nodo mt-2';
+    $('#infoNodo').innerHTML='<div class="fw-bold mb-1">'+n[0]+'</div><div class="capa pop"><b>En palabras sencillas</b>'+esc(n[1])+'</div><div class="capa den"><b>Qué pasa por dentro</b>'+esc(n[2])+'</div><div class="capa tec"><b>Término técnico</b>'+esc(n[3])+'</div>';};
+  g.addEventListener('click',ver);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ver();}});
+});
+(function(){let s='';[0,50,100,150,200].forEach(v=>{const x=150+v*1.3;s+='<line class="rej" x1="'+x+'" y1="20" x2="'+x+'" y2="130"/><text x="'+x+'" y="145" text-anchor="middle">'+v+'</text>';});$('#ejeX').innerHTML=s;
+  /* barras en la misma escala: 1.3 px por token */
+  const r=document.querySelectorAll('#p-tecnico .chart rect');r[0].setAttribute('width',Math.max(6*1.3,4));r[1].setAttribute('x',150+90*1.3);r[1].setAttribute('width',(163-90)*1.3);
+  const t=document.querySelectorAll('#p-tecnico .chart text');t.forEach(x=>{if(x.textContent==='90–163')x.setAttribute('x',150+126*1.3);if(x.textContent==='0–6')x.setAttribute('x',150+12);});})();
+
+/* ---------- 4. Gráfica ilustrativa de esfuerzo ---------- */
+const ESF=['bajo','medio','alto','máximo'], CAL=[55,75,86,90], TIEM=[10,25,55,100];
+function pintaEsf(sel){
+  const X=i=>60+i*110,Y=v=>170-v*1.4;let s='<line class="eje" x1="40" y1="20" x2="40" y2="170"/><line class="eje" x1="40" y1="170" x2="410" y2="170"/>';
+  [0,50,100].forEach(v=>s+='<line class="rej" x1="40" y1="'+Y(v)+'" x2="410" y2="'+Y(v)+'"/><text x="34" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>');
+  s+='<polyline fill="none" stroke="#2b8a3e" stroke-width="3" points="'+CAL.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+  s+='<polyline fill="none" stroke="#c92a2a" stroke-width="3" stroke-dasharray="6 4" points="'+TIEM.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+  ESF.forEach((e,i)=>{s+='<text x="'+X(i)+'" y="188" text-anchor="middle"'+(i===sel?' font-weight="700"':'')+'>'+e+'</text>';
+    s+='<circle cx="'+X(i)+'" cy="'+Y(CAL[i])+'" r="'+(i===sel?7:4)+'" fill="#2b8a3e"/><circle cx="'+X(i)+'" cy="'+Y(TIEM[i])+'" r="'+(i===sel?7:4)+'" fill="#c92a2a"/>';});
+  s+='<rect x="'+(X(sel)-38)+'" y="16" width="76" height="160" fill="#fff9db" opacity=".55" rx="6"/>';
+  s+='<text x="60" y="14" fill="#2b8a3e" font-weight="700">— calidad</text><text x="160" y="14" fill="#c92a2a" font-weight="700">- - tiempo y costo</text>';
+  $('#chartEsf').innerHTML=s;
+  const tx=['Bajo: ideal para preguntas simples o muchas tareas repetidas.','Medio: el punto de partida de varios modelos de Claude y de OpenAI.','Alto: para programación y problemas difíciles.','Máximo: solo para lo más complejo; mejora poco y cuesta mucho.'];
+  $('#txtEsf').textContent=tx[sel];
+}
+$('#grpEsf').addEventListener('click',e=>{const b=e.target.closest('.btn-esf');if(!b)return;document.querySelectorAll('.btn-esf').forEach(x=>x.classList.toggle('active',x===b));pintaEsf(+b.dataset.i);});
+pintaEsf(1);
+
+/* ---------- Abrir una sección desde la dirección (#p-personajes, etc.) ---------- */
+window.addEventListener('load',()=>{const h=location.hash;if(h&&/^#p-/.test(h)&&window.bootstrap){const b=document.querySelector('[data-bs-target="'+h+'"]');if(b)bootstrap.Tab.getOrCreateInstance(b).show();}
+  document.querySelectorAll('#pills .nav-link').forEach(b=>b.addEventListener('shown.bs.tab',()=>{history.replaceState(null,'',b.dataset.bsTarget);}));});
+})();
+</script>
+</body>
+</html>

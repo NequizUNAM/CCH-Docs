@@ -93,7 +93,8 @@
         { label: 'Prompts para Word', href: 'Extras/prompts_word.html', icon: 'bi-file-earmark-word-fill' },
         { label: 'Taller de prompts 3D', href: 'Extras/prompts_3d.html', icon: 'bi-badge-3d-fill' },
         { label: 'Laboratorio de Prompts', href: 'Extras/prompts_lab.html', icon: 'bi-chat-square-text-fill' },
-        { label: 'Proyecto SILADIN: estrés', href: 'Extras/proyecto_siladin_estres.html', icon: 'bi-heart-pulse-fill' } ] },
+        { label: 'Proyecto SILADIN: estrés', href: 'Extras/proyecto_siladin_estres.html', icon: 'bi-heart-pulse-fill' },
+        { label: 'Tipos de modelos de IA', href: 'Extras/tipos_modelos_ia.html', icon: 'bi-cpu-fill', desc: 'Modelos rápidos y de razonamiento de Claude, Gemini y Copilot, con analogías animadas' } ] },
       /* Las direcciones de este grupo viven en js/apps-gs.js y se editan en Apps_GS/administrador */
       { id: 'apps', label: 'Páginas (Google Apps Script)', short: 'Apps GS', icon: 'bi-google', color: 'c-gs', apps: true,
         items: ((window.AULA_APPS || {}).apps || []).filter(a => a.menu === 'si' && a.url)

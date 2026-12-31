@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.1.0` (Carga rápida: íconos y Bootstrap recortados, fuentes propias, service worker)  
+> **Versión General:** `v2.2.0` (Nueva página: Tipos de modelos de IA con ejemplos)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 31 de Diciembre de 2026  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -15,7 +15,7 @@ El proyecto **CCH-Docs (Aula Digital)** es un entorno web interactivo de recurso
 Este archivo `README.md` constituye la **fuente oficial de especificaciones técnicas, auditoría de componentes y control de versiones archivo por archivo**. Su propósito es servir como bitácora permanente para dar seguimiento, auditar dependencias, coordinar mejoras y documentar cambios futuros con precisión.
 
 ### Métricas Generales del Repositorio
-- **Páginas HTML Totales:** 46 páginas autónomas
+- **Páginas HTML Totales:** 47 páginas autónomas
 - **Scripts Nucleares Compartidos:** 3 archivos (`js/auth-config.js`, `js/aula-header.js`, `js/aula-datos.js`)
 - **Documentos de Soporte PDF:** 5 archivos en `Cuadernillos/PDF/`
 - **Integración con Google Apps Script:** 6 aplicaciones externas integradas al menú global
@@ -119,7 +119,8 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 43 | `Extras/prompts_word.html` | Extras | 93.0 KB | v1.0.0 | Sí | - | - | Estable |
 | 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
-| 46 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
+| 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
+| 47 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
 
 ---
 
@@ -595,7 +596,7 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Estructura de Secciones (`<h2>`):** Reglas del examen, ${sec.t}, Preguntas que estuvieron mal (${bad.length} de ${ex.length}), Configuración · ${EXAMS[p].titulo}, ${EXAMS[p].titulo}
 - **Diagnóstico de Auditoría / Notas de Control:** Alineado con el sistema de cibernética para estandarizar evaluaciones en laboratorio.
 
-### Módulo: EXTRAS (8 Páginas)
+### Módulo: EXTRAS (9 Páginas)
 
 #### `Extras/prompts_3d.html`
 - **Título en Navegador:** Taller de prompts 3D
@@ -692,6 +693,20 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Estructura de Secciones (`<h2>`):** El proyecto, Equipo de trabajo, Fundamento teórico, Laboratorio de datos, Cronograma y avance
 - **Diagnóstico de Auditoría / Notas de Control:** Articula la docencia con la investigación experimental SILADIN.
 
+#### `Extras/tipos_modelos_ia.html`
+- **Título en Navegador:** Tipos de modelos de IA con ejemplos · Aula Digital CCH
+- **Encabezado Principal (`<h1>`):** Tipos de modelos de IA con ejemplos
+- **Versión:** `v1.0.0` | **Última Modificación:** `2026-12-31` | **Peso:** `73.3 KB`
+- **Objetivo Pedagógico:** Explicar los tipos de modelos de IA (rápidos, equilibrados y de razonamiento a fondo) de Claude, Gemini y Copilot, desde lenguaje popular hasta lo técnico, con analogías.
+- **Funcionalidades e Interactividad:** Cinco secciones en nav-pills de Bootstrap: (1) siete analogías animadas en 2D (tokens como Lego, contexto como mochila, temperatura como dial con softmax real, tamaño como biblioteca, alucinaciones, herramientas, velocidad y costo); (2) laboratorio con niño, adolescente y adulto: menú de instrucciones de ejemplo (hoja de Excel, operación matemática, palabra en fichas tipo Scrabble), checklist de ocho casillas que va sumando elementos y animación de «recibir la instrucción» (pulso con ondas; dura más mientras más razona); (3) tablas de modelos por empresa; (4) grafo interactivo del recorrido de una instrucción y dos gráficas (dato real de Anthropic e ilustrativa de esfuerzo); (5) referencias.
+- **Cómo agregar ejemplos:** en el script, copiar un objeto de la lista `EJEMPLOS` y cambiar `id`, `titulo`, `instruccion`, `herramientas`, `pensar`, `resultado` y `nota`. El menú y la animación se arman solos.
+- **Carga:** usa los recortes `libs/bootstrap-5.3.3-aula/` y `libs/bootstrap-icons-1.11.3-aula/` (todas sus clases e íconos ya estaban en ellos), sin librerías extra ni Google Fonts; animaciones solo con CSS y SVG, que corren únicamente en la sección abierta. Respeta «reducir movimiento» del sistema. Scripts con `defer` y `js/sw-registro.js`.
+- **Persistencia de Estado:** Ninguna.
+- **Seguridad / Control de Acceso:** Integrado con aula-header.js.
+- **Funciones Clave en Código:** `pintaTemp()`, `construir()`, `pintar()`, `darInstruccion()`, `pintaEsf()`
+- **Estructura de Secciones (`<h2>`):** Siete analogías, Pensar rápido o pensar despacio, Los modelos hoy, Técnico, Referencias
+- **Diagnóstico de Auditoría / Notas de Control:** Fondo blanco y footer «Autor: Pedro Nequiz · 2026». Datos de modelos consultados en diciembre de 2026; revisar las referencias porque los nombres cambian seguido.
+
 ---
 
 ## 5. Cuadernillos de Ejercicios y Formularios en PDF
@@ -768,6 +783,9 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.2.0 (31-Dic-2026):**
+  - Nueva página `Extras/tipos_modelos_ia.html` («Tipos de modelos de IA con ejemplos») y su entrada en el menú Extras de `js/aula-header.js`.
 
 - **v2.1.0 (31-Dic-2026):**
   - **Auditoría de carga:**
