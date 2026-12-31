@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cibernética - La Protoboard e Interconexiones</title>
+
+  <!-- CDNs: Bootstrap 5, Bootstrap Icons, KaTeX, SweetAlert2, canvas-confetti -->
+  <link href="../libs/bootstrap-5.3.2/bootstrap.min.css" rel="stylesheet">
+  <link href="../libs/bootstrap-icons-1.11.1/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../libs/katex-0.16.9/katex.min.css">
+  <script src="../libs/katex-0.16.9/katex.min.js"></script>
+  <script src="../libs/katex-0.16.9/contrib/auto-render.min.js"></script>
+  <script src="../libs/sweetalert2-11.26.28/sweetalert2.all.min.js"></script>
+  <script src="../libs/canvas-confetti-1.9.2/confetti.browser.js"></script>
+
+  <style>
+    :root {
+      --volt:#f08c00; --amp:#1c7ed6; --res:#e03131; --watt:#7048e8; --ok:#2f9e44;
+      --volt-soft:#fff4e0; --amp-soft:#e7f1fb; --res-soft:#fdeaea; --watt-soft:#efeafc; --ok-soft:#e6f6ea;
+      --shadow-sm:0 4px 10px rgba(15,23,42,.06); --shadow-md:0 10px 25px rgba(15,23,42,.12);
+      --shadow-lg:0 18px 40px rgba(15,23,42,.18); --shadow-inner:inset 0 2px 4px rgba(0,0,0,.12);
+    }
+    html { scroll-behavior:smooth; }
+    body { background:#f1f5f9; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; min-height:100vh; display:flex; flex-direction:column; color:#1e293b; }
+    main { flex:1; }
+    section.lesson { scroll-margin-top:110px; }
+
+    /* Header */
+    .app-navbar { background:linear-gradient(90deg,#0f172a,#1e293b); box-shadow:0 4px 20px rgba(0,0,0,.3); z-index:1040; }
+    .app-navbar .dropdown-menu { border:0; border-radius:14px; box-shadow:var(--shadow-lg); padding:.6rem; }
+    .app-navbar .dropdown-item { border-radius:10px; padding:.6rem .9rem; font-weight:500; }
+    .app-navbar .dropdown-item:hover { background:#e7efff; color:#0d6efd; }
+    .app-navbar .dropdown-item.active { background:#0d6efd; color:#fff; }
+    .app-navbar .nav-link.active-group { color:#fff; border-bottom:3px solid #0d6efd; }
+
+    /* Hero con pistas de circuito animadas */
+    .hero-header { position:relative; overflow:hidden; background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%); color:#fff; padding:3.5rem 1rem; border-bottom:5px solid var(--amp); box-shadow:var(--shadow-md); }
+    .hero-header::before { content:""; position:absolute; inset:0; background:
+      repeating-linear-gradient(90deg,rgba(28,126,214,.10) 0 2px,transparent 2px 42px),
+      repeating-linear-gradient(0deg,rgba(28,126,214,.10) 0 2px,transparent 2px 42px); }
+    .hero-header::after { content:""; position:absolute; left:-30%; top:0; width:30%; height:100%; background:linear-gradient(90deg,transparent,rgba(240,140,0,.25),transparent); animation:sweep 5s linear infinite; }
+    .hero-header .container { position:relative; z-index:1; }
+    @keyframes sweep { to { left:110%; } }
+
+    .t-volt{color:var(--volt)} .t-amp{color:var(--amp)} .t-res{color:var(--res)} .t-watt{color:var(--watt)}
+    .b-volt{background:var(--volt)!important;color:#fff} .b-amp{background:var(--amp)!important;color:#fff} .b-res{background:var(--res)!important;color:#fff} .b-watt{background:var(--watt)!important;color:#fff}
+    .s-volt{background:var(--volt-soft)} .s-amp{background:var(--amp-soft)} .s-res{background:var(--res-soft)} .s-watt{background:var(--watt-soft)} .s-ok{background:var(--ok-soft)}
+    .mono { font-family:'Courier New',Courier,monospace; font-weight:700; }
+
+    /* Navegación lateral / superior */
+    .side-nav { position:sticky; top:84px; }
+    .side-nav .list-group-item { border:0; border-radius:12px!important; margin-bottom:6px; font-size:.92rem; font-weight:600; box-shadow:var(--shadow-sm); transition:all .2s; }
+    .side-nav .list-group-item:hover { background:#e2e8f0; transform:translateX(4px); }
+    .side-nav .list-group-item.active { background:#0f172a; color:#fff; box-shadow:var(--shadow-md); }
+    .side-nav .done-ico { margin-left:auto; color:#adb5bd; } .side-nav .done .done-ico { color:var(--ok); }
+    .top-nav { position:sticky; top:56px; z-index:1020; background:#fff; box-shadow:var(--shadow-sm); overflow-x:auto; white-space:nowrap; }
+    .top-nav a { display:inline-block; padding:.7rem 1rem; font-size:.88rem; color:#343a40; text-decoration:none; border-bottom:3px solid transparent; font-weight:600; }
+    .top-nav a.active { border-bottom-color:var(--amp); color:var(--amp); font-weight:700; }
+    .progress { height:14px; border-radius:12px; box-shadow:var(--shadow-inner); background-color:#e2e8f0; }
+
+    /* Tarjetas y lecciones */
+    .lesson-card { border:0; border-radius:20px; box-shadow:var(--shadow-md); overflow:hidden; background:#fff; transition:box-shadow .3s; }
+    .lesson-card:hover { box-shadow:var(--shadow-lg); }
+    .lesson-head { padding:1.2rem 1.6rem; color:#fff; display:flex; align-items:center; gap:1rem; box-shadow:0 4px 12px rgba(0,0,0,.15); }
+    .lesson-head .num { width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.25rem; flex:0 0 auto; }
+    .h-1{background:linear-gradient(135deg,#0c8599,#075f6d)} .h-2{background:linear-gradient(135deg,#1c7ed6,#1864ab)} .h-3{background:linear-gradient(135deg,#f08c00,#c26e00)}
+    .h-4{background:linear-gradient(135deg,#d97706,#b45309)} .h-5{background:linear-gradient(135deg,#7048e8,#5130b9)} .h-6{background:linear-gradient(135deg,#2f9e44,#1f6f2f)}
+    .lesson-foot { background:#f8fafc; padding:1rem 1.6rem; display:flex; flex-wrap:wrap; gap:.8rem; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; }
+    .tip-box { border-radius:14px; padding:.85rem 1.1rem; font-size:.93rem; box-shadow:var(--shadow-sm); transition:background .3s; }
+    .panel { background:#fff; border-radius:16px; box-shadow:var(--shadow-sm); padding:1.2rem; border:1px solid #f1f5f9; }
+    .canvas-wrap { background:#fff; border-radius:16px; box-shadow:var(--shadow-md); overflow:hidden; border:1px solid #e2e8f0; }
+    canvas { display:block; width:100%; height:auto; }
+    canvas.pick { cursor:pointer; }
+    .shake { animation:shake .4s; }
+    @keyframes shake { 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+    .pop { animation:pop .4s both; } @keyframes pop { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+    /* Temas clicables de anatomía */
+    .topic-btn { border-radius:999px; font-weight:600; font-size:.88rem; }
+    .topic-btn.active { background:#0f172a; color:#fff; border-color:#0f172a; }
+
+    /* Resistencia visual (calculadora) */
+    .res-vis { display:inline-flex; align-items:center; }
+    .res-vis .leg { width:34px; height:4px; background:#94a3b8; }
+    .res-vis .body { display:flex; gap:7px; padding:0 16px; height:30px; align-items:stretch; background:#f0d9a8; border:2px solid #b08d4a; border-radius:14px; }
+    .res-vis .band { width:7px; transition:background .3s; }
+    .vbar { display:flex; height:30px; border-radius:10px; overflow:hidden; box-shadow:var(--shadow-inner); font-size:.78rem; font-weight:700; color:#fff; }
+    .vbar span { display:flex; align-items:center; justify-content:center; transition:width .3s; white-space:nowrap; overflow:hidden; }
+
+    /* Laboratorio guiado */
+    .lab-step { display:flex; gap:.6rem; align-items:flex-start; padding:.55rem .7rem; border-radius:12px; font-size:.88rem; border:2px solid transparent; }
+    .lab-step .ic { width:26px; height:26px; border-radius:50%; background:#e2e8f0; color:#64748b; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; flex:0 0 auto; }
+    .lab-step.now { background:var(--volt-soft); border-color:var(--volt); } .lab-step.now .ic { background:var(--volt); color:#fff; }
+    .lab-step.ok { background:var(--ok-soft); } .lab-step.ok .ic { background:var(--ok); color:#fff; }
+
+    /* Stepper */
+    .step-card { background:#fff; border-left:6px solid var(--amp); border-radius:0 14px 14px 0; box-shadow:var(--shadow-sm); padding:1.1rem 1.3rem; min-height:100px; }
+    .dot { width:32px; height:32px; border-radius:50%; border:2px solid #cbd5e1; background:#fff; font-size:.85rem; font-weight:700; cursor:pointer; transition:all .2s; box-shadow:var(--shadow-sm); }
+    .dot.active { background:#0f172a; color:#fff; border-color:#0f172a; transform:scale(1.2); }
+    .dot.seen { border-color:var(--ok); color:var(--ok); } .dot.active.seen { color:#fff; }
+    .quiz-opt { text-align:left; border-radius:14px; box-shadow:var(--shadow-sm); transition:all .2s; }
+    .quiz-opt:hover:not(:disabled) { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+    .component-card { border:0; border-radius:16px; box-shadow:var(--shadow-sm); transition:transform .2s, box-shadow .2s; height:100%; }
+    .component-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-md); }
+    :focus-visible { outline:3px solid #f08c00; outline-offset:2px; }
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} .hero-header::after{animation:none} .shake,.pop{animation:none} }
+  </style>
+</head>
+<body>
+
+  <div id="app-header"></div>
+  <div class="top-nav d-lg-none" id="top-nav"></div>
+
+  <main>
+    <header class="hero-header text-center mb-4">
+      <div class="container">
+        <h1 class="display-5 fw-bold"><i class="bi bi-grid-3x3-gap-fill t-amp me-2"></i>La Protoboard e Interconexiones</h1>
+        <p class="lead mb-1">Anatomía interactiva • Calculadora de resistencia • Simulador • Laboratorio guiado • Tutorial animado</p>
+        <p class="mb-0 text-light opacity-90">Explora la placa, mide continuidad y arma tu primer circuito paso a paso</p>
+      </div>
+    </header>
+
+    <div class="container mb-5">
+      <div class="row g-4">
+        <aside class="col-lg-3 d-none d-lg-block">
+          <div class="side-nav">
+            <div class="panel mb-3">
+              <div class="d-flex justify-content-between small fw-semibold mb-2"><span><i class="bi bi-flag-fill text-success me-1"></i>Tu avance</span><span id="prog-text">0/6</span></div>
+              <div class="progress"><div id="prog-bar" class="progress-bar bg-success progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+            </div>
+            <div class="list-group" id="side-nav"></div>
+          </div>
+        </aside>
+
+        <div class="col-lg-9">
+
+          <!-- 1. ANATOMÍA -->
+          <section class="lesson mb-5" id="s1" data-title="Anatomía y Continuidad" data-icon="bi-bounding-box-circles">
+            <div class="card lesson-card">
+              <div class="lesson-head h-1"><div class="num">1</div><div><h2 class="h4 fw-bold mb-0">Anatomía y Probador de Continuidad</h2><small>Toca cada parte de la placa y comprueba qué orificios están unidos por dentro</small></div></div>
+              <div class="card-body">
+                <p class="mb-2"><strong><i class="bi bi-hand-index me-1"></i>Explora:</strong> elige una parte de la protoboard para verla resaltada y leer qué hace.</p>
+                <div class="d-flex flex-wrap gap-2 mb-3" id="s1-topics"></div>
+                <div id="s1-explain" class="tip-box s-watt mb-3 pop"></div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+                  <strong><i class="bi bi-tools me-1"></i>Modo:</strong>
+                  <div class="btn-group" role="group" id="s1-modes">
+                    <button class="btn btn-outline-dark active" data-mode="real"><i class="bi bi-grid-3x3 me-1"></i>Inspección</button>
+                    <button class="btn btn-outline-dark" data-mode="metal"><i class="bi bi-layers-half me-1"></i>Rayos X</button>
+                    <button class="btn btn-outline-primary" data-mode="tester"><i class="bi bi-speedometer2 me-1"></i>Probador (2 orificios)</button>
+                  </div>
+                </div>
+                <div class="canvas-wrap mb-3"><canvas id="proto-canvas" class="pick"></canvas></div>
+                <div id="continuity-badge" class="tip-box s-amp"><i class="bi bi-info-circle-fill me-1"></i>Mueve el cursor sobre los orificios para resaltar su pista metálica.</div>
+              </div>
+              <div class="lesson-foot" data-lesson="1"></div>
+            </div>
+          </section>
+
+          <!-- 2. COMPONENTES + CALCULADORA -->
+          <section class="lesson mb-5" id="s2" data-title="Componentes y Resistencia" data-icon="bi-cpu-fill">
+            <div class="card lesson-card">
+              <div class="lesson-head h-2"><div class="num">2</div><div><h2 class="h4 fw-bold mb-0">Los Componentes del Ensamblaje</h2><small>Calcula la resistencia que protege a tu LED</small></div></div>
+              <div class="card-body">
+                <div class="row g-3 mb-4">
+                  <div class="col-md-4"><div class="card component-card s-volt"><div class="card-body"><div class="fs-2 t-volt mb-1"><i class="bi bi-battery-charging"></i></div><h5 class="fw-bold">1. Fuente</h5><p class="small text-secondary mb-0">Entrega la tensión $V$. El terminal $+$ da energía y el $-$ es tierra (GND).</p></div></div></div>
+                  <div class="col-md-4"><div class="card component-card s-res"><div class="card-body"><div class="fs-2 t-res mb-1"><i class="bi bi-activity"></i></div><h5 class="fw-bold">2. Resistencia</h5><p class="small text-secondary mb-0">Absorbe el voltaje sobrante: $R = \frac{V - V_f}{I}$. Sin ella el LED se quema.</p></div></div></div>
+                  <div class="col-md-4"><div class="card component-card s-amp"><div class="card-body"><div class="fs-2 t-amp mb-1"><i class="bi bi-lightbulb-fill"></i></div><h5 class="fw-bold">3. LED</h5><p class="small text-secondary mb-0">Tiene polaridad: ánodo ($+$, pata larga) a la fuente y cátodo ($-$) a masa.</p></div></div></div>
+                </div>
+
+                <div class="panel border-start border-4 border-danger">
+                  <h6 class="fw-bold t-res mb-3"><i class="bi bi-calculator-fill me-1"></i>Calculadora interactiva de la resistencia limitadora</h6>
+                  <div class="row g-3 align-items-end">
+                    <div class="col-md-4"><label class="form-label small fw-semibold" for="c-v">Fuente $V$: <span id="c-v-o" class="mono">5 V</span></label><input type="range" class="form-range" id="c-v" min="3" max="12" step="0.5" value="5"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold" for="c-led">LED ($V_f$)</label><select class="form-select form-select-sm" id="c-led"></select></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold" for="c-i">Corriente $I$: <span id="c-i-o" class="mono">15 mA</span></label><input type="range" class="form-range" id="c-i" min="5" max="30" step="1" value="15"></div>
+                  </div>
+                  <div class="row g-3 mt-1 align-items-center">
+                    <div class="col-md-6"><div class="vbar mb-2" id="c-bar"></div><div id="c-out" class="small"></div></div>
+                    <div class="col-md-6 text-center"><div class="res-vis" id="c-res"></div><div class="small text-muted mt-1" id="c-bands"></div></div>
+                  </div>
+                </div>
+                <div class="tip-box s-watt mt-3"><i class="bi bi-lightbulb-fill me-1 t-watt"></i><strong>Regla de oro:</strong> dos patas se unen cuando comparten la <strong>misma columna de 5 orificios</strong>.</div>
+              </div>
+              <div class="lesson-foot" data-lesson="2"></div>
+            </div>
+          </section>
+
+          <!-- 3. SIMULADOR -->
+          <section class="lesson mb-5" id="s3" data-title="Simulador en Protoboard" data-icon="bi-sliders">
+            <div class="card lesson-card">
+              <div class="lesson-head h-3"><div class="num">3</div><div><h2 class="h4 fw-bold mb-0">Simulador de Conexión Real</h2><small>Cambia valores y mira la corriente fluir por la placa</small></div></div>
+              <div class="card-body">
+                <p>Haz clic en la <strong>batería</strong> para encender/apagar, o ajusta los controles. Prueba quitar la resistencia.</p>
+                <div class="row g-3">
+                  <div class="col-lg-7">
+                    <div class="canvas-wrap mb-2"><canvas id="sim-canvas" class="pick"></canvas></div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <button class="btn btn-success" id="sim-sw"><i class="bi bi-toggle-on me-1"></i><span>Encendido</span></button>
+                      <button class="btn btn-outline-primary" id="sim-auto"><i class="bi bi-magic me-1"></i>Resistencia ideal</button>
+                      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="sim-noR"><label class="form-check-label small text-danger fw-bold" for="sim-noR">Puentear resistencia</label></div>
+                    </div>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="panel mb-3">
+                      <div class="mb-3"><label class="form-label fw-semibold mb-1 t-volt" for="sim-v">Voltaje ($V$): <span id="sim-v-out" class="mono">5 V</span></label><input type="range" class="form-range" id="sim-v" min="1.5" max="12" step="0.5" value="5"></div>
+                      <div class="mb-3"><label class="form-label fw-semibold mb-1 t-res" for="sim-r">Resistencia ($R$): <span id="sim-r-out" class="mono">220 Ω</span></label><input type="range" class="form-range" id="sim-r" min="10" max="1000" step="10" value="220"></div>
+                      <div><label class="form-label fw-semibold mb-1" for="sim-led-col">Color del LED</label><select class="form-select" id="sim-led-col"></select></div>
+                    </div>
+                    <div id="sim-metrics"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="lesson-foot" data-lesson="3"></div>
+            </div>
+          </section>
+
+          <!-- 4. LABORATORIO GUIADO -->
+          <section class="lesson mb-5" id="s4" data-title="Laboratorio Guiado" data-icon="bi-hand-index-thumb-fill">
+            <div class="card lesson-card">
+              <div class="lesson-head h-4"><div class="num">4</div><div><h2 class="h4 fw-bold mb-0">Laboratorio Virtual de Conexiones</h2><small>Haz clic en los orificios correctos para armar el circuito</small></div></div>
+              <div class="card-body">
+                <p>Sigue la lista: cada paso te pide uno o dos clics sobre la placa. La zona resaltada es la pista donde puedes conectar. Si fallas, te explico por qué.</p>
+                <div class="row g-3">
+                  <div class="col-lg-8">
+                    <div class="canvas-wrap mb-2" id="lab-wrap"><canvas id="lab-canvas" class="pick"></canvas></div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                      <button class="btn btn-sm btn-outline-dark" id="lab-undo"><i class="bi bi-arrow-90deg-left me-1"></i>Deshacer</button>
+                      <button class="btn btn-sm btn-outline-danger" id="lab-reset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reiniciar</button>
+                      <div class="form-check form-switch ms-2 align-self-center"><input class="form-check-input" type="checkbox" id="lab-hint" checked><label class="form-check-label small" for="lab-hint">Mostrar pistas</label></div>
+                    </div>
+                    <div id="lab-feedback" class="tip-box s-amp"></div>
+                  </div>
+                  <div class="col-lg-4"><div class="panel h-100"><h6 class="fw-bold mb-2"><i class="bi bi-list-check me-1"></i>Lista de montaje</h6><div id="lab-steps"></div></div></div>
+                </div>
+              </div>
+              <div class="lesson-foot" data-lesson="4"></div>
+            </div>
+          </section>
+
+          <!-- 5. TUTORIAL ANIMADO -->
+          <section class="lesson mb-5" id="s5" data-title="Tutorial Animado" data-icon="bi-play-circle-fill">
+            <div class="card lesson-card">
+              <div class="lesson-head h-5"><div class="num">5</div><div><h2 class="h4 fw-bold mb-0">Guía de Ensamblaje Paso a Paso</h2><small>Cada paso se dibuja en la placa; usa Reproducir para verlo completo</small></div></div>
+              <div class="card-body">
+                <div class="row g-3 align-items-start">
+                  <div class="col-lg-7"><div class="canvas-wrap"><canvas id="tut-canvas"></canvas></div></div>
+                  <div class="col-lg-5"><div id="proto-stepper"></div></div>
+                </div>
+              </div>
+              <div class="lesson-foot" data-lesson="5"></div>
+            </div>
+          </section>
+
+          <!-- 6. QUIZ -->
+          <section class="lesson mb-5" id="s6" data-title="Pon a prueba tus conocimientos" data-icon="bi-trophy-fill">
+            <div class="card lesson-card">
+              <div class="lesson-head h-6"><div class="num">6</div><div><h2 class="h4 fw-bold mb-0">Pon a prueba tus conocimientos</h2><small>Demuestra tu dominio sobre la protoboard</small></div></div>
+              <div class="card-body"><div id="quiz-box"></div></div>
+              <div class="lesson-foot" data-lesson="6"></div>
+            </div>
+          </section>
+
+          <!-- ACCESO A LABORATORIO EXTERNO -->
+          <div class="card lesson-card p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #fff4e0 0%, #ffffff 100%); border-left: 6px solid var(--volt) !important;">
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
+              <div>
+                <h4 class="fw-bold mb-1"><i class="bi bi-box-arrow-up-right t-volt me-2"></i>Laboratorio Práctico Adicional</h4>
+                <p class="text-secondary mb-0 small">Explora más simulaciones avanzadas y prácticas de hardware en nuestro entorno externo interactivo.</p>
+              </div>
+              <a href="https://esp-labs-web.vercel.app/?fbclid=Iwb21leAVJ5bhjbGNrBUnllWV4dG4DYWVtAjExAHBkb2YFc3J0YwZhcHBfaWQMMzUwNjg1NTMxNzI4AAEesLj6fLddIlufpQnb-rDyy23OCUvdjlw6X8q9eaztQKhTooYcMZybrYOcCwk_aem_FH_D1IWl1c6lCEVNLokmQQ#/?lang=es" 
+                 target="_blank" 
+                 rel="noopener noreferrer" 
+                 class="btn btn-warning fw-semibold px-4 py-2 shadow-sm text-dark flex-shrink-0">
+                <i class="bi bi-rocket-takeoff-fill me-1"></i> Abrir Laboratorio Externo
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center py-3 text-muted bg-white border-top"><small>Aula Digital • Cibernética • Protoboard e Interconexiones</small></footer>
+
+  <!-- JS de Bootstrap -->
+  <script src="../libs/bootstrap-5.3.2/bootstrap.bundle.min.js"></script>
+
+  <!-- ===================== HEADER DINÁMICO ===================== -->
+  <script src="../js/auth-config.js"></script><script src="../js/apps-gs.js"></script>
+  <script src="../js/aula-header.js"></script>
+
+  <!-- ===================== LÓGICA PRINCIPAL ===================== -->
+  <script>
+    /* ---------- Utilidades ---------- */
+    const SoundFX = {
+      ctx: null,
+      beep(f = 880, type = 'sine', d = .12) {
+        try {
+          this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+          o.type = type; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+          o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(t + d);
+        } catch (e) {}
+      },
+      click() { this.beep(520, 'triangle', .05); }, ok() { this.beep(1046.5, 'sine', .25); }, bad() { this.beep(160, 'sawtooth', .25); }
+    };
+    function eng(v, unit) {
+      if (!isFinite(v)) return '—'; if (v === 0) return '0 ' + unit;
+      const a = Math.abs(v);
+      for (const [m, p] of [[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']]) if (a >= m * .9999999) return +(v / m).toPrecision(4) + ' ' + p + unit;
+      return v.toExponential(2) + ' ' + unit;
+    }
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const math = el => window.renderMathInElement && renderMathInElement(el || document.body, { delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError: false });
+    function setupCanvas(cv, w, h) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
+    }
+    const E12 = [10,12,15,18,22,27,33,39,47,56,68,82];
+    const e12Up = x => { const d = Math.pow(10, Math.floor(Math.log10(x))); for (const v of E12) if (v * d / 10 >= x * .999) return v * d / 10; return 10 * d; };
+    const LEDS = [{n:'Rojo',vf:2.0,h:'#ff3b3b'},{n:'Verde',vf:2.2,h:'#2bd94b'},{n:'Azul',vf:3.0,h:'#2b7bff'},{n:'Amarillo',vf:2.1,h:'#ffe600'}];
+    const BANDS = [['Negro','#111'],['Marrón','#8b4513'],['Rojo','#e03131'],['Naranja','#fd7e14'],['Amarillo','#fcc419'],['Verde','#2f9e44'],['Azul','#1c7ed6'],['Violeta','#7048e8'],['Gris','#868e96'],['Blanco','#f1f3f5']];
+    function bandsFor(R) {
+      R = Math.max(10, R); const e = Math.floor(Math.log10(R)); let s = Math.round(R / Math.pow(10, e - 1)), m = e - 1;
+      if (s >= 100) { s = 10; m++; }
+      return [Math.floor(s / 10), s % 10, m].map(i => BANDS[Math.min(9, i)]);
+    }
+
+    /* ---------- Motor de la protoboard ---------- */
+    const W = 640, H = 260, COLS = 26, X0 = 50, DX = 21;
+    const HOLES = [], HM = {}, GR = {};
+    const addHole = (id, x, y, group, label) => { const h = { id, x, y, group, label }; HOLES.push(h); HM[id] = h; };
+    for (let c = 0; c < COLS; c++) {
+      const n = c + 1, x = X0 + c * DX;
+      addHole('tp' + n, x, 30, 'tp', `Bus + (col ${n})`); addHole('tn' + n, x, 48, 'tn', `Bus − (col ${n})`);
+      for (let r = 0; r < 5; r++) addHole('ABCDE'[r] + n, x, 70 + r * 10, 'ct' + n, 'ABCDE'[r] + n);
+      for (let r = 0; r < 5; r++) addHole('FGHIJ'[r] + n, x, 140 + r * 10, 'cb' + n, 'FGHIJ'[r] + n);
+      addHole('bp' + n, x, 198, 'bp', `Bus + inferior (col ${n})`); addHole('bn' + n, x, 216, 'bn', `Bus − inferior (col ${n})`);
+      GR['ct' + n] = { x: x - 5, y: 65, w: 10, h: 48 }; GR['cb' + n] = { x: x - 5, y: 135, w: 10, h: 48 };
+    }
+    [['tp',30],['tn',48],['bp',198],['bn',216]].forEach(([g, y]) => GR[g] = { x: 42, y: y - 5, w: W - 84, h: 10 });
+    const describe = g => ({ tp: 'el bus + superior', tn: 'el bus − superior', bp: 'el bus + inferior', bn: 'el bus − inferior' }[g] ||
+      `la pista vertical de la columna ${g.slice(2)} (${g[1] === 't' ? 'A-E' : 'F-J'})`);
+
+    function drawBoard(ctx, o = {}) {
+      const t = o.t || 0; ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = o.metal ? '#1e293b' : '#f8f9fa'; ctx.strokeStyle = '#ced4da'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(10, 10, W - 20, H - 20, 12) : ctx.rect(10, 10, W - 20, H - 20); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = o.metal ? '#0f172a' : '#e9ecef'; ctx.fillRect(10, 122, W - 20, 12);
+      if (o.canal) { ctx.fillStyle = `rgba(112,72,232,${.25 + .2 * Math.sin(t / 250)})`; ctx.fillRect(10, 119, W - 20, 18); }
+      ctx.lineWidth = 2;
+      [[22,'#e03131'],[56,'#1c7ed6'],[190,'#e03131'],[224,'#1c7ed6']].forEach(([y, c]) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 40, y); ctx.stroke(); });
+      if (o.metal) Object.values(GR).forEach(r => { ctx.fillStyle = 'rgba(28,126,214,.45)'; ctx.fillRect(r.x, r.y, r.w, r.h); });
+      const pulse = .45 + .2 * Math.sin(t / 220);
+      (o.hl || []).forEach(g => { const r = GR[g]; if (!r) return; ctx.fillStyle = (o.hlCol || 'rgba(240,140,0,') + (o.hlFixed ? '.6)' : pulse + ')'); ctx.fillRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2); });
+      ctx.font = '8px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8';
+      for (let c = 0; c < COLS; c++) if ((c + 1) % 5 === 0 || c === 0) ctx.fillText(c + 1, X0 + c * DX, 131);
+      if (o.labels) { ctx.textAlign = 'center'; ctx.font = 'bold 9px Segoe UI, sans-serif'; 'ABCDE'.split('').forEach((l, i) => ctx.fillText(l, 30, 73 + i * 10)); 'FGHIJ'.split('').forEach((l, i) => ctx.fillText(l, 30, 143 + i * 10)); ctx.fillStyle = '#e03131'; ctx.fillText('+', 30, 33); ctx.fillStyle = '#1c7ed6'; ctx.fillText('−', 30, 51); }
+      HOLES.forEach(h => {
+        const sel = (o.sel || []).some(s => s.id === h.id);
+        ctx.beginPath(); ctx.arc(h.x, h.y, h.r || 4, 0, 6.283); ctx.fillStyle = sel ? '#2f9e44' : '#343a40'; ctx.fill();
+        ctx.strokeStyle = sel ? '#2f9e44' : '#212529'; ctx.lineWidth = sel ? 2 : 1; ctx.stroke();
+      });
+      (o.ring || []).forEach(id => { const h = HM[id]; ctx.strokeStyle = '#f08c00'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(h.x, h.y, 7 + 2 * Math.sin(t / 180), 0, 6.283); ctx.stroke(); });
+    }
+    const holeAt = (cv, e, pad = 5) => {
+      const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width, my = (e.clientY - r.top) * H / r.height;
+      return HOLES.find(h => Math.hypot(h.x - mx, h.y - my) <= 4 + pad);
+    };
+
+    const BATP = { x: 20, y: 80 }, BATN = { x: 34, y: 80 };
+    const P = k => typeof k === 'string' ? HM[k] : k;
+    const FULL = [{ t: 'bat+', b: 'tp3' }, { t: 'bat-', b: 'tn3' }, { t: 'wire', a: 'tp8', b: 'A5' }, { t: 'res', a: 'B5', b: 'B15' }, { t: 'led', a: 'C15', b: 'tn17' }];
+    const batPoly = it => it.t === 'bat+' ? [BATP, { x: 20, y: 30 }, P(it.b)] : [BATN, { x: 34, y: 48 }, P(it.b)];
+
+    function polyline(ctx, pts, col, lw = 4) {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+    }
+    function onPoly(pts, t) {
+      const L = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)), tot = L.reduce((a, b) => a + b, 0); let d = t * tot;
+      for (let i = 0; i < L.length; i++) { if (d <= L[i]) { const k = d / L[i]; return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k }; } d -= L[i]; }
+      return pts[pts.length - 1];
+    }
+    function flowPath(items) {
+      const g = t => items.find(i => i.t === t), bp = g('bat+'), bn = g('bat-'), j = g('wire'), r = g('res'), l = g('led');
+      if (!(bp && bn && j && r && l)) return null;
+      return [...batPoly(bp), P(j.a), P(j.b), P(r.a), P(r.b), P(l.a), P(l.b), ...batPoly(bn).reverse()];
+    }
+
+    function drawCircuit(ctx, items, o = {}) {
+      const t = o.t || 0;
+      items.forEach((it, idx) => {
+        ctx.save(); if (o.fadeIdx === idx) ctx.globalAlpha = o.fadeA;
+        if (it.t === 'bat+') polyline(ctx, batPoly(it), '#e03131');
+        if (it.t === 'bat-') polyline(ctx, batPoly(it), '#212529');
+        if (it.t === 'wire') {
+          const a = P(it.a), b = P(it.b); ctx.strokeStyle = '#e03131'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo((a.x + b.x) / 2 - 22, (a.y + b.y) / 2 - 6, b.x, b.y); ctx.stroke();
+        }
+        if (it.t === 'res') {
+          const a = P(it.a), b = P(it.b), ang = Math.atan2(b.y - a.y, b.x - a.x);
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (!o.noR) {
+            ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.rotate(ang);
+            ctx.fillStyle = '#f0d9a8'; ctx.strokeStyle = '#b08d4a'; ctx.lineWidth = 2; ctx.fillRect(-30, -8, 60, 16); ctx.strokeRect(-30, -8, 60, 16);
+            bandsFor(o.R || 220).forEach((bd, i) => { ctx.fillStyle = bd[1]; ctx.fillRect(-18 + i * 11, -8, 5, 16); });
+            ctx.fillStyle = '#d4af37'; ctx.fillRect(18, -8, 5, 16);
+          }
+        }
+        if (it.t === 'led') {
+          const a = P(it.a), b = P(it.b), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (o.lit) { const rad = 22 + 24 * Math.min(o.glow || 1, 1.5), gr = ctx.createRadialGradient(mx, my, 2, mx, my, rad); gr.addColorStop(0, o.color); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(mx, my, rad, 0, 6.283); ctx.fill(); }
+          ctx.fillStyle = o.lit ? o.color : '#e9ecef'; ctx.strokeStyle = '#343a40'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 11, 0, 6.283); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e03131'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(o.burnt ? '✖' : '+', a.x + (a.x < b.x ? 8 : -8), a.y - 4);
+        }
+        ctx.restore();
+      });
+      ctx.fillStyle = '#343a40'; ctx.fillRect(14, 80, 28, 56); ctx.fillStyle = '#f08c00'; ctx.fillRect(18, 80, 6, 6); ctx.fillStyle = '#adb5bd'; ctx.fillRect(31, 80, 6, 6);
+      ctx.fillStyle = '#f08c00'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('BAT', 28, 106); ctx.fillText(o.V ? o.V + 'V' : '5V', 28, 120);
+      const path = o.flow && flowPath(items);
+      if (path && !reduceMotion) {
+        ctx.fillStyle = '#ffd43b';
+        for (let i = 0; i < 14; i++) { const p = onPoly(path, ((t / 2400) + i / 14) % 1); ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 6.283); ctx.fill(); }
+      } else if (path) { ctx.fillStyle = '#ffd43b'; path.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 6.283); ctx.fill(); }); }
+    }
+
+    const VIS = {}, DRAW = {};
+    const io = new IntersectionObserver(es => es.forEach(e => VIS[e.target.id] = e.isIntersecting));
+    function register(id, fn) { DRAW[id] = fn; io.observe(document.getElementById(id)); }
+    (function loop(now) { for (const id in DRAW) if (VIS[id]) DRAW[id](now); requestAnimationFrame(loop); })(0);
+
+    /* ---------- LECCIÓN 1 ---------- */
+    const cv1 = $('#proto-canvas'), ctx1 = setupCanvas(cv1, W, H);
+    const S1 = { mode: 'real', hover: null, sel: [], topic: 'intro' };
+    const allCols = Array.from({ length: COLS }, (_, i) => ['ct' + (i + 1), 'cb' + (i + 1)]).flat();
+    const TOPICS = {
+      intro: { label: 'Vista general', icon: 'bi-grid-3x3', groups: [], text: 'Una protoboard une componentes <strong>sin soldar</strong>. Bajo cada orificio hay una pletina metálica que conecta ciertos grupos. Elige una parte para verla.' },
+      bus:   { label: 'Buses + y −', icon: 'bi-plus-slash-minus', groups: ['tp','tn','bp','bn'], text: 'Las <strong>4 líneas horizontales</strong> (rojas = $+$, azules = $-$) están unidas de punta a punta. Sirven para repartir la alimentación a toda la placa.' },
+      col:   { label: 'Pistas verticales', icon: 'bi-distribute-vertical', groups: allCols, text: 'Cada grupo vertical de <strong>5 orificios</strong> (A-B-C-D-E o F-G-H-I-J) comparte una pletina. Dos patas en la misma columna quedan conectadas.' },
+      canal: { label: 'Canal central', icon: 'bi-layout-split', groups: [], canal: true, text: 'El canal <strong>aísla</strong> el bloque superior del inferior. Los circuitos integrados se montan encima de él para que cada lado de sus pines tenga sus propias pistas.' },
+      pair:  { label: 'Columna 5 de ejemplo', icon: 'bi-1-circle', groups: ['ct5'], text: 'La columna 5 (A5-E5) es <strong>un solo nodo</strong>. En los siguientes pasos conectarás un cable y una resistencia aquí.' }
+    };
+    $('#s1-topics').innerHTML = Object.entries(TOPICS).map(([k, t]) => `<button class="btn btn-outline-dark topic-btn ${k === 'intro' ? 'active' : ''}" data-topic="${k}"><i class="bi ${t.icon} me-1"></i>${t.label}</button>`).join('');
+    function setTopic(k) {
+      S1.topic = k; $$('#s1-topics .topic-btn').forEach(b => b.classList.toggle('active', b.dataset.topic === k));
+      const box = $('#s1-explain'); box.innerHTML = `<i class="bi bi-lightbulb-fill t-watt me-1"></i>` + TOPICS[k].text; box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); math(box);
+    }
+    $('#s1-topics').addEventListener('click', e => { const b = e.target.closest('[data-topic]'); if (b) { SoundFX.click(); setTopic(b.dataset.topic); } });
+    setTopic('intro');
+
+    register('proto-canvas', now => {
+      const tp = TOPICS[S1.topic], pair = S1.sel.length === 2 && S1.sel[0].group === S1.sel[1].group;
+      let hl = [...tp.groups], col; if (S1.hover && S1.mode !== 'tester') hl = [S1.hover];
+      if (pair) { hl = [S1.sel[0].group]; col = 'rgba(47,158,68,'; }
+      drawBoard(ctx1, { t: now, metal: S1.mode === 'metal', hl, hlCol: col, canal: tp.canal, sel: S1.sel, labels: true });
+      S1.sel.forEach((s, i) => { ctx1.strokeStyle = i ? '#212529' : '#e03131'; ctx1.lineWidth = 3; ctx1.beginPath(); ctx1.moveTo(s.x, s.y); ctx1.lineTo(s.x + (i ? 15 : -15), s.y - 25); ctx1.stroke(); });
+    });
+    cv1.addEventListener('mousemove', e => { const h = holeAt(cv1, e, 4); S1.hover = h ? h.group : null; });
+    cv1.addEventListener('mouseleave', () => S1.hover = null);
+    cv1.addEventListener('click', e => {
+      const h = holeAt(cv1, e); if (!h) return; SoundFX.click();
+      if (S1.mode !== 'tester') setMode('tester');
+      if (S1.sel.length >= 2) S1.sel = []; S1.sel.push(h);
+      const b = $('#continuity-badge');
+      if (S1.sel.length === 1) { b.className = 'tip-box s-amp'; b.innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i>Punta roja en <strong>${h.label}</strong>. Toca otro orificio.`; }
+      else if (S1.sel[0].group === S1.sel[1].group) { SoundFX.ok(); b.className = 'tip-box s-ok border border-success border-2'; b.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i><strong>¡Hay continuidad (0 Ω)!</strong> ${S1.sel[0].label} y ${S1.sel[1].label} comparten ${describe(h.group)}.`; }
+      else { SoundFX.bad(); b.className = 'tip-box s-res'; b.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i><strong>Sin continuidad (∞ Ω).</strong> ${S1.sel[0].label} está en ${describe(S1.sel[0].group)} y ${S1.sel[1].label} en ${describe(h.group)}.`; }
+    });
+    function setMode(m) {
+      S1.mode = m; S1.sel = []; $$('#s1-modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+      if (m !== 'tester') { $('#continuity-badge').className = 'tip-box s-amp'; $('#continuity-badge').innerHTML = '<i class="bi bi-info-circle-fill me-1"></i>Mueve el cursor sobre los orificios para resaltar su pista metálica.'; }
+      else { $('#continuity-badge').innerHTML = '<i class="bi bi-speedometer2 me-1"></i>Haz clic en un orificio y luego en otro para medir continuidad.'; }
+    }
+    $('#s1-modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { SoundFX.click(); setMode(b.dataset.mode); } });
+
+    /* ---------- LECCIÓN 2 ---------- */
+    $('#c-led').innerHTML = LEDS.map((l, i) => `<option value="${i}">${l.n} (${l.vf} V)</option>`).join('');
+    function calc() {
+      const V = +$('#c-v').value, led = LEDS[+$('#c-led').value], I = +$('#c-i').value / 1000;
+      $('#c-v-o').textContent = V + ' V'; $('#c-i-o').textContent = (I * 1000) + ' mA';
+      if (V <= led.vf) { $('#c-out').innerHTML = `<span class="text-danger fw-bold"><i class="bi bi-exclamation-octagon-fill me-1"></i>$V \\le V_f$: el LED no encendería. Sube la tensión.</span>`; $('#c-bar').innerHTML = ''; $('#c-res').innerHTML = ''; $('#c-bands').textContent = ''; math($('#c-out')); return; }
+      const Rc = (V - led.vf) / I, Rs = e12Up(Rc), Ireal = (V - led.vf) / Rs, PR = Ireal * Ireal * Rs, pv = (V - led.vf) / V * 100;
+      $('#c-bar').innerHTML = `<span style="width:${pv}%;background:var(--res)">$V_R$ ${(V - led.vf).toFixed(1)} V</span><span style="width:${100 - pv}%;background:${led.h};color:#222">$V_f$ ${led.vf} V</span>`;
+      $('#c-out').innerHTML = `$R=\\dfrac{${V}-${led.vf}}{${(I * 1000)}\\text{ mA}}=${eng(Rc, 'Ω')}$ → valor comercial <strong>${eng(Rs, 'Ω')}</strong><br>Corriente real: <strong>${eng(Ireal, 'A')}</strong> · Potencia en R: <strong>${eng(PR, 'W')}</strong> ${PR > .25 ? '<span class="text-danger">(¡usa una de 1/2 W!)</span>' : '(basta 1/4 W)'}`;
+      const bd = bandsFor(Rs);
+      $('#c-res').innerHTML = `<span class="leg"></span><span class="body">${bd.map(b => `<span class="band" style="background:${b[1]}"></span>`).join('')}<span class="band" style="background:#d4af37"></span></span><span class="leg"></span>`;
+      $('#c-bands').textContent = bd.map(b => b[0]).join(' · ') + ' · Dorado (±5%)'; math($('#c-bar')); math($('#c-out'));
+    }
+    ['#c-v', '#c-led', '#c-i'].forEach(s => $(s).addEventListener('input', calc));
+
+    /* ---------- LECCIÓN 3 ---------- */
+    $('#sim-led-col').innerHTML = LEDS.map((l, i) => `<option value="${i}">${l.n} (${l.vf} V)</option>`).join('');
+    const cv3 = $('#sim-canvas'), ctx3 = setupCanvas(cv3, W, H), sim = { on: true, noR: false };
+    function simData() {
+      const V = +$('#sim-v').value, led = LEDS[+$('#sim-led-col').value], R = sim.noR ? .001 : +$('#sim-r').value, ok = V > led.vf, I = ok ? (V - led.vf) / R : 0, burnt = ok && I > .035;
+      return { V, led, R, ok, I, burnt, lit: sim.on && ok && !burnt };
+    }
+    function simMetrics(d) {
+      const m = $('#sim-metrics'); let h;
+      if (!d.ok) h = `<div class="tip-box s-res"><i class="bi bi-exclamation-octagon-fill me-1"></i><strong>Sin luz:</strong> ${d.V} V no supera el $V_f$ del LED (${d.led.vf} V).</div>`;
+      else if (d.burnt) h = `<div class="tip-box s-res"><i class="bi bi-fire me-1"></i><strong>¡LED quemado!</strong> ${eng(d.I, 'A')} supera los 35 mA máximos.</div>`;
+      else if (!sim.on) h = `<div class="tip-box s-amp"><i class="bi bi-pause-circle me-1"></i>Circuito apagado.</div>`;
+      else h = `<div class="b-amp p-3 rounded-3"><div class="small"><i class="bi bi-check-circle-fill me-1"></i>Circuito funcional</div><div class="fs-4 mono">$I$ = ${eng(d.I, 'A')}</div><div class="small opacity-75">$P$ = ${eng(d.V * d.I, 'W')}</div></div>`;
+      if (m.dataset.h !== h) { m.dataset.h = h; m.innerHTML = h; math(m); }
+    }
+    register('sim-canvas', now => {
+      const d = simData();
+      drawBoard(ctx3, { t: now });
+      drawCircuit(ctx3, FULL, { t: now, R: d.R, noR: sim.noR, lit: d.lit, burnt: d.burnt, color: d.led.h, glow: d.I / .02, flow: d.lit, V: d.V });
+      $('#sim-v-out').textContent = d.V + ' V'; $('#sim-r-out').textContent = sim.noR ? '0 Ω (puente)' : eng(d.R, 'Ω'); simMetrics(d);
+    });
+    function toggleSim() { sim.on = !sim.on; SoundFX.click(); $('#sim-sw').className = 'btn ' + (sim.on ? 'btn-success' : 'btn-outline-secondary'); $('#sim-sw').innerHTML = `<i class="bi bi-toggle-${sim.on ? 'on' : 'off'} me-1"></i><span>${sim.on ? 'Encendido' : 'Apagado'}</span>`; }
+    $('#sim-sw').addEventListener('click', toggleSim);
+    cv3.addEventListener('click', e => { const r = cv3.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height; if (x > 12 && x < 44 && y > 78 && y < 138) toggleSim(); });
+    ['#sim-v', '#sim-r', '#sim-led-col'].forEach(s => $(s).addEventListener('input', () => SoundFX.click()));
+    $('#sim-noR').addEventListener('change', e => { sim.noR = e.target.checked; if (sim.noR) SoundFX.bad(); });
+    $('#sim-auto').addEventListener('click', () => {
+      const d = simData(); if (!d.ok) return Swal.fire({ icon: 'info', title: 'Sube el voltaje', text: 'El voltaje debe superar el Vf del LED.' });
+      sim.noR = false; $('#sim-noR').checked = false;
+      $('#sim-r').value = Math.max(10, Math.min(1000, Math.round(e12Up((d.V - d.led.vf) / .015) / 10) * 10)); SoundFX.ok();
+    });
+
+    /* ---------- LECCIÓN 4 ---------- */
+    const cv4 = $('#lab-canvas'), ctx4 = setupCanvas(cv4, W, H);
+    const LAB = [
+      { t: 'Cable rojo: batería (+) → bus +', ok: [h => h.group === 'tp'], g: [['tp']], exp: ['un orificio del bus + (línea roja superior)'], build: c => ({ t: 'bat+', b: c[0].id }) },
+      { t: 'Cable negro: batería (−) → bus −', ok: [h => h.group === 'tn'], g: [['tn']], exp: ['un orificio del bus − (línea azul superior)'], build: c => ({ t: 'bat-', b: c[0].id }) },
+      { t: 'Puente: bus + → columna 5', ok: [h => h.group === 'tp', h => h.group === 'ct5'], g: [['tp'], ['ct5']], exp: ['el bus + (origen del puente)', 'un orificio de la columna 5 (A5-E5)'], build: c => ({ t: 'wire', a: c[0].id, b: c[1].id }) },
+      { t: 'Resistencia: columna 5 → columna 15', ok: [h => h.group === 'ct5', h => h.group === 'ct15'], g: [['ct5'], ['ct15']], exp: ['la columna 5 (donde llega el puente)', 'la columna 15 (nodo del LED)'], build: c => ({ t: 'res', a: c[0].id, b: c[1].id }) },
+      { t: 'LED: ánodo columna 15 → cátodo bus −', ok: [h => h.group === 'ct15', h => h.group === 'tn'], g: [['ct15'], ['tn']], exp: ['la columna 15 (ánodo, pata larga)', 'el bus − (cátodo, pata corta)'], build: c => ({ t: 'led', a: c[0].id, b: c[1].id }),
+        special: (h, k) => k === 1 && h.group === 'tp' ? '¡Polaridad invertida! Pusiste el cátodo en el bus +. El LED no conduce al revés.' : null }
+    ];
+    const lab = { step: 0, clicks: [], placed: [], hover: null, done: false };
+    const labMsg = (cls, html) => { const f = $('#lab-feedback'); f.className = 'tip-box ' + cls; f.innerHTML = html; math(f); };
+    function labStart() { labMsg('s-amp', `<i class="bi bi-info-circle-fill me-1"></i>Paso 1: ${LAB[0].t}. Haz clic en la zona resaltada.`); }
+    function labList() {
+      $('#lab-steps').innerHTML = LAB.map((s, i) => `<div class="lab-step ${i < lab.step ? 'ok' : i === lab.step && !lab.done ? 'now' : ''}"><span class="ic">${i < lab.step ? '✓' : i + 1}</span><span>${s.t}</span></div>`).join('');
+    }
+    const occupied = id => lab.placed.some(p => [p.a, p.b].includes(id)) || lab.clicks.some(c => c.id === id);
+    cv4.addEventListener('mousemove', e => { const h = holeAt(cv4, e, 4); lab.hover = h ? h.group : null; });
+    cv4.addEventListener('mouseleave', () => lab.hover = null);
+    cv4.addEventListener('click', e => {
+      const h = holeAt(cv4, e); if (!h || lab.done) return;
+      const s = LAB[lab.step], k = lab.clicks.length, wrap = $('#lab-wrap');
+      const fail = msg => { SoundFX.bad(); wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); labMsg('s-res', `<i class="bi bi-x-circle-fill text-danger me-1"></i>${msg}`); };
+      if (!s.ok[k](h)) return fail(`${s.special && s.special(h, k) || `<strong>${h.label}</strong> pertenece a ${describe(h.group)}.`} Aquí necesitas <strong>${s.exp[k]}</strong>.${h.group.startsWith('ct') ? ' Recuerda: solo las patas en la misma columna se conectan.' : ''}`);
+      if (occupied(h.id)) return fail(`El orificio <strong>${h.label}</strong> ya está ocupado. Elige otro de la misma pista.`);
+      SoundFX.click(); lab.clicks.push(h);
+      if (lab.clicks.length < s.ok.length) return labMsg('s-amp', `<i class="bi bi-check-circle-fill text-success me-1"></i>Primer extremo en <strong>${h.label}</strong>. Ahora: <strong>${s.exp[1]}</strong>.`);
+      lab.placed.push(s.build(lab.clicks)); lab.clicks = []; lab.step++;
+      if (lab.step === LAB.length) {
+        lab.done = true; SoundFX.ok(); typeof confetti === 'function' && confetti({ particleCount: 90, spread: 65, origin: { y: .7 } }); markDone(4, true);
+        labMsg('s-ok border border-success border-2', `<i class="bi bi-check-circle-fill text-success me-1"></i><strong>¡Circuito completo!</strong> La corriente viaja: batería $+$ → bus $+$ → puente → columna 5 → resistencia → columna 15 → LED → bus $-$ → batería $-$.`);
+      } else { SoundFX.ok(); labMsg('s-ok', `<i class="bi bi-check-circle-fill text-success me-1"></i>¡Bien! Paso ${lab.step + 1}: <strong>${LAB[lab.step].t}</strong>.`); }
+      labList();
+    });
+    $('#lab-undo').addEventListener('click', () => {
+      SoundFX.click(); if (lab.clicks.length) lab.clicks = []; else if (lab.placed.length) { lab.placed.pop(); lab.step--; lab.done = false; }
+      labList(); labMsg('s-amp', `<i class="bi bi-arrow-90deg-left me-1"></i>Paso ${lab.step + 1}: <strong>${LAB[lab.step].t}</strong>.`);
+    });
+    $('#lab-reset').addEventListener('click', () => { SoundFX.click(); Object.assign(lab, { step: 0, clicks: [], placed: [], done: false }); labList(); labStart(); });
+    register('lab-canvas', now => {
+      const s = LAB[lab.step], hint = $('#lab-hint').checked && !lab.done;
+      let hl = hint ? s.g[lab.clicks.length] : []; if (lab.hover && !hint) hl = [lab.hover];
+      drawBoard(ctx4, { t: now, hl, sel: lab.clicks, hlCol: lab.hover && !hint ? 'rgba(28,126,214,' : undefined });
+      drawCircuit(ctx4, lab.placed, { t: now, R: 220, color: '#ff3b3b', lit: lab.done, glow: 1, flow: lab.done });
+    });
+    labList(); labStart();
+
+    /* ---------- LECCIÓN 5 ---------- */
+    const cv5 = $('#tut-canvas'), ctx5 = setupCanvas(cv5, W, H);
+    const STEPS = [
+      { t: 'Antes de empezar', icon: 'bi-shield-check', upto: 0, hl: [], ring: [], d: 'Desconecta la batería y revisa tus piezas: cables, una resistencia de 220 Ω y un LED. Se arma <strong>con la energía apagada</strong>.', why: 'Montar con la fuente conectada puede causar cortos al rozar patas.', err: 'Dejar la batería conectada mientras mueves cables.' },
+      { t: 'Cable rojo al bus +', icon: 'bi-battery-charging', upto: 1, hl: ['tp'], ring: ['tp3'], d: 'Conecta el terminal $+$ de la batería a cualquier orificio del <strong>bus rojo ($+$)</strong>.', why: 'El bus reparte el positivo a toda la placa: de aquí puedes tomar energía donde quieras.', err: 'Conectar el positivo al bus azul (−).' },
+      { t: 'Cable negro al bus −', icon: 'bi-battery', upto: 2, hl: ['tn'], ring: ['tn3'], d: 'Conecta el terminal $-$ al <strong>bus azul ($-$)</strong>. Será tu tierra (GND) común.', why: 'Todo lo que vaya a GND se conecta a este bus.', err: 'Cruzar + y − en los terminales de la batería.' },
+      { t: 'Puente hacia la columna 5', icon: 'bi-box-arrow-in-right', upto: 3, hl: ['tp', 'ct5'], ring: ['tp8', 'A5'], d: 'Un cable lleva el positivo del bus hasta <strong>una columna de trabajo</strong> (la 5). Ahora los 5 orificios A5-E5 tienen $+$.', why: 'La pletina vertical convierte los 5 orificios en un solo nodo eléctrico.', err: 'Usar un orificio de otra columna distinta y creer que está unido.' },
+      { t: 'Resistencia limitadora', icon: 'bi-activity', upto: 4, hl: ['ct5', 'ct15'], ring: ['B5', 'B15'], d: 'Una pata en la <strong>columna 5</strong> y la otra en la <strong>columna 15</strong>: la corriente cruza la resistencia entre ambos nodos.', why: 'Limita la corriente: $I=\\frac{V-V_f}{R}$. Con 5 V, 2 V y 220 Ω ≈ 13.6 mA.', err: 'Poner ambas patas en la misma columna: queda en cortocircuito y no limita nada.' },
+      { t: 'LED con polaridad correcta', icon: 'bi-lightbulb', upto: 5, hl: ['ct15', 'tn'], ring: ['C15', 'tn17'], d: 'Ánodo ($+$, pata larga) en la <strong>columna 15</strong>, junto a la resistencia. Cátodo ($-$, pata corta) al <strong>bus −</strong>.', why: 'El LED es un diodo: solo deja pasar corriente del ánodo al cátodo.', err: 'Invertir el LED: no enciende (y sin R se quema).' },
+      { t: '¡Conecta y prueba!', icon: 'bi-lightning-charge-fill', upto: 5, hl: [], ring: [], lit: true, d: 'Conecta la batería: la corriente fluye en lazo cerrado y el LED enciende. Mira los puntos amarillos recorrer el camino.', why: 'Un circuito necesita un lazo cerrado desde $+$ hasta $-$.', err: 'Si no enciende: revisa polaridad del LED, la columna de la resistencia y que no haya patas flojas.' }
+    ];
+    const tut = { i: 0, seen: new Set([0]), t0: performance.now(), timer: null };
+    function tutGo(i) { tut.i = Math.max(0, Math.min(STEPS.length - 1, i)); tut.seen.add(tut.i); tut.t0 = performance.now(); if (tut.i === STEPS.length - 1) markDone(5, true); tutRender(); }
+    function tutRender() {
+      const s = STEPS[tut.i], el = $('#proto-stepper');
+      el.innerHTML = `
+        <div class="d-flex flex-wrap gap-2 mb-2">${STEPS.map((_, k) => `<button class="dot ${k === tut.i ? 'active' : ''} ${tut.seen.has(k) ? 'seen' : ''}" data-k="${k}" aria-label="Paso ${k}">${k}</button>`).join('')}</div>
+        <div class="step-card pop"><h6 class="fw-bold mb-2"><i class="bi ${s.icon} me-1"></i>${tut.i}. ${s.t}</h6><div class="small mb-2">${s.d}</div>
+          <div class="tip-box s-ok small mb-2"><i class="bi bi-lightbulb-fill text-success me-1"></i><strong>¿Por qué?</strong> ${s.why}</div>
+          <div class="tip-box s-res small"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i><strong>Error común:</strong> ${s.err}</div></div>
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-2">
+          <button class="btn btn-sm btn-outline-dark" data-nav="-1" ${tut.i === 0 ? 'disabled' : ''}><i class="bi bi-chevron-left"></i> Anterior</button>
+          <button class="btn btn-sm btn-warning" id="tut-play"><i class="bi bi-${tut.timer ? 'pause' : 'play'}-fill me-1"></i>${tut.timer ? 'Pausar' : 'Reproducir'}</button>
+          <button class="btn btn-sm btn-dark" data-nav="1" ${tut.i === STEPS.length - 1 ? 'disabled' : ''}>Siguiente <i class="bi bi-chevron-right"></i></button></div>`;
+      el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { SoundFX.click(); tutStop(); tutGo(+b.dataset.k); });
+      el.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { SoundFX.click(); tutStop(); tutGo(tut.i + +b.dataset.nav); });
+      $('#tut-play').onclick = () => {
+        if (tut.timer) { tutStop(); return tutRender(); }
+        if (tut.i === STEPS.length - 1) tutGo(0);
+        tut.timer = setInterval(() => { if (tut.i >= STEPS.length - 1) { tutStop(); tutRender(); } else tutGo(tut.i + 1); }, 4500); tutRender();
+      };
+      math(el);
+    }
+    function tutStop() { clearInterval(tut.timer); tut.timer = null; }
+    register('tut-canvas', now => {
+      const s = STEPS[tut.i], fa = reduceMotion ? 1 : Math.min(1, (now - tut.t0) / 700);
+      drawBoard(ctx5, { t: now, hl: s.hl });
+      drawCircuit(ctx5, FULL.slice(0, s.upto), { t: now, R: 220, color: '#ff3b3b', lit: !!s.lit, glow: 1, flow: !!s.lit, fadeIdx: s.lit ? -1 : s.upto - 1, fadeA: fa });
+      s.ring.forEach(id => { const h = HM[id]; ctx5.strokeStyle = '#f08c00'; ctx5.lineWidth = 2.5; ctx5.beginPath(); ctx5.arc(h.x, h.y, 7 + 2 * Math.sin(now / 180), 0, 6.283); ctx5.stroke(); });
+    });
+
+    /* ---------- LECCIÓN 6 ---------- */
+    const QUIZ = [
+      { q: '¿Cómo están conectadas internamente las 5 perforaciones de una columna (A-B-C-D-E)?', o: ['Comparten una pletina vertical', 'En línea horizontal por toda la placa', 'No tienen conexión', 'En diagonal'], a: 0, e: 'Cada columna de 5 orificios comparte una pletina metálica.' },
+      { q: '¿Para qué sirven las líneas laterales marcadas con + y −?', o: ['Distribuir la alimentación a la placa', 'Solo para LEDs', 'Aislar componentes', 'Medir voltaje'], a: 0, e: 'Son los buses de alimentación, unidos horizontalmente.' },
+      { q: 'Si dos patas están en la MISMA columna de 5 orificios, ¿qué ocurre?', o: ['Quedan conectadas eléctricamente', 'Hay un cortocircuito inevitable', 'Se destruyen', 'La placa se calienta'], a: 0, e: 'Así se unen componentes sin soldar. (Cuidado: ambas patas de una resistencia en la misma columna la dejan en corto.)' },
+      { q: '¿Qué función cumple el canal central?', o: ['Aísla el bloque superior del inferior (ideal para CI)', 'Conecta la tierra', 'Aumenta el voltaje', 'Solo es decorativo'], a: 0, e: 'Separa los pines de cada lado de los circuitos integrados.' },
+      { q: 'Con 5 V, un LED rojo (2 V) y 15 mA, ¿qué resistencia comercial mínima usas?', o: ['220 Ω', '47 Ω', '10 kΩ', '0 Ω'], a: 0, e: '$R=(5-2)/0.015=200\\ Ω$ → el siguiente valor comercial es 220 Ω.' },
+      { q: 'El LED no enciende y todo está conectado. ¿Qué revisas primero?', o: ['La polaridad del LED (ánodo/cátodo)', 'El color de los cables', 'La marca de la protoboard', 'El tamaño de la batería'], a: 0, e: 'Un LED invertido no conduce.' }
+    ];
+    const qz = { i: 0, score: 0, answered: false };
+    function renderQuiz() {
+      const box = $('#quiz-box');
+      if (qz.i >= QUIZ.length) {
+        const pct = Math.round(qz.score / QUIZ.length * 100); if (pct >= 75 && typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: .6 } });
+        box.innerHTML = `<div class="text-center py-3"><i class="bi bi-trophy-fill text-warning" style="font-size:4rem"></i><h3 class="fw-bold mt-2">${qz.score} / ${QUIZ.length} aciertos</h3><p>${pct >= 75 ? '¡Excelente! Dominas la protoboard.' : 'Buen intento. Repasa el laboratorio y vuelve a probar.'}</p><button class="btn btn-dark" id="quiz-reset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reiniciar quiz</button></div>`;
+        $('#quiz-reset').onclick = () => { SoundFX.click(); qz.i = 0; qz.score = 0; renderQuiz(); }; markDone(6, true); return;
+      }
+      const q = QUIZ[qz.i]; qz.answered = false;
+      box.innerHTML = `<div class="d-flex justify-content-between small fw-semibold mb-2"><span>Pregunta ${qz.i + 1} de ${QUIZ.length}</span><span><i class="bi bi-star-fill text-warning"></i> ${qz.score}</span></div>
+        <div class="progress mb-3"><div class="progress-bar bg-warning" style="width:${qz.i / QUIZ.length * 100}%"></div></div>
+        <h5 class="fw-bold mb-3">${q.q}</h5><div class="d-grid gap-2" id="quiz-opts">${q.o.map((o, k) => `<button class="btn btn-light border quiz-opt py-2" data-k="${k}">${o}</button>`).join('')}</div><div id="quiz-fb" class="mt-3"></div>`;
+      math(box);
+      $$('#quiz-opts .quiz-opt').forEach(btn => btn.onclick = () => {
+        if (qz.answered) return; qz.answered = true; const ok = +btn.dataset.k === q.a;
+        if (ok) { SoundFX.beep(880, 'sine', .15); qz.score++; } else SoundFX.bad();
+        $$('#quiz-opts .quiz-opt').forEach(x => { x.disabled = true; if (+x.dataset.k === q.a) x.className = 'btn btn-success quiz-opt py-2'; }); if (!ok) btn.className = 'btn btn-danger quiz-opt py-2';
+        $('#quiz-fb').innerHTML = `<div class="tip-box ${ok ? 's-ok' : 's-res'}"><strong><i class="bi ${ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'} me-1"></i>${ok ? '¡Correcto!' : 'Incorrecto.'}</strong> ${q.e}</div><button class="btn btn-dark mt-2" id="quiz-next">${qz.i === QUIZ.length - 1 ? 'Ver resultado' : 'Siguiente'} <i class="bi bi-chevron-right"></i></button>`;
+        math($('#quiz-fb')); $('#quiz-next').onclick = () => { SoundFX.click(); qz.i++; renderQuiz(); };
+      });
+    }
+
+    /* ---------- Progreso y navegación ---------- */
+    const sections = [], done = new Set();
+    function markDone(n, val) {
+      val ? done.add(n) : done.delete(n);
+      const cb = $('#seen-' + n); if (cb) cb.checked = val; const li = $('#nav-' + n); if (li) li.classList.toggle('done', val);
+      $('#prog-text').textContent = done.size + '/' + sections.length; $('#prog-bar').style.width = done.size / sections.length * 100 + '%';
+    }
+    function buildNav() {
+      $$('section.lesson').forEach((s, i) => sections.push({ n: i + 1, id: s.id, title: s.dataset.title, icon: s.dataset.icon }));
+      $('#side-nav').innerHTML = sections.map(s => `<a href="#${s.id}" id="nav-${s.n}" class="list-group-item list-group-item-action d-flex align-items-center gap-2"><i class="bi ${s.icon}"></i><span>${s.n}. ${s.title}</span><i class="bi bi-check-circle-fill done-ico"></i></a>`).join('');
+      $('#top-nav').innerHTML = sections.map(s => `<a href="#${s.id}" id="tnav-${s.n}">${s.n}. ${s.title}</a>`).join('');
+      $$('.lesson-foot').forEach(f => {
+        const n = +f.dataset.lesson, prev = sections[n - 2], next = sections[n];
+        f.innerHTML = `<div class="form-check"><input class="form-check-input" type="checkbox" id="seen-${n}"><label class="form-check-label" for="seen-${n}">Ya lo entendí</label></div>
+          <div class="d-flex gap-2">${prev ? `<a class="btn btn-sm btn-outline-dark" href="#${prev.id}"><i class="bi bi-arrow-up"></i> Paso ${prev.n}</a>` : ''}${next ? `<a class="btn btn-sm btn-dark" href="#${next.id}">Paso ${next.n}: ${next.title} <i class="bi bi-arrow-down"></i></a>` : ''}</div>`;
+        const chk = $('#seen-' + n);
+        if (chk) chk.addEventListener('change', e => markDone(n, e.target.checked));
+      });
+      const ob = new IntersectionObserver(es => es.forEach(en => {
+        if (!en.isIntersecting) return; const n = sections.find(s => s.id === en.target.id).n;
+        $$('#side-nav .list-group-item').forEach(a => a.classList.remove('active')); const navItem = $('#nav-' + n); if (navItem) navItem.classList.add('active');
+        $$('#top-nav a').forEach(a => a.classList.remove('active')); const t = $('#tnav-' + n); if (t) { t.classList.add('active'); t.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+      }), { rootMargin: '-35% 0px -55% 0px' });
+      $$('section.lesson').forEach(s => ob.observe(s));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { buildNav(); calc(); tutRender(); renderQuiz(); math(); });
+  </script>
+</body>
+</html>

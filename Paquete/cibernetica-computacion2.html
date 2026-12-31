@@ -2275,6 +2275,7 @@ JComboBox&lt;String&gt; pais = new JComboBox&lt;&gt;(paises);</code></pre>
 <script src="../libs/bootstrap-5.3.2/bootstrap.bundle.min.js"></script>
 <script src="../libs/prism-1.29.0/prism.min.js"></script>
 <script src="../libs/prism-1.29.0/components/prism-java.min.js"></script>
+<script src="../js/apps-gs.js"></script>
 <script>
 const R = String.raw;
 /* ---------- Fragmentos de código para reactivos ---------- */
@@ -2705,14 +2706,14 @@ const CODES = [
 const CONFIG = {
   // Pega aquí la URL del Web App de Google Apps Script (termina en /exec).
   // Mientras esté vacía, todo se guarda solo en este navegador.
-  ENDPOINT: "https://script.google.com/macros/s/AKfycbynO2rHltyPkOdZqkjpCcCMs5izaKWOPYoqIyXW9bLBSpmgq-4zLgyfXCQ1PFF7dxaB/exec",
+  ENDPOINT: ((window.AULA_APPS || { apps: [] }).apps.find(a => a.id === 'paquete-cibernetica2') || {}).url || "https://script.google.com/macros/s/AKfycbynO2rHltyPkOdZqkjpCcCMs5izaKWOPYoqIyXW9bLBSpmgq-4zLgyfXCQ1PFF7dxaB/exec",
   IDLE_MIN: 5,             // minutos sin actividad (o con la página cerrada) para volver a pedir los datos
   MAX_HOURS: 2,            // horas que se conserva la sesión desde la última actividad
   HEARTBEAT_S: 15,         // cada cuánto se marca "sigo aquí"
   FLUSH_S: 20,             // cada cuánto se reintenta enviar lo pendiente
   BATCH: 40,               // registros por envío
   // SHA-256 del código de acceso al panel (para la vista local sin conexión).
-  // Código por defecto: CCH-Ciber2-2026 — cámbialo también en Code.gs (ADMIN_CODE).
+  // El código está en la hoja de cálculo. Si cambia, cámbialo también en Code.gs (ADMIN_CODE).
   ADMIN_HASH: "ad7ebd5dd8ff35977b2861a9fd08dbb78af77c3c8878f48e152939516458fa96",
   APP: "ciber2-guia",
 };

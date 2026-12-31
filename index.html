@@ -125,8 +125,8 @@
   <footer class="text-center py-3 text-muted bg-white border-top"><small><i class="bi bi-mortarboard-fill me-1"></i>Aula Digital • CCH-UNAM • <a href="mailto:pedro.nequizmedina@cch.unam.mx">pedro.nequizmedina@cch.unam.mx</a></small></footer>
 
   <script src="libs/bootstrap-5.3.2/bootstrap.bundle.min.js"></script>
-  <script src="auth-config.js"></script>
-  <script src="aula-header.js"></script>
+  <script src="js/auth-config.js"></script><script src="js/apps-gs.js"></script>
+  <script src="js/aula-header.js"></script>
   <script>
     /* El header, el modal, el bloqueo y el MENU viven en aula-header.js. Aquí solo se dibuja el inicio. */
     const MENU = AulaHeader.getMenu();
@@ -141,7 +141,7 @@
       return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
     }
     const match = (i, g) => { const q = norm(state.q.trim()); return !q || norm(i.label + ' ' + (i.desc || '') + ' ' + g.label).includes(q); };
-    const keyBtn = i => i.pw ? `<button type="button" class="aula-key" data-aula-pw="${esc(i.pw)}" aria-label="Ver la contraseña de ${esc(i.label)}" title="Ver contraseña"><i class="bi bi-key-fill"></i></button>` : '';
+    const keyBtn = AulaHeader.keyBtn;
     const linkAttrs = i => `href="${esc(i.href)}"${i.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}`;
     const row = i => `<li><a class="row-link" ${linkAttrs(i)}><span class="ri"><i class="bi ${i.icon || 'bi-dot'}"></i></span><span class="tx"><b>${hl(i.label)}</b>${i.desc ? `<small>${hl(i.desc)}</small>` : ''}</span>${i.ext ? '<span class="pill-ext">Externa</span>' : ''}<i class="bi ${i.ext ? 'bi-box-arrow-up-right' : 'bi-chevron-right'} go" aria-hidden="true"></i></a>${keyBtn(i)}</li>`;
 
@@ -190,7 +190,8 @@
         html += `<div class="sec-h"><span class="badge-n"><i class="bi ${x.g.icon}"></i></span><div><h2>${esc(x.g.label)}</h2><p>Aplicaciones web hechas con Google Apps Script (código .gs). Se abren en otra pestaña.</p></div></div>
           <div class="gs-band ${x.g.color} rv"><div class="row g-3">${x.items.map(i => `<div class="col-sm-6 col-lg-4 d-flex"><ul class="list-unstyled m-0 w-100"><li class="gs-card">
             <a class="row-link" ${linkAttrs(i)}><span class="ri"><i class="bi ${i.icon}"></i></span><span class="tx"><b>${hl(i.label)}</b><small>script.google.com</small></span><i class="bi bi-box-arrow-up-right go" aria-hidden="true"></i></a>${keyBtn(i)}</li></ul></div>`).join('')}</div>
-            <p class="gs-note mt-3 mb-0"><i class="bi bi-key-fill text-warning me-1"></i>Las páginas con llave piden contraseña: pulsa la llave para verla y copiarla.</p></div>`;
+            <p class="gs-note mt-3 mb-0"><i class="bi bi-key-fill text-warning me-1"></i>Las páginas con llave piden contraseña: pulsa la llave para verla.</p>
+            <p class="mt-2 mb-0"><a class="btn btn-sm btn-outline-primary rounded-pill fw-bold" href="${esc((window.AULA_APPS.apps.find(a => a.id === 'administrador') || {}).url || 'Apps_GS/administrador/index.html')}"><i class="bi bi-sliders me-1"></i>Administrar direcciones</a></p></div>`;
       });
       if (!shown.length) html = `<div class="empty text-center p-5 mt-4"><i class="bi bi-search display-5 text-secondary"></i><h2 class="h5 fw-bold mt-2">Sin resultados</h2><p class="text-muted mb-0">No hay páginas que coincidan con «${esc(state.q)}».</p></div>`;
       box.innerHTML = html;

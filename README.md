@@ -16,7 +16,7 @@ Este archivo `README.md` constituye la **fuente oficial de especificaciones téc
 
 ### Métricas Generales del Repositorio
 - **Páginas HTML Totales:** 43 páginas autónomas
-- **Scripts Nucleares Compartidos:** 3 archivos (`auth-config.js`, `aula-header.js`, `aula-datos.js`)
+- **Scripts Nucleares Compartidos:** 3 archivos (`js/auth-config.js`, `js/aula-header.js`, `js/aula-datos.js`)
 - **Documentos de Soporte PDF:** 5 archivos en `Cuadernillos/PDF/`
 - **Integración con Google Apps Script:** 6 aplicaciones externas integradas al menú global
 - **Peso total en código HTML/JS:** ~9.8 MB
@@ -29,29 +29,29 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 
 ### 2.1 Módulos Nucleares de JavaScript
 
-1. **`auth-config.js` (Configuración de Entorno en Cliente):**
+1. **`js/auth-config.js` (Configuración de Entorno en Cliente):**
    - Define el objeto global `window.AULA_CONFIG`.
-   - Gestiona la clave maestra del portal (clave actual: `307153443`).
+   - Guarda el hash MD5 de la contraseña maestra y la dirección de la hoja con las demás contraseñas.
    - *Nota de seguridad:* Al ejecutarse en cliente, actúa como barrera de acceso visual/pedagógica para el alumno, no como cifrado de nivel bancario.
 
-2. **`aula-header.js` (Cabecera Global y Menú Centralizado):**
+2. **`js/aula-header.js` (Cabecera Global y Menú Centralizado):**
    - **Fuente Única de Verdad (`MENU`):** Contiene la taxonomía completa de páginas, agrupadas por disciplina con sus etiquetas, rutas relativas, iconos de Bootstrap Icons y credenciales específicas si aplican.
    - **Gestión de Estado:** Maneja el estado `aula-unlocked` en `sessionStorage` para desbloquear el menú en todas las pestañas de la sesión.
    - **Renderizado Dinámico:** Dibuja el navbar superior en `#app-header` (con soporte para sticky nav y compatibilidad con barras secundarias `.sec-nav`).
    - **Popovers de Contraseñas:** Permite a los docentes o alumnos autorizados ver y copiar contraseñas de páginas protegidas (con retroalimentación táctil '¡Copiada!').
 
-3. **`aula-datos.js` (Motor de Persistencia Reactiva en LocalStorage):**
+3. **`js/aula-datos.js` (Motor de Persistencia Reactiva en LocalStorage):**
    - Proporciona un canal reactivo de guardado automático para entradas de usuario (tablas numéricas, inputs, selects, radios, checkboxes).
    - Almacena datos bajo el namespace `aula-datos:<nombre-de-pagina>` en `localStorage`.
    - Incorpora sincronización automática con *debounce* (350 ms), salvado seguro en eventos `pagehide` y `visibilitychange`, y botón flotante UI (*chip*) para restablecer datos a sus valores iniciales.
 
-4. **`aula-3d.js` (Vista 3D opcional de las gráficas, v1.0.0):**
-   - Se agrega con `<script src="aula-3d.js" data-3d="SELECTOR"></script>`; `data-3d` indica qué gráficas SVG de la página pueden verse en 3D.
+4. **`js/aula-3d.js` (Vista 3D opcional de las gráficas, v1.0.0):**
+   - Se agrega con `<script src="../js/aula-3d.js" data-3d="SELECTOR"></script>`; `data-3d` indica qué gráficas SVG de la página pueden verse en 3D.
    - Botón flotante «2D | 3D» (abajo a la izquierda). Por defecto todo está en 2D; la elección dura mientras la pestaña esté abierta (`sessionStorage`).
    - Three.js r188 (`libs/three-0.188.0/`, local) se descarga solo al pasar a 3D, así que en 2D la página no carga nada extra.
    - Convierte el SVG original en una escena 3D (barras, áreas, curvas, puntos y textos) que se gira con el dedo o el mouse, y se reconstruye sola cuando la página redibuja la gráfica. Al volver a 2D se muestra el SVG original intacto.
-   - Excepción para páginas que son 3D por naturaleza: `<script src="aula-3d.js" data-3d-precarga></script>` carga Three.js desde el inicio y lo entrega con `Aula3D.three()`. Hoy ninguna página de CCH-Docs lo usa.
-   - Páginas con 3D: `distribucion_binomial.html` y `distribucion_normal.html` (`svg.ch`), `funcion_distribucion_probabilidad.html` (`svg.chs`) y `medidas_dispersion.html` (`svg.chart-svg`).
+   - Excepción para páginas que son 3D por naturaleza: `<script src="../js/aula-3d.js" data-3d-precarga></script>` carga Three.js desde el inicio y lo entrega con `Aula3D.three()`. Hoy ninguna página de CCH-Docs lo usa.
+   - Páginas con 3D: `Estadistica/distribucion_binomial.html` y `Estadistica/distribucion_normal.html` (`svg.ch`), `Estadistica/funcion_distribucion_probabilidad.html` (`svg.chs`) y `Estadistica/medidas_dispersion.html` (`svg.chart-svg`).
 
 ### 2.2 Dependencias y Librerías Externas (CDN)
 - **Bootstrap 5.3.x:** Estructura de maquetación, rejilla responsive, modales, popovers y scrollspy.
@@ -76,32 +76,32 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 08 | `Programas_2024/programa_tlriid1-4.html` | Programas de Estudio 2024 | 577.6 KB | v1.0.0 | No (Autónomo) | - | KaTeX | Estable |
 | 09 | `Cuadernillos/cuadernillo_estadistica1.html` | Cuadernillos | 359.4 KB | v1.0.0 | No (Autónomo) | - | KaTeX | Estable |
 | 10 | `Cuadernillos/cuadernillo_estadistica2.html` | Cuadernillos | 463.6 KB | v1.0.0 | No (Autónomo) | - | KaTeX | Estable |
-| 11 | `los_numeros.html` | Matemáticas | 151.2 KB | v1.0.0 | Sí | - | - | Estable |
-| 12 | `fracciones.html` | Matemáticas | 148.9 KB | v1.0.0 | Sí | - | - | Estable |
-| 13 | `variacion_proporcional.html` | Matemáticas | 135.4 KB | v1.0.0 | Sí | - | - | Estable |
-| 14 | `exponentes_radicales.html` | Matemáticas | 110.0 KB | v1.0.0 | Sí | - | - | Estable |
-| 15 | `angulos.html` | Matemáticas | 148.5 KB | v1.0.0 | Sí | - | - | Estable |
-| 16 | `pitagoras.html` | Matemáticas | 163.4 KB | v1.0.0 | Sí | - | KaTeX | Estable |
-| 17 | `taller_computo.html` | Cibernética | 299.9 KB | v1.0.0 | Sí | - | - | Estable |
-| 18 | `precursores.html` | Cibernética | 116.5 KB | v1.0.0 | Sí | - | - | Estable |
-| 19 | `circuitos.html` | Cibernética | 103.2 KB | v1.0.0 | Sí | - | Chart.js | Estable |
-| 20 | `protoboard.html` | Cibernética | 60.9 KB | v1.0.0 | Sí | - | KaTeX | Estable |
-| 21 | `conversiones.html` | Cibernética | 77.2 KB | v1.0.0 | Sí | - | - | Estable |
-| 22 | `operaciones_basicas_binarios.html` | Cibernética | 176.0 KB | v1.0.0 | Sí | - | - | Estable |
-| 23 | `compuertas_logicas.html` | Cibernética | 121.9 KB | v1.0.0 | Sí | - | KaTeX | Estable |
+| 11 | `Matematicas/los_numeros.html` | Matemáticas | 151.2 KB | v1.0.0 | Sí | - | - | Estable |
+| 12 | `Matematicas/fracciones.html` | Matemáticas | 148.9 KB | v1.0.0 | Sí | - | - | Estable |
+| 13 | `Matematicas/variacion_proporcional.html` | Matemáticas | 135.4 KB | v1.0.0 | Sí | - | - | Estable |
+| 14 | `Matematicas/exponentes_radicales.html` | Matemáticas | 110.0 KB | v1.0.0 | Sí | - | - | Estable |
+| 15 | `Matematicas/angulos.html` | Matemáticas | 148.5 KB | v1.0.0 | Sí | - | - | Estable |
+| 16 | `Matematicas/pitagoras.html` | Matemáticas | 163.4 KB | v1.0.0 | Sí | - | KaTeX | Estable |
+| 17 | `Cibernetica/taller_computo.html` | Cibernética | 299.9 KB | v1.0.0 | Sí | - | - | Estable |
+| 18 | `Cibernetica/precursores.html` | Cibernética | 116.5 KB | v1.0.0 | Sí | - | - | Estable |
+| 19 | `Cibernetica/circuitos.html` | Cibernética | 103.2 KB | v1.0.0 | Sí | - | Chart.js | Estable |
+| 20 | `Cibernetica/protoboard.html` | Cibernética | 60.9 KB | v1.0.0 | Sí | - | KaTeX | Estable |
+| 21 | `Cibernetica/conversiones.html` | Cibernética | 77.2 KB | v1.0.0 | Sí | - | - | Estable |
+| 22 | `Cibernetica/operaciones_basicas_binarios.html` | Cibernética | 176.0 KB | v1.0.0 | Sí | - | - | Estable |
+| 23 | `Cibernetica/compuertas_logicas.html` | Cibernética | 121.9 KB | v1.0.0 | Sí | - | KaTeX | Estable |
 | 24 | `Paquete/cibernetica-computacion2.html` | Cibernética | 353.0 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
-| 25 | `examenes_cibernetica.html` | Cibernética | 288.0 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
-| 26 | `distribucion_muestral.html` | Estadística | 125.2 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
-| 27 | `medidas_dispersion.html` | Estadística | 120.7 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
-| 28 | `amplitudes.html` | Estadística | 161.2 KB | v1.0.0 | Sí | Sí | - | Estable |
-| 29 | `cuartiles_percentiles.html` | Estadística | 179.4 KB | v1.0.0 | Sí | Sí | - | Estable |
-| 30 | `correlacion_lineal.html` | Estadística | 133.2 KB | v1.0.0 | Sí | Sí | - | Estable |
-| 31 | `probabilidad.html` | Estadística | 248.8 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
-| 32 | `funcion_distribucion_probabilidad.html` | Estadística | 249.4 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
-| 33 | `distribucion_binomial.html` | Estadística | 289.8 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
-| 34 | `distribucion_normal.html` | Estadística | 181.3 KB | v1.0.0 | Sí | Sí | - | Estable |
-| 35 | `proyectos_finales_eyp.html` | Estadística | 78.1 KB | v1.0.0 | Sí | - | - | Estable |
-| 36 | `examenes_estadistica.html` | Estadística | 199.9 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
+| 25 | `Cibernetica/examenes_cibernetica.html` | Cibernética | 288.0 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
+| 26 | `Estadistica/distribucion_muestral.html` | Estadística | 125.2 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
+| 27 | `Estadistica/medidas_dispersion.html` | Estadística | 120.7 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
+| 28 | `Estadistica/amplitudes.html` | Estadística | 161.2 KB | v1.0.0 | Sí | Sí | - | Estable |
+| 29 | `Estadistica/cuartiles_percentiles.html` | Estadística | 179.4 KB | v1.0.0 | Sí | Sí | - | Estable |
+| 30 | `Estadistica/correlacion_lineal.html` | Estadística | 133.2 KB | v1.0.0 | Sí | Sí | - | Estable |
+| 31 | `Estadistica/probabilidad.html` | Estadística | 248.8 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
+| 32 | `Estadistica/funcion_distribucion_probabilidad.html` | Estadística | 249.4 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
+| 33 | `Estadistica/distribucion_binomial.html` | Estadística | 289.8 KB | v1.0.0 | Sí | Sí | Chart.js | Estable |
+| 34 | `Estadistica/distribucion_normal.html` | Estadística | 181.3 KB | v1.0.0 | Sí | Sí | - | Estable |
+| 35 | `Estadistica/proyectos_finales_eyp.html` | Estadística | 78.1 KB | v1.0.0 | Sí | - | - | Estable |
+| 36 | `Estadistica/examenes_estadistica.html` | Estadística | 199.9 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 37 | `Extras/guia_conamat.html` | Extras | 736.9 KB | v1.0.0 | No (Autónomo) | - | Chart.js | Estable |
 | 38 | `Extras/libre_office.html` | Extras | 113.1 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 39 | `Extras/tacur_ia-pia.html` | Extras | 31.9 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
@@ -129,6 +129,8 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Diagnóstico de Auditoría / Notas de Control:** Núcleo distribuidor del portal. Todo nuevo recurso debe registrarse en la constante MENU de aula-header.js para reflejarse automáticamente aquí.
 
 ### Módulo: PROGRAMAS DE ESTUDIO 2024 (8 Páginas)
+
+Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`Programas_2024/fuentes/`](Programas_2024/fuentes/README.md).
 
 #### `Programas_2024/programa_taller_computo.html`
 - **Título en Navegador:** Cuadernillo de Taller de Cómputo
@@ -254,7 +256,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 
 ### Módulo: MATEMÁTICAS (6 Páginas)
 
-#### `los_numeros.html`
+#### `Matematicas/los_numeros.html`
 - **Título en Navegador:** Matemáticas - Los números
 - **Encabezado Principal (`<h1>`):** Los números
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `151.2 KB`
@@ -266,7 +268,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ${title}
 - **Diagnóstico de Auditoría / Notas de Control:** Totalmente responsive con estilos unificados del portal.
 
-#### `fracciones.html`
+#### `Matematicas/fracciones.html`
 - **Título en Navegador:** Matemáticas - Fracciones
 - **Encabezado Principal (`<h1>`):** Fracciones
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `148.9 KB`
@@ -278,7 +280,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ¿Qué es una fracción?, Tipos de fracciones, Fracciones equivalentes y simplificación, Comparar y ordenar fracciones, Suma y resta de fracciones
 - **Diagnóstico de Auditoría / Notas de Control:** Excelente recurso visual para afianzar conceptos abstractos de fracciones.
 
-#### `variacion_proporcional.html`
+#### `Matematicas/variacion_proporcional.html`
 - **Título en Navegador:** Matemáticas - Variación proporcional
 - **Encabezado Principal (`<h1>`):** Variación proporcional
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `135.4 KB`
@@ -290,7 +292,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ${title}
 - **Diagnóstico de Auditoría / Notas de Control:** Gráficos fluidos que sincronizan la tabla numérica con la pendiente geométrica en tiempo real.
 
-#### `exponentes_radicales.html`
+#### `Matematicas/exponentes_radicales.html`
 - **Título en Navegador:** Matemáticas - Leyes de Exponentes y Radicales
 - **Encabezado Principal (`<h1>`):** Exponentes y Radicales
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `110.0 KB`
@@ -302,7 +304,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ${n}${l.title}$${l.f}$
 - **Diagnóstico de Auditoría / Notas de Control:** Formulación matemática precisa; diseño ligero (110 KB).
 
-#### `angulos.html`
+#### `Matematicas/angulos.html`
 - **Título en Navegador:** Matemáticas - Ángulos y geometría
 - **Encabezado Principal (`<h1>`):** Ángulos, triángulos y circunferencia
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `148.5 KB`
@@ -314,7 +316,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ${title}
 - **Diagnóstico de Auditoría / Notas de Control:** Interacción táctil y de ratón muy fluida con elementos SVG/canvas.
 
-#### `pitagoras.html`
+#### `Matematicas/pitagoras.html`
 - **Título en Navegador:** Matemáticas - Pitágoras y Trigonometría del Triángulo
 - **Encabezado Principal (`<h1>`):** Pitágoras y Trigonometría
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `163.4 KB`
@@ -328,7 +330,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 
 ### Módulo: CIBERNÉTICA (9 Páginas)
 
-#### `taller_computo.html`
+#### `Cibernetica/taller_computo.html`
 - **Título en Navegador:** Taller de Cómputo · Guía interactiva
 - **Encabezado Principal (`<h1>`):** Taller de Cómputo
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `299.9 KB`
@@ -340,7 +342,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ${s.title}, Glosario, Examen final de práctica, ${u.t}
 - **Diagnóstico de Auditoría / Notas de Control:** Página extensa (299.9 KB) con múltiples recursos interactivos y gráficos SVG.
 
-#### `precursores.html`
+#### `Cibernetica/precursores.html`
 - **Título en Navegador:** Precursores de la Computación y la Cibernética
 - **Encabezado Principal (`<h1>`):** Precursores de la computación y la cibernética
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `116.5 KB`
@@ -352,7 +354,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Línea del tiempo, Perfiles y aporte principal, Red de conexiones, Mapa de lugares, Convivencia con poetas, escritores e historiadores
 - **Diagnóstico de Auditoría / Notas de Control:** Diseño muy visual y dinámico; navegación cronológica fluida.
 
-#### `circuitos.html`
+#### `Cibernetica/circuitos.html`
 - **Título en Navegador:** Cibernética - Circuitos Eléctricos
 - **Encabezado Principal (`<h1>`):** Circuitos Eléctricos
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `103.2 KB`
@@ -364,7 +366,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** La analogía del agua, Voltaje, corriente y resistencia, Corriente directa (CD) y alterna (CA), Ley de Ohm, Resistencias y código de colores
 - **Diagnóstico de Auditoría / Notas de Control:** Excelente implementación gráfica del flujo de corriente con animación en tiempo real.
 
-#### `protoboard.html`
+#### `Cibernetica/protoboard.html`
 - **Título en Navegador:** Cibernética - La Protoboard e Interconexiones
 - **Encabezado Principal (`<h1>`):** La Protoboard e Interconexiones
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `60.9 KB`
@@ -376,7 +378,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Anatomía y Probador de Continuidad, Los Componentes del Ensamblaje, Simulador de Conexión Real, Laboratorio Virtual de Conexiones, Guía de Ensamblaje Paso a Paso
 - **Diagnóstico de Auditoría / Notas de Control:** Ayuda a evitar errores típicos de cortocircuito en las prácticas presenciales de laboratorio.
 
-#### `conversiones.html`
+#### `Cibernetica/conversiones.html`
 - **Título en Navegador:** Cibernética - Conversiones Numéricas
 - **Encabezado Principal (`<h1>`):** Conversiones Numéricas
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `77.2 KB`
@@ -388,7 +390,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** 1. Conoce cada sistema, 2. Tabla de equivalencias interactiva, 3. Conversor en vivo, 3.5. Simulador de Interruptores y Focos (Bitwise Switch Panel), 4. Mapa de métodos
 - **Diagnóstico de Auditoría / Notas de Control:** Código optimizado y muy didáctico (77.2 KB).
 
-#### `operaciones_basicas_binarios.html`
+#### `Cibernetica/operaciones_basicas_binarios.html`
 - **Título en Navegador:** Operaciones básicas binarios
 - **Encabezado Principal (`<h1>`):** Operaciones básicas binarios
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `176.0 KB`
@@ -400,7 +402,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Teorema fundamental de la numeración, Reglas de las operaciones básicas, Suma binaria, Resta binaria, Multiplicación binaria
 - **Diagnóstico de Auditoría / Notas de Control:** Desglose gráfico columna por columna idéntico al procedimiento manual en papel.
 
-#### `compuertas_logicas.html`
+#### `Cibernetica/compuertas_logicas.html`
 - **Título en Navegador:** Cibernética - Compuertas Lógicas y Álgebra de Boole
 - **Encabezado Principal (`<h1>`):** Compuertas Lógicas y Álgebra de Boole
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-03 15:35` | **Peso:** `121.9 KB`
@@ -419,12 +421,12 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Objetivo Pedagógico:** Guía y paquete didáctico integral interactivo para el examen extraordinario de Cibernética y Computación II (UNAM-CCH Oriente).
 - **Funcionalidades e Interactividad:** Macro-guía con 4183 líneas de código estructurada en módulos temáticos con más de 20 laboratorios interactivos (simulación de autómatas, compilador visual Java simulado, trazas de arrays, simulador de grafos de flujo, cuestionarios interactivos de autoevaluación), barra de progreso de lectura y modo examen.
 - **Persistencia de Estado:** Guarda respuestas en memoria de sesión/localStorage.
-- **Seguridad / Control de Acceso:** Protegido con contraseña registrada en aula-header.js (CCH-Ciber2-2026).
+- **Seguridad / Control de Acceso:** Protegido con contraseña, registrada en la hoja de cálculo.
 - **Funciones Clave en Código:** `step()`, `render()`, `toggle()`, `reset()`, `draw()`, `check()`, `initPops()`, `segInit()`
 - **Estructura de Secciones (`<h2>`):** Ruta de estudio#ruta, Lenguaje de programación orientada a objetos con Java#u1, Estructuras de control de secuencia en Java#u2, Polimorfismo, constructores, colaboración y herencia de clases#u3, Interfaz gráfica de usuario#u4
 - **Diagnóstico de Auditoría / Notas de Control:** Es una de las guías más completas del proyecto. No tiene #app-header, sino su propia cabecera institucional UNAM con azul (#003B7A) y oro.
 
-#### `examenes_cibernetica.html`
+#### `Cibernetica/examenes_cibernetica.html`
 - **Título en Navegador:** Examen Cibernética 1
 - **Encabezado Principal (`<h1>`):** Usa una computadora
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-05 16:17` | **Peso:** `288.0 KB`
@@ -438,7 +440,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 
 ### Módulo: ESTADÍSTICA (11 Páginas)
 
-#### `distribucion_muestral.html`
+#### `Estadistica/distribucion_muestral.html`
 - **Título en Navegador:** Estadística - Distribución de frecuencias con datos agrupados
 - **Encabezado Principal (`<h1>`):** Distribución de frecuencias con datos agrupados
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-13 15:31` | **Peso:** `125.2 KB`
@@ -450,7 +452,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Tus datos, Tamaño del intervalo (instructivo), Tabla de distribución de frecuencias, Intervalos animados con tus datos, Media, mediana y moda
 - **Diagnóstico de Auditoría / Notas de Control:** Permite reiniciar datos con un solo clic mediante el chip de AulaDatos.
 
-#### `medidas_dispersion.html`
+#### `Estadistica/medidas_dispersion.html`
 - **Título en Navegador:** Estadística - Medidas de Dispersión
 - **Encabezado Principal (`<h1>`):** Medidas de Dispersión
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-04 14:55` | **Peso:** `120.7 KB`
@@ -462,7 +464,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Límites y número de clases, Tamaño del intervalo (instructivo), Tabla de cálculo y resultados, Gráfica
 - **Diagnóstico de Auditoría / Notas de Control:** Explica la diferencia matemática entre el divisor N y n-1 (corrección de Bessel).
 
-#### `amplitudes.html`
+#### `Estadistica/amplitudes.html`
 - **Título en Navegador:** Estadística - Amplitudes de Clase
 - **Encabezado Principal (`<h1>`):** Amplitudes de clase
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:05` | **Peso:** `161.2 KB`
@@ -474,7 +476,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Límites y número de clases, Tabla de frecuencias, Amplitud: fórmula y cómo calcularla, Media, mediana y moda con la amplitud, Manual
 - **Diagnóstico de Auditoría / Notas de Control:** Guarda automáticamente cualquier modificación que el estudiante haga en los datos de prueba.
 
-#### `cuartiles_percentiles.html`
+#### `Estadistica/cuartiles_percentiles.html`
 - **Título en Navegador:** Matemáticas - Cuartiles y percentiles
 - **Encabezado Principal (`<h1>`):** Cuartiles, percentiles y regla empírica
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:05` | **Peso:** `179.4 KB`
@@ -486,7 +488,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** ${title}
 - **Diagnóstico de Auditoría / Notas de Control:** Muestra la fórmula aplicada paso a paso con los valores sustituidos en tiempo real.
 
-#### `correlacion_lineal.html`
+#### `Estadistica/correlacion_lineal.html`
 - **Título en Navegador:** Estadística - Correlación lineal
 - **Encabezado Principal (`<h1>`):** Correlación lineal
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-13 15:31` | **Peso:** `133.2 KB`
@@ -498,7 +500,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Tus datos: pares (x, y), Covarianza, Coeficiente de correlación de Pearson ($r$), Pendiente ($m$), Ordenada al origen ($b$)
 - **Diagnóstico de Auditoría / Notas de Control:** Permite importar y restablecer conjuntos de datos bivariados estándar.
 
-#### `probabilidad.html`
+#### `Estadistica/probabilidad.html`
 - **Título en Navegador:** Estadística - Probabilidad
 - **Encabezado Principal (`<h1>`):** Probabilidad
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:05` | **Peso:** `248.8 KB`
@@ -510,7 +512,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Experimento, espacio muestral Ω y vectores, Eventos y probabilidad clásica, Enfoques de la probabilidad, Tablas de contingencia y reglas básicas, Diagrama de árbol
 - **Diagnóstico de Auditoría / Notas de Control:** Simulación Monte Carlo en vivo con miles de iteraciones sin congelar la interfaz.
 
-#### `funcion_distribucion_probabilidad.html`
+#### `Estadistica/funcion_distribucion_probabilidad.html`
 - **Título en Navegador:** Estadística - Función de distribución de probabilidad
 - **Encabezado Principal (`<h1>`):** Función de distribución de probabilidad
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:05` | **Peso:** `249.4 KB`
@@ -522,7 +524,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Problema guiado: del enunciado a la FDP, Recordando: función, dominio, codominio y rango, Intervalos abiertos y cerrados: círculo vacío ○ y relleno ●, Variable aleatoria: una regla que convierte resultados en números, ¿Cuándo una tabla es una FDP? Condiciones y la constante k
 - **Diagnóstico de Auditoría / Notas de Control:** Alerta visual en caso de que la suma de probabilidades no sea exactamente 1.
 
-#### `distribucion_binomial.html`
+#### `Estadistica/distribucion_binomial.html`
 - **Título en Navegador:** Estadística - Distribución binomial
 - **Encabezado Principal (`<h1>`):** Distribución binomial
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:05` | **Peso:** `289.8 KB`
@@ -534,7 +536,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Principios de conteo: multiplicar y sumar, Factorial: ordenar n elementos, Permutaciones: el orden importa, Combinaciones: el orden NO importa, ¿Permutación o combinación? Tú decides
 - **Diagnóstico de Auditoría / Notas de Control:** Una de las herramientas más potentes y solicitadas por alumnos de Estadística II (289.8 KB).
 
-#### `distribucion_normal.html`
+#### `Estadistica/distribucion_normal.html`
 - **Título en Navegador:** Estadística - Distribución normal
 - **Encabezado Principal (`<h1>`):** Distribución normal
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:05` | **Peso:** `181.3 KB`
@@ -546,7 +548,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** La campana nace de la binomial, Del histograma a la curva de densidad, Anatomía de la campana: μ, σ y áreas, La regla empírica: 68 – 95 – 99.7, Normal estándar y la tabla Z
 - **Diagnóstico de Auditoría / Notas de Control:** Evita el uso de tablas impresas de Z al proporcionar el valor y la gráfica en tiempo real.
 
-#### `proyectos_finales_eyp.html`
+#### `Estadistica/proyectos_finales_eyp.html`
 - **Título en Navegador:** Proyectos finales EyP
 - **Encabezado Principal (`<h1>`):** Proyecto final de Estadística y Probabilidad
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-10-27 15:04` | **Peso:** `78.1 KB`
@@ -558,7 +560,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Estructura de Secciones (`<h2>`):** Estadística y Probabilidad I, Estadística y Probabilidad II, Acceso, ¿En qué consiste?, Datos obligatorios de la portada
 - **Diagnóstico de Auditoría / Notas de Control:** Diseño claro y ordenado para consulta estudiantil durante el cierre de semestre.
 
-#### `examenes_estadistica.html`
+#### `Estadistica/examenes_estadistica.html`
 - **Título en Navegador:** Examen de Estadística
 - **Encabezado Principal (`<h1>`):** Usa una computadora
 - **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-05 16:17` | **Peso:** `199.9 KB`
@@ -662,12 +664,14 @@ Ubicados en la carpeta `Cuadernillos/PDF/`, estos documentos impresos/digitales 
 
 ## 6. Integración con Google Apps Script
 
-El menú global en `aula-header.js` enlaza 6 soluciones web desarrolladas en **Google Apps Script** para procesos de gestión escolar y seguimiento académico:
+Las direcciones están en `js/apps-gs.js` y se editan en [`Apps_GS/administrador/`](Apps_GS/administrador/README.md). El código de cada proyecto se reúne en [`Apps_GS/`](Apps_GS/README.md); no se sube a Git porque el sitio es público.
+
+El menú global en `js/aula-header.js` enlaza 6 soluciones web desarrolladas en **Google Apps Script** para procesos de gestión escolar y seguimiento académico:
 
 1. **Catalogador de trayectoria CCH:** Herramienta de visualización del mapa curricular del alumno.
 2. **PAE · Asistencia (formulario CCH):** Sistema de control de asistencias para el Programa de Apoyo al Egreso.
-3. **Página de equipos (Forms):** Plataforma para registro de equipos de trabajo (Clave: `K88B88JP`).
-4. **Página de Constancias PIA:** Generador y validador de constancias para el Programa de Iniciación a la Actividad Académica (Clave: `PIA2026`).
+3. **Página de equipos (Forms):** Plataforma para registro de equipos de trabajo.
+4. **Página de Constancias PIA:** Generador y validador de constancias para el Programa de Iniciación a la Actividad Académica.
 5. **Página de prompts:** Banco institucional de prompts para docentes y alumnos.
 6. **Base de proyectos SILADIN Jóvenes:** Repositorio y seguimiento de proyectos de investigación científica escolar.
 
@@ -678,11 +682,11 @@ El menú global en `aula-header.js` enlaza 6 soluciones web desarrolladas en **G
 Durante la inspección de los 43 archivos se identificaron hallazgos clave que deben considerarse al dar seguimiento o realizar actualizaciones:
 
 ### 7.1 Hallazgos Identificados
-1. **Disparidad en la Cabecera Global (`aula-header.js`):**
-   - 25 páginas tienen integrado el header global con `#app-header`, `auth-config.js` y `aula-header.js`.
+1. **Disparidad en la Cabecera Global (`js/aula-header.js`):**
+   - 25 páginas tienen integrado el header global con `#app-header`, `js/auth-config.js` y `js/aula-header.js`.
    - Las 8 páginas de `Programas_2024/` utilizan su propia barra `.pbar` y no incluyen un botón directo para regresar al `index.html` general.
    - Los 2 `Cuadernillos/` utilizan una arquitectura de aplicación independiente con riel lateral (`.rail`), idónea para lectura inmersiva.
-   - Las páginas de evaluación (`examenes_cibernetica.html`, `examenes_estadistica.html`) omiten deliberadamente el header para mantener un entorno de examen seguro y cronometrado.
+   - Las páginas de evaluación (`Cibernetica/examenes_cibernetica.html`, `Estadistica/examenes_estadistica.html`) omiten deliberadamente el header para mantener un entorno de examen seguro y cronometrado.
 
 2. **Scripts de Terceros Inyectados por Bloqueadores:**
    - En `Extras/tacur_ia-pia.html` (líneas 5-6) se identificó un tag `<script src='//local.adguard.org?...'>` inyectado por un software de filtrado local durante una descarga. **Recomendación:** Eliminar estas dos líneas para mantener el código limpio e independiente de redes locales.
@@ -690,8 +694,8 @@ Durante la inspección de los 43 archivos se identificaron hallazgos clave que d
 3. **Estructura HTML en `Extras/guia_conamat.html`:**
    - Se identificó que las etiquetas `<title>` y los `<link>` tipográficos se encuentran ubicados dentro del bloque `<body>`. Aunque los navegadores modernos lo renderizan correctamente, se aconseja reubicarlos dentro de `<head>` para optimizar el estándar W3C.
 
-4. **Potencial de Expansión de `aula-datos.js`:**
-   - Actualmente, `aula-datos.js` se explota al máximo en las páginas de **Estadística** (distribución muestral, medidas de dispersión, amplitudes, cuartiles, correlación, probabilidad, binomial, normal). Este mismo mecanismo puede extenderse fácilmente a las páginas de **Matemáticas** y **Cibernética** para que los alumnos no pierdan sus ejercicios al recargar la página.
+4. **Potencial de Expansión de `js/aula-datos.js`:**
+   - Actualmente, `js/aula-datos.js` se explota al máximo en las páginas de **Estadística** (distribución muestral, medidas de dispersión, amplitudes, cuartiles, correlación, probabilidad, binomial, normal). Este mismo mecanismo puede extenderse fácilmente a las páginas de **Matemáticas** y **Cibernética** para que los alumnos no pierdan sus ejercicios al recargar la página.
 
 ---
 
@@ -719,13 +723,21 @@ Solicitud de Cambio:
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
 
+- **v2.0.0 (31-Dic-2026):**
+  - Las páginas de la raíz pasan a `Matematicas/`, `Cibernetica/` y `Estadistica/`, y los scripts compartidos a `js/`. En la raíz solo quedan `index.html` y `404.html`.
+  - `404.html` redirige las direcciones anteriores (p. ej. `/fracciones.html`) a su nueva carpeta en GitHub Pages.
+  - La contraseña maestra se compara por hash MD5. Las de las apps salen del sitio: el menú las pide a la hoja de cálculo al desbloquearse.
+  - `Programas_2024/fuentes/`: PDF oficiales del CCH, guía de actualización y verificador `cartas.py`.
+  - Nueva carpeta `Apps_GS/` con un directorio por cada proyecto de Google Apps Script.
+  - `js/apps-gs.js` es la fuente única de las direcciones de Apps Script, con un administrador que puede guardarlas en una hoja de cálculo.
+
 - **v1.1.0 (26-Dic-2026):**
-  - Nuevo módulo `aula-3d.js` con botón 2D/3D (2D por defecto) y Three.js r188 servido desde `libs/three-0.188.0/` con carga diferida.
+  - Nuevo módulo `js/aula-3d.js` con botón 2D/3D (2D por defecto) y Three.js r188 servido desde `libs/three-0.188.0/` con carga diferida.
   - Vista 3D en las gráficas de Binomial, Normal, Función de distribución de probabilidad y Medidas de dispersión.
   - Auditoría de carga (Estadística I y II, Cibernética II): Prism 1.29.0 servido desde `libs/prism-1.29.0/` en `Paquete/cibernetica-computacion2.html` (antes desde cdnjs) y laboratorios de `programa_estadistica1/2` y `programa_cibernetica2` armados por turnos de ~40 ms para que la página termine de cargar antes.
 
 - **v1.0.0 (17-Nov-2026):**
   - Auditoría técnica completa de las 43 páginas HTML del repositorio.
   - Catalogación detallada de especificaciones, funciones interactivas y librerías externas.
-  - Mapeo de persistencia en cliente (`aula-datos.js`) y sistema de navegación (`aula-header.js`).
+  - Mapeo de persistencia en cliente (`js/aula-datos.js`) y sistema de navegación (`js/aula-header.js`).
   - Creación del `README.md` técnico para control de versiones permanente.

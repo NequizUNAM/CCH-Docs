@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrador de Apps GS</title>
+<!-- La misma página funciona en dos lugares:
+     · en el Aula: lee js/apps-gs.js y guarda los cambios en este navegador;
+     · en Apps Script: lee y guarda en la hoja de cálculo (ver Codigo.gs). -->
+<style>
+:root{--c1:#e03131;--c2:#1c7ed6;--c3:#2f9e44;--c4:#f08c00;--p1:#fdeaea;--p2:#e7f1fb;--p3:#e6f6ea;--p4:#fff4e0;--ink:#0f172a;--ink2:#1e293b;--text:#334155;--muted:#5b6b80;--line:#e2e8f0;--sh:0 4px 10px rgba(15,23,42,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:var(--ink2);font:16px/1.45 'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+header{background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;border-bottom:5px solid #e8590c;padding:1.4rem 1rem}
+.w{max-width:1100px;margin:auto}
+header a{color:#cbd5e1;font-size:.9rem}
+h1{font-size:1.6rem;margin:.3rem 0 .2rem}
+#modo{margin:0;color:#cbd5e1;font-size:.95rem;max-width:70ch}
+main{padding:1rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.bar input{flex:1 1 220px}
+input,select,textarea{font:inherit;width:100%;min-width:0;padding:.5rem .7rem;border:1px solid #b6c2d2;border-radius:10px;background:#fff;color:inherit}
+button,.b{font:600 .9rem/1.2 inherit;font-family:inherit;border:1px solid #b6c2d2;background:#fff;color:var(--ink2);border-radius:999px;padding:.55rem .95rem;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.b:hover{background:var(--p2)}
+.pri{background:var(--ink2);border-color:var(--ink2);color:#fff}.pri:hover{background:#334155}
+.del{color:#b42318}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #f08c00;outline-offset:2px}
+.list{display:grid;gap:.8rem}
+.p{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:1rem;display:grid;gap:.6rem;min-width:0}
+.p .top{display:flex;gap:.6rem;align-items:flex-start;justify-content:space-between}
+.p h2{font-size:1.08rem;margin:0}
+.p p{margin:.15rem 0 0;color:var(--text);font-size:.92rem;max-width:75ch}
+.meta{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.tag{font-size:.78rem;font-weight:700;border-radius:999px;padding:.15rem .6rem;margin-right:.4rem;white-space:nowrap}
+.Activo{background:var(--p3);color:#1e6b30}.En{background:var(--p4);color:#8a4b00}.Obsoleto{background:#e9edf3;color:#475569}
+.links{display:flex;flex-wrap:wrap;gap:.45rem}
+.links>span{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.87rem}
+.links a,.links button,.links i{border:0;border-radius:0;padding:.42rem .7rem;font:600 .87rem/1.3 inherit;font-family:inherit;color:#125a9c;text-decoration:none;background:#fff}
+.links a:hover,.links button:hover{background:var(--p2)}
+.links button{border-left:1px solid var(--line);color:var(--text)}
+.links i{color:#8a4b00;background:var(--p4);font-style:normal}
+.empty{background:#fff;border-radius:16px;padding:2rem;text-align:center;color:var(--text)}
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 1.5rem));max-height:92vh;box-shadow:0 18px 40px rgba(15,23,42,.3);color:inherit}
+dialog::backdrop{background:rgba(15,23,42,.55)}
+dialog form{padding:1.2rem}
+dialog h2{margin:0 0 1rem;font-size:1.25rem}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.g label{font-weight:600;font-size:.88rem;display:grid;gap:.25rem;min-width:0;align-content:start}
+.g .full{grid-column:1/-1}
+.g small{font-weight:400;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;justify-content:flex-end}
+.foot .del{margin-right:auto}
+.err{color:#b42318;font-weight:600;margin:.8rem 0 0}
+details{margin-top:1rem}summary{cursor:pointer;font-weight:600}
+.h{border-top:1px solid var(--line);padding:.5rem 0;font-size:.85rem;overflow-wrap:anywhere}
+#msg{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:.7rem 1.1rem;max-width:calc(100vw - 2rem);width:max-content;box-shadow:0 10px 25px rgba(15,23,42,.3);z-index:5}
+[hidden]{display:none!important}
+.p .top>div{min-width:0}.p .top>button{flex:none}
+@media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <a id="volver" href="../../index.html">← Aula Digital</a>
+  <h1>Administrador de Apps GS</h1>
+  <p id="modo">Cargando…</p>
+</div></header>
+<main class="w">
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar proyecto, carpeta o dirección" aria-label="Buscar proyecto">
+    <button type="button" id="nuevo">Nuevo proyecto</button>
+    <button type="button" id="exportar">Descargar respaldo</button>
+    <button type="button" id="importar">Cargar respaldo</button>
+    <button type="button" id="publicar" class="pri">Guardar en el Aula</button>
+    <input type="file" id="archivo" accept=".json,application/json" hidden>
+  </div>
+  <div class="list" id="lista"></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="f" novalidate>
+  <h2 id="dlg-t"></h2>
+  <div class="g" id="campos"></div>
+  <details id="hist"><summary>Cambios anteriores</summary><div id="hist-l"></div></details>
+  <p class="err" id="err" role="alert" hidden></p>
+  <div class="foot">
+    <button type="button" class="del" id="borrar">Eliminar</button>
+    <button type="button" id="cancelar">Cancelar</button>
+    <button type="submit" class="pri" id="ok">Guardar</button>
+  </div>
+</form></dialog>
+<div id="msg" role="status" hidden></div>
+
+<script src="../../js/apps-gs.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* [clave, etiqueta, ayuda, opciones]. Lo que está en PRIVADOS nunca se escribe en js/apps-gs.js. */
+const EN_GS = typeof google !== 'undefined' && !!(google.script && google.script.run);
+const CAMPOS = [
+  ['nombre', 'Nombre', '', { full: 1 }],
+  ['url', 'URL de la aplicación', 'La que termina en /exec', { full: 1, url: 1 }],
+  ['editor', 'URL del editor de Apps Script', 'script.google.com/…/edit', { full: 1, url: 1 }],
+  ['hoja', 'URL de la hoja de cálculo', '', { full: 1, url: 1 }],
+  ['carpeta', 'URL de la carpeta de Drive', '', { full: 1, url: 1 }],
+  ['tipo', 'Tipo', '', { sel: ['Apps Script', 'GitHub', 'Otro'] }],
+  ['directorio', 'Carpeta en el proyecto', 'Ej. Apps_GS/examenes'],
+  ['version', 'Versión', 'Ej. 1.2.0'],
+  ['estado', 'Estado', '', { sel: ['Activo', 'En desarrollo', 'Obsoleto'] }],
+  ['menu', 'Mostrar en el menú del Aula', '', { sel: ['si', 'no'] }],
+  ['usadoEn', 'Se usa en', 'Página del Aula que la necesita'],
+  ['clave', 'Contraseña', 'Se guarda en «Hoja 1»', { gs: 1 }],
+  ['llave', 'Mostrar llave en el menú', 'Quien desbloquee el Aula verá la contraseña', { sel: ['no', 'si'] }],
+  ['icono', 'Ícono', 'Nombre de Bootstrap Icons, ej. bi-people-fill'],
+  ['id', 'Identificador', 'Minúsculas y guiones. No se puede cambiar después'],
+  ['descripcion', 'Qué hace', '', { full: 1, area: 1 }],
+  ['notas', 'Notas privadas', '', { full: 1, area: 1 }]
+].filter(c => EN_GS || !(c[3] && c[3].gs));
+const CLAVES = CAMPOS.map(c => c[0]).concat('actualizado');
+const PRIVADOS = ['editor', 'hoja', 'carpeta', 'clave', 'notas'];
+const PUBLICOS = ['id', 'nombre', 'tipo', 'descripcion', 'estado', 'version', 'url', 'directorio', 'usadoEn', 'icono', 'menu', 'llave'];
+const ENLACES = [['url', 'Aplicación'], ['editor', 'Editor'], ['hoja', 'Hoja'], ['carpeta', 'Carpeta Drive']];
+/* La contraseña solo se maneja en la hoja, nunca en este navegador. */
+const normal = p => Object.fromEntries(CLAVES.map(k => [k, String(p && p[k] != null ? p[k] : '').trim()]));
+
+function validar(p) {
+  if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(p.id)) return 'El identificador solo admite minúsculas, números y guiones.';
+  if (!p.nombre) return 'Escribe el nombre.';
+  if (!['Activo', 'En desarrollo', 'Obsoleto'].includes(p.estado)) return 'El estado no es válido.';
+  const mala = CAMPOS.find(c => c[3] && c[3].url && p[c[0]] && !/^https:\/\/[^\s"'<>]+$/.test(p[c[0]]));
+  return mala ? `«${mala[1]}» debe ser una dirección completa que empiece con https://` : '';
+}
+
+/* ===== Dónde se guarda: hoja de cálculo o este navegador ===== */
+const servidor = (fn, ...a) => new Promise((si, no) => google.script.run.withSuccessHandler(si).withFailureHandler(no)[fn](...a));
+const enHoja = {
+  cargar: () => servidor('cargar'), guardar: p => servidor('guardar', p),
+  eliminar: id => servidor('eliminar', id), importar: l => servidor('importar', l)
+};
+const enNavegador = (() => {
+  const K = 'aula-apps-gs';
+  const archivo = window.AULA_APPS || { actualizado: '', apps: [] };
+  let d = null;
+  const leer = () => {
+    let g = null;
+    try { g = JSON.parse(localStorage.getItem(K)); } catch (e) { }
+    if (!g || !Array.isArray(g.proyectos)) g = { base: '', proyectos: [], historial: [] };
+    if (g.base !== archivo.actualizado) {
+      /* js/apps-gs.js cambió: manda el archivo; de aquí solo se conservan los datos privados. */
+      const antes = Object.fromEntries(g.proyectos.map(p => [p.id, p]));
+      g.proyectos = archivo.apps.map(a => {
+        const v = antes[a.id] || {};
+        return normal({ ...a, ...Object.fromEntries(PRIVADOS.concat('actualizado').map(k => [k, v[k]])) });
+      });
+      g.base = archivo.actualizado;
+    }
+    return g;
+  };
+  const fecha = () => { const t = new Date(); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' '); };
+  const fin = () => {
+    try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { throw new Error('Este navegador no permite guardar datos.'); }
+    return { proyectos: d.proyectos, historial: d.historial };
+  };
+  const anota = (id, campo, antes, despues) => d.historial.unshift({ fecha: fecha(), id, campo, antes, despues });
+  const poner = n => {
+    const i = d.proyectos.findIndex(x => x.id === n.id), v = d.proyectos[i];
+    const dif = CLAVES.filter(k => k !== 'actualizado' && (v ? v[k] : '') !== n[k]);
+    if (v && !dif.length) return;
+    n.actualizado = fecha();
+    if (v) { dif.forEach(k => anota(n.id, k, v[k], n[k])); d.proyectos[i] = n; }
+    else { anota(n.id, 'CREADO', '', n.url); d.proyectos.push(n); }
+  };
+  return {
+    cargar: async () => { d = leer(); return { proyectos: d.proyectos, historial: d.historial }; },
+    guardar: async p => { poner(p); return fin(); },
+    eliminar: async id => {
+      const p = d.proyectos.find(x => x.id === id);
+      anota(id, 'ELIMINADO', JSON.stringify(p), ''); d.proyectos = d.proyectos.filter(x => x !== p); return fin();
+    },
+    importar: async l => {
+      l.forEach(n => { const v = d.proyectos.find(x => x.id === n.id); if (v) CLAVES.forEach(k => { if (!n[k]) n[k] = v[k]; }); poner(n); });
+      return fin();
+    }
+  };
+})();
+const datos = EN_GS ? enHoja : enNavegador;
+
+/* ===== Pantalla ===== */
+let S = { proyectos: [], historial: [] }, editando = null, tMsg = 0;
+function aviso(t) { const m = $('#msg'); m.textContent = t; m.hidden = false; clearTimeout(tMsg); tMsg = setTimeout(() => { m.hidden = true; }, 6000); }
+const texto = e => String(e && e.message || e).replace(/^(Error|Exception): /, '');
+
+function pintar() {
+  const quitar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = quitar($('#q').value.trim());
+  const l = S.proyectos.filter(p => !q || quitar(CLAVES.map(k => p[k]).join(' ')).includes(q));
+  $('#lista').innerHTML = l.map(p => `<article class="p"><div class="top"><div><h2>${esc(p.nombre)}</h2>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}</div>
+      <button type="button" data-ed="${esc(p.id)}" aria-label="Editar ${esc(p.nombre)}">Editar</button></div>
+    <div class="links">${ENLACES.map(([k, t]) => /^https:\/\//.test(p[k])
+      ? `<span><a href="${esc(p[k])}" target="_blank" rel="noopener noreferrer">${t}</a><button type="button" data-cp="${esc(p[k])}" aria-label="Copiar ${t} de ${esc(p.nombre)}">Copiar</button></span>`
+      : `<span><i>Falta: ${t}</i></span>`).join('')}${p.clave ? `<span><button type="button" data-cp="${esc(p.clave)}" data-que="Contraseña copiada.">Copiar contraseña</button></span>` : ''}</div>
+    <div class="meta"><span class="tag ${esc(p.estado.split(' ')[0])}">${esc(p.estado)}</span>${[p.tipo, p.version && 'v' + p.version, p.directorio, p.usadoEn && 'Se usa en ' + p.usadoEn, p.actualizado && 'Cambió el ' + p.actualizado].filter(Boolean).map(esc).join(' · ')}</div></article>`).join('')
+    || `<div class="empty">${S.proyectos.length ? 'Ningún proyecto coincide con la búsqueda.' : 'La hoja aún no tiene proyectos. Usa «Cargar respaldo» con el archivo que descargaste desde el administrador del Aula, o agrega uno nuevo.'}</div>`;
+}
+
+function abrir(p) {
+  editando = p;
+  const v = p || normal({ tipo: 'Apps Script', estado: 'En desarrollo', menu: 'no', icono: 'bi-google', version: '1.0.0' });
+  $('#dlg-t').textContent = p ? p.nombre : 'Nuevo proyecto';
+  $('#campos').innerHTML = CAMPOS.map(([k, t, ay, o = {}]) => {
+    const at = `name="${k}" id="c-${k}"${k === 'id' && p ? ' readonly' : ''}`;
+    const c = o.sel ? `<select ${at}>${o.sel.map(x => `<option value="${x}"${x === v[k] ? ' selected' : ''}>${x === 'si' ? 'Sí' : x === 'no' ? 'No' : x}</option>`).join('')}</select>`
+      : o.area ? `<textarea ${at} rows="3">${esc(v[k])}</textarea>` : `<input ${at} value="${esc(v[k])}" autocomplete="off"${o.url ? ' inputmode="url"' : ''}>`;
+    return `<label class="${o.full ? 'full' : ''}">${t}${c}${ay ? `<small>${ay}</small>` : ''}</label>`;
+  }).join('');
+  const h = p ? S.historial.filter(x => x.id === p.id) : [];
+  $('#hist').hidden = !h.length; $('#hist').open = false;
+  $('#hist-l').innerHTML = h.map(x => { const c = CAMPOS.find(y => y[0] === x.campo); return `<div class="h"><b>${esc(x.fecha)} · ${esc(c ? c[1] : x.campo)}</b><br>Antes: ${esc(x.antes || '(vacío)')}<br>Después: ${esc(x.despues || '(vacío)')}</div>`; }).join('');
+  $('#borrar').hidden = !p; $('#err').hidden = true;
+  $('#dlg').showModal();
+}
+
+async function ejecutar(boton, fn) {
+  boton.disabled = true;
+  try { await fn(); return true; } catch (e) { const t = texto(e); if ($('#dlg').open) { $('#err').textContent = t; $('#err').hidden = false; } else aviso(t); return false; }
+  finally { boton.disabled = false; }
+}
+const actualizar = r => { S = { ...S, ...r }; pintar(); };
+
+$('#q').addEventListener('input', pintar);
+$('#nuevo').addEventListener('click', () => abrir(null));
+$('#cancelar').addEventListener('click', () => $('#dlg').close());
+$('#lista').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ed) return abrir(S.proyectos.find(p => p.id === b.dataset.ed));
+  if (b.dataset.cp) aviso(await copiar(b.dataset.cp) ? b.dataset.que || 'Dirección copiada.' : 'No se pudo copiar. Mantén presionado el enlace para copiarlo.');
+});
+async function copiar(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select();
+    const ok = document.execCommand('copy'); a.remove(); return ok;
+  }
+}
+$('#f').addEventListener('submit', e => {
+  e.preventDefault();
+  ejecutar($('#ok'), async () => {
+    const p = normal(Object.fromEntries(new FormData($('#f'))));
+    const mal = validar(p); if (mal) throw new Error(mal);
+    if (!editando && S.proyectos.some(x => x.id === p.id)) throw new Error('Ya existe un proyecto con ese identificador.');
+    actualizar(await datos.guardar(p)); $('#dlg').close();
+    aviso(EN_GS ? 'Guardado en la hoja. Para que el Aula lo use, pulsa «Guardar en el Aula».' : 'Guardado en este navegador. Para que el Aula lo use, pulsa «Guardar en el Aula».');
+  });
+});
+$('#borrar').addEventListener('click', () => {
+  if (!confirm(`¿Eliminar «${editando.nombre}» de la lista? La aplicación en Google no se borra.`)) return;
+  ejecutar($('#borrar'), async () => { actualizar(await datos.eliminar(editando.id)); $('#dlg').close(); aviso('Eliminado de la lista.'); });
+});
+
+/* ===== Respaldo y archivo del Aula ===== */
+function descargar(nombre, contenido, tipo) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('#exportar').addEventListener('click', () => {
+  if (EN_GS && !confirm('El respaldo incluye las contraseñas privadas. No lo subas a GitHub. ¿Descargar?')) return;
+  descargar('respaldo-apps-gs.json', JSON.stringify({ proyectos: S.proyectos, historial: S.historial }, null, 2), 'application/json');
+});
+$('#importar').addEventListener('click', () => $('#archivo').click());
+$('#archivo').addEventListener('change', async () => {
+  const f = $('#archivo').files[0]; $('#archivo').value = ''; if (!f) return;
+  ejecutar($('#importar'), async () => {
+    let l; try { l = JSON.parse(await f.text()).proyectos.map(normal); } catch (e) { throw new Error('El archivo no es un respaldo del administrador.'); }
+    const mal = l.map(p => validar(p) && `${p.nombre || p.id}: ${validar(p)}`).find(Boolean); if (mal) throw new Error(mal);
+    if (!confirm(`Se agregarán o actualizarán ${l.length} proyectos. ¿Continuar?`)) return;
+    actualizar(await datos.importar(l)); aviso('Respaldo cargado.');
+  });
+});
+/* Texto completo de js/apps-gs.js, solo con los campos públicos */
+function archivoAula() {
+  const apps = S.proyectos.map(p => Object.fromEntries(PUBLICOS.map(k => [k, p[k]])));
+  return `/* apps-gs.js — direcciones de los proyectos de Google Apps Script.
+   Lo genera Apps_GS/administrador; de aquí las leen el menú y las páginas que usan un Apps Script.
+   Es público: no agregues contraseñas ni enlaces a editores. */
+window.AULA_APPS = ${JSON.stringify({ actualizado: new Date().toISOString(), apps }, null, 2)};
+`;
+}
+$('#publicar').addEventListener('click', () => ejecutar($('#publicar'), async () => {
+  const t = archivoAula();
+  if (EN_GS && S.publicar) {
+    if (!confirm('Se actualizará js/apps-gs.js en GitHub y el cambio será público. ¿Continuar?')) return;
+    await servidor('publicar', t); return aviso('Publicado. El Aula se actualiza en uno o dos minutos.');
+  }
+  if (!EN_GS && window.showSaveFilePicker) {
+    try {
+      const h = await showSaveFilePicker({ suggestedName: 'apps-gs.js', types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }] });
+      const w = await h.createWritable(); await w.write(t); await w.close();
+      return aviso('Archivo guardado. Si reemplazaste js/apps-gs.js, falta subirlo a GitHub.');
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  descargar('apps-gs.js', t, 'text/javascript');
+  aviso('Descargado. Reemplaza con él js/apps-gs.js y súbelo a GitHub.');
+}));
+
+$('#modo').textContent = EN_GS ? 'Los datos se guardan en tu hoja de cálculo.'
+  : 'Los cambios se guardan solo en este navegador. Descarga un respaldo o conecta tu hoja de cálculo para no perderlos.';
+if (EN_GS) $('#volver').remove();
+datos.cargar().then(actualizar, e => { $('#modo').textContent = 'No se pudo cargar: ' + texto(e); });
+</script>
+</body>
+</html>
