@@ -2,8 +2,8 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v1.0.0` (Auditoría Técnica y Línea Base Integral)  
-> **Fecha de Auditoría:** 17 de Noviembre de 2026  
+> **Versión General:** `v2.1.0` (Carga rápida: íconos y Bootstrap recortados, fuentes propias, service worker)  
+> **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 31 de Diciembre de 2026  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
 ---
@@ -58,7 +58,9 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Bootstrap Icons 1.11.x:** Iconografía vectorial en cabeceras y tarjetas.
 - **KaTeX 0.16.9:** Renderizado tipográfico ultra-rápido de fórmulas matemáticas y ecuaciones en sintaxis LaTeX.
 - **Chart.js:** Graficación en lienzo HTML5 canvas (histogramas, curvas de densidad, regresión lineal, dispersión).
-- **Google Fonts:** Tipografías especializadas (`Space Grotesk`, `Inter`, `Fraunces`, `Source Sans 3`, `JetBrains Mono`, `Bricolage Grotesque`).
+- **Fuentes:** `libs/fuentes-aula/` sirve desde el sitio `Inter`, `Space Grotesk`, `JetBrains Mono`, `Caveat`, `Fraunces`, `Source Sans 3` y `Archivo` (cuadernillos, programas y paquete). Solo `Extras/` sigue pidiendo Google Fonts.
+- **Recortes propios (v2.1.0):** `libs/bootstrap-5.3.3-aula/` (Bootstrap solo con las clases del sitio, se regenera con `tools/bootstrap-recorte.mjs`) y `libs/bootstrap-icons-1.11.3-aula/` (solo los íconos que usa el sitio, se regenera con `tools/iconos-recorte.py`). Si una página nueva usa una clase o un ícono que no estaba, vuelve a correr el script correspondiente.
+- **Service worker:** `sw.js` (activado por `js/sw-registro.js` en cada página) guarda en el equipo librerías, estilos, código y fuentes. Las páginas `.html` siempre se piden primero a la red. Para borrar lo guardado en todos los equipos, cambia `VERSION` en `sw.js`.
 
 ---
 
@@ -722,6 +724,14 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.1.0 (31-Dic-2026):** auditoría de carga.
+  - Fuente de íconos recortada a los 652 íconos que usa el sitio: de 127 KB a 40 KB (`libs/bootstrap-icons-1.11.3-aula/`). Todas las páginas usan esta versión.
+  - Un solo Bootstrap 5.3.3 en todo el sitio (antes 5.3.2 y 5.3.3) y su CSS recortado: de 227 KB a 153 KB (`libs/bootstrap-5.3.3-aula/`).
+  - KaTeX, Chart.js, SweetAlert2, Leaflet, html2canvas y confetti salen de `<head>` en 8 páginas, para que se pinten antes de descargarlas.
+  - Cuadernillos, programas y paquete de Cibernética II usan fuentes servidas desde el sitio (`libs/fuentes-aula/`), sin conectarse a Google. Las fórmulas de los cuadernillos se dibujan al terminar de leer la página, sin esperar a las fuentes.
+  - El código de `cuadernillo_estadistica1`, `cuadernillo_estadistica2` y `cibernetica-computacion2` pasa a su propio `.js` junto al HTML, para que el navegador lo guarde.
+  - Nuevo `sw.js` + `js/sw-registro.js`: la segunda visita toma librerías, estilos y fuentes del equipo.
 
 - **v2.0.0 (31-Dic-2026):**
   - Las páginas de la raíz pasan a `Matematicas/`, `Cibernetica/` y `Estadistica/`, y los scripts compartidos a `js/`. En la raíz solo quedan `index.html` y `404.html`.
