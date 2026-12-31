@@ -1,9 +1,9 @@
 /**
- * ADMINISTRADOR DE APPS GS · v1.0.0
+ * ADMINISTRADOR DE APPS GS · v1.1.0
  * Guarda en una hoja de cálculo las direcciones de todos los proyectos de Apps Script
  * y puede publicarlas en el Aula Digital (js/apps-gs.js en GitHub).
  *
- * Las contraseñas viven solo en la columna Password de «Hoja 1». El Aula las pide con doPost.
+ * Las contraseñas viven solo en la columna clave de «Proyectos_GS». El Aula las pide con doPost.
  *
  * Archivos: Codigo.gs + index.html. Se instala dentro de la hoja (ver README.md).
  * Dos implementaciones, ambas ejecutadas como «Yo»:
@@ -12,13 +12,12 @@
  */
 const HOJA = 'Proyectos_GS';
 const HISTORIAL = 'Historial_GS';
-const CAMPOS = ['id', 'nombre', 'tipo', 'descripcion', 'estado', 'version', 'url', 'editor', 'hoja', 'carpeta',
+const CAMPOS = ['id', 'nombre', 'tipo', 'descripcion', 'estado', 'version', 'url', 'clave', 'editor', 'hoja', 'carpeta',
   'directorio', 'usadoEn', 'icono', 'menu', 'llave', 'notas', 'actualizado'];
 const ENC_HISTORIAL = ['fecha', 'id', 'campo', 'antes', 'despues'];
 const CAMPOS_URL = ['url', 'editor', 'hoja', 'carpeta'];
 const TIPOS = ['Apps Script', 'GitHub', 'Otro'];
 const ESTADOS = ['Activo', 'En desarrollo', 'Obsoleto'];
-const HOJA_CLAVES = 'Hoja 1';     // Nombre | Tipo | Password | URL: aquí viven las contraseñas
 const PASSWORD_MD5 = 'cc66bc63aa72adbc8b22ff56c8d2c99d'; // contraseña maestra: el mismo valor que js/auth-config.js
 const MAX_INTENTOS = 10;          // contraseñas incorrectas permitidas cada 15 minutos
 const GITHUB = { repo: 'NequizUNAM/CCH-Docs', rama: 'main', archivo: 'js/apps-gs.js' };
@@ -28,7 +27,6 @@ const GITHUB = { repo: 'NequizUNAM/CCH-Docs', rama: 'main', archivo: 'js/apps-gs
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Apps GS')
     .addItem('Preparar hojas', 'prepararHojas')
-    .addItem('Agregar proyectos que falten de «' + HOJA_CLAVES + '»', 'agregarFaltantes')
     .addItem('Guardar token de GitHub', 'guardarToken')
     .addToUi();
 }
@@ -38,17 +36,6 @@ function prepararHojas() {
   hoja_(HOJA, CAMPOS);
   hoja_(HISTORIAL, ENC_HISTORIAL);
   ui.alert('Listo: existen las hojas ' + HOJA + ' e ' + HISTORIAL + '.');
-}
-
-/** Agrega al administrador los proyectos que solo están en la hoja de contraseñas. */
-function agregarFaltantes() {
-  const proyectos = leer_().proyectos;
-  const lista = filasClaves_().filas.filter(f => f.nombre && f.url && !proyectos.some(p => coincide_(p, f))).map(f => ({
-    id: f.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60),
-    nombre: f.nombre, tipo: /github/i.test(f.tipo) ? 'GitHub' : 'Apps Script', estado: 'Activo', url: f.url, clave: f.clave
-  }));
-  if (lista.length) conCandado_(() => { escribir_(lista.map(validar_)); });
-  SpreadsheetApp.getUi().alert(lista.length ? 'Se agregaron ' + lista.length + ' proyectos.' : 'No falta ninguno.');
 }
 
 function guardarToken() {
@@ -121,7 +108,7 @@ function importar(proyectos) {
     const actuales = leer_().proyectos;
     escribir_(proyectos.map(p => {
       const v = validar_(p), antes = actuales.find(x => x.id === v.id);
-      if (antes) CAMPOS.concat('clave').forEach(c => { if (!v[c]) v[c] = antes[c]; });
+      if (antes) CAMPOS.forEach(c => { if (!v[c]) v[c] = antes[c]; });
       return v;
     }));
   });
@@ -213,46 +200,7 @@ function leer_() {
     filas[p.id] = i + 2;
     proyectos.push(p);
   });
-  const claves = filasClaves_().filas;
-  proyectos.forEach(p => { p.clave = (claves.find(f => coincide_(p, f)) || {}).clave || ''; });
   return { sh, enc, filas, proyectos };
-}
-
-/** Filas de la hoja de contraseñas y la posición de sus columnas. */
-function filasClaves_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_CLAVES);
-  if (!sh) throw new Error('No existe la hoja «' + HOJA_CLAVES + '».');
-  const datos = sh.getDataRange().getDisplayValues(), col = {};
-  [['nombre', 'nombre'], ['tipo', 'tipo'], ['clave', 'password'], ['url', 'url']].forEach(([k, t]) => {
-    col[k] = datos[0].findIndex(x => x.trim().toLowerCase() === t);
-    if (col[k] < 0) throw new Error('A la hoja «' + HOJA_CLAVES + '» le falta la columna ' + t + '.');
-  });
-  const filas = datos.slice(1).map((f, i) => ({
-    fila: i + 2, nombre: f[col.nombre].trim(), tipo: f[col.tipo].trim(), clave: f[col.clave].trim(), url: f[col.url].trim()
-  }));
-  return { sh, col, filas };
-}
-
-/** Misma URL, o la página del Aula que usa el proyecto (así se anota el Paquete). */
-function coincide_(p, f) {
-  return !!f.url && (f.url === p.url || (/\.html$/.test(p.usadoEn) && f.url.endsWith('/' + p.usadoEn)));
-}
-
-/** Lleva a la hoja de contraseñas la contraseña y la URL que cambiaron. */
-function sincronizarClave_(antes, n) {
-  const { sh, col, filas } = filasClaves_();
-  const f = filas.find(x => coincide_(antes || n, x));
-  const poner = (fila, k, v) => sh.getRange(fila, col[k] + 1).setNumberFormat('@').setValue(celda_(v));
-  if (f) {
-    // Un proyecto nuevo sin contraseña no borra la que ya estaba anotada.
-    if (f.clave !== n.clave && (antes || n.clave)) poner(f.fila, 'clave', n.clave);
-    if (antes && f.url === antes.url && n.url && n.url !== f.url) poner(f.fila, 'url', n.url);
-  } else if (n.clave) {
-    if (!n.url) throw new Error('Para guardar la contraseña de «' + n.nombre + '» falta la URL de la aplicación.');
-    const fila = sh.getLastRow() + 1;
-    if (fila > sh.getMaxRows()) sh.insertRowAfter(sh.getMaxRows());
-    poner(fila, 'nombre', n.nombre); poner(fila, 'tipo', n.tipo); poner(fila, 'clave', n.clave); poner(fila, 'url', n.url);
-  }
 }
 
 function md5_(t) {
@@ -272,7 +220,6 @@ function validar_(p) {
   });
   v.menu = v.menu === 'si' ? 'si' : 'no';
   v.llave = v.llave === 'si' ? 'si' : 'no';
-  v.clave = String((p || {}).clave == null ? '' : p.clave).trim();
   return v;
 }
 
@@ -286,9 +233,7 @@ function escribir_(nuevos) {
   nuevos.forEach(n => {
     const antes = proyectos.find(x => x.id === n.id);
     const distintos = CAMPOS.filter(c => c !== 'actualizado' && c !== 'id' && (antes ? antes[c] : '') !== n[c]);
-    const cambioClave = !!antes && antes.clave !== n.clave;
-    if (antes && !distintos.length && !cambioClave) return;
-    sincronizarClave_(antes, n);
+    if (antes && !distintos.length) return;
     n.actualizado = ahora;
     const fila = antes ? filas[n.id] : sh.getLastRow() + 1;
     if (fila > sh.getMaxRows()) sh.insertRowAfter(sh.getMaxRows());
@@ -298,7 +243,6 @@ function escribir_(nuevos) {
     });
     if (antes) distintos.forEach(c => cambios.push([n.id, c, antes[c], n[c]]));
     else cambios.push([n.id, 'CREADO', '', n.url]);
-    if (cambioClave) cambios.push([n.id, 'clave', antes.clave, n.clave]);
   });
   anotar_(cambios);
 }

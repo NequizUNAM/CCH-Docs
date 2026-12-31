@@ -2,7 +2,7 @@
    Lo genera Apps_GS/administrador; de aquí las leen el menú y las páginas que usan un Apps Script.
    Es público: no agregues contraseñas ni enlaces a editores. */
 window.AULA_APPS = {
-  "actualizado": "2026-12-31T00:00:00.000Z",
+  "actualizado": "2026-12-31T19:10:41.000Z",
   "apps": [
     {
       "id": "catalogador-trayectoria",
@@ -30,7 +30,7 @@ window.AULA_APPS = {
       "usadoEn": "el menú del Aula",
       "icono": "bi-clipboard-check-fill",
       "menu": "si",
-      "llave": "no"
+      "llave": "si"
     },
     {
       "id": "constancias-pia",
@@ -136,7 +136,7 @@ window.AULA_APPS = {
       "tipo": "Apps Script",
       "descripcion": "Esta herramienta: reúne las direcciones de todos los proyectos.",
       "estado": "En desarrollo",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "url": "",
       "directorio": "Apps_GS/administrador",
       "usadoEn": "el index del Aula",
@@ -150,7 +150,7 @@ window.AULA_APPS = {
       "tipo": "Apps Script",
       "descripcion": "Entrega al menú las contraseñas de la hoja de cálculo. Es la segunda implementación del administrador.",
       "estado": "En desarrollo",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "url": "",
       "directorio": "Apps_GS/administrador",
       "usadoEn": "el menú del Aula",

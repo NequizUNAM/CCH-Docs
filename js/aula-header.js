@@ -94,7 +94,7 @@
       /* Las direcciones de este grupo viven en js/apps-gs.js y se editan en Apps_GS/administrador */
       { id: 'apps', label: 'Páginas (Google Apps Script)', short: 'Apps GS', icon: 'bi-google', color: 'c-gs', apps: true,
         items: ((window.AULA_APPS || {}).apps || []).filter(a => a.menu === 'si' && a.url)
-          .map(a => ({ label: a.nombre, href: a.url, icon: a.icono, ext: true, llave: a.llave === 'si' ? a.id : '' })) }
+          .map(a => ({ label: a.nombre, href: a.url, icon: a.icono, ext: true, llave: a.llave === 'si' ? a.id : '', llaveHoja: true })) }
     ]
   };
   /* Contraseñas recibidas de la hoja; duran lo mismo que el desbloqueo */
@@ -120,8 +120,14 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* linkAttrs aplica resolveHref para que todos los hrefs internos incluyan el prefijo BASE */
   const linkAttrs = i => `href="${esc(resolveHref(i.href))}"${i.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}`;
-  /* Botón de llave: muestra la contraseña en un popover, o el enlace a la hoja si aún no se tiene */
-  const keyBtn = (i, cls = '') => i.llave ? `<button type="button" class="aula-key ${cls}" data-aula-pw="${esc(i.llave)}" aria-label="Ver la contraseña de ${esc(i.label)}" title="Contraseña"><i class="bi bi-key-fill"></i></button>` : '';
+  /* Botón de llave. En "Páginas (Google Apps Script)" (llaveHoja) abre directo la hoja de cálculo;
+     en los demás grupos muestra la contraseña en un popover, o el enlace a la hoja si aún no se tiene. */
+  const keyBtn = (i, cls = '') => {
+    if (!i.llave) return '';
+    const hoja = i.llaveHoja && (window.AULA_CONFIG || {}).hojaClaves;
+    if (hoja) return `<a class="aula-key ${cls}" href="${esc(hoja)}" target="_blank" rel="noopener noreferrer" aria-label="Contraseña de ${esc(i.label)}: abrir la hoja de cálculo" title="Contraseña: abrir la hoja de cálculo"><i class="bi bi-key-fill" aria-hidden="true"></i></a>`;
+    return `<button type="button" class="aula-key ${cls}" data-aula-pw="${esc(i.llave)}" aria-label="Ver la contraseña de ${esc(i.label)}" title="Contraseña"><i class="bi bi-key-fill"></i></button>`;
+  };
 
   /* brandHTML también resuelve la ruta del enlace de inicio */
   const brandHTML = b => `<a class="navbar-brand fw-bold" href="${esc(resolveHref(b.href))}"><i class="bi ${b.icon} me-2"></i>${b.label}</a>`;
@@ -135,7 +141,7 @@
       .app-navbar .aula-dd li > .dropdown-item{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0}
       .app-navbar .aula-dd .ext{margin-left:auto;font-size:.75rem;opacity:.6}
       .app-navbar .aula-dd .dd-head{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#64748b;padding:.35rem .8rem .2rem}
-      .aula-key{border:0;background:#fff4e0;color:#b45309;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+      .aula-key{border:0;text-decoration:none;background:#fff4e0;color:#b45309;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
       .aula-key:hover,.aula-key[aria-describedby]{background:#f08c00;color:#fff}
       .aula-key:focus-visible{outline:3px solid #f08c00;outline-offset:2px}
       .aula-pw-pop{font-size:.85rem}

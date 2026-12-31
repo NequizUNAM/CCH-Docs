@@ -1,6 +1,6 @@
 # Portal de Constancias PIA
 
-**Versión 4.0.0** · `Codigo.gs` (764 líneas) e `index.html`, solo locales
+**Versión 4.1.0** · `Codigo.gs` e `index.html`, solo locales
 
 El profesorado del Programa Institucional de Asesorías consulta y descarga sus constancias selladas, y la coordinación
 administra los registros que llegan por un formulario de Google.
@@ -10,7 +10,8 @@ administra los registros que llegan por un formulario de Google.
 **Profesorado**
 - Entra con su RFC con homoclave (13 caracteres) y ve el estado de cada informe.
 - Descarga la constancia cuando está «Disponible».
-- Si el informe «Requiere corrección», ve el comentario, descarga su PDF y sube otro de hasta 25 MB.
+- Si el informe «Requiere corrección», ve por qué se devolvió y abre el formulario de Google para enviar otro PDF. No puede
+  reemplazarlo desde el portal. Sí puede abrir el informe devuelto.
 - Consulta enlaces agrupados por periodo.
 
 **Coordinación** (con contraseña)
@@ -19,7 +20,8 @@ administra los registros que llegan por un formulario de Google.
 - Mueve a un histórico los registros de más de 60 días, con un botón o cada noche entre 2:00 y 3:00.
 
 Estados: En proceso, Disponible, Disponible en plataforma, Requiere corrección y Recoger en Edificio W. Un informe por
-corregir aparece como «Reemplazado» si la misma persona envió otro más reciente de la misma actividad.
+corregir aparece como «Reemplazado» si la misma persona envió otro más reciente de la misma actividad. Para eso el RFC y
+la actividad deben coincidir; si no, el profesor verá los dos registros.
 
 ## Datos
 
@@ -30,7 +32,8 @@ corregir aparece como «Reemplazado» si la misma persona envió otro más recie
 | `Enlaces` | Año, Nombre, Hipervínculo, Categoría. Se crea sola |
 | `RESPALDO HISTORICO INFORMES` | Registros archivados. Se crea al respaldar |
 
-Los PDF se guardan en Drive, en una carpeta por RFC. Las correcciones van a «Informes corregidos por profesores».
+Los PDF se guardan en Drive, en una carpeta por RFC. Las correcciones llegan como una respuesta nueva
+del formulario. La carpeta «Informes corregidos por profesores» conserva las que se subieron con la versión 4.0.0.
 
 ## Instalación
 
@@ -41,10 +44,23 @@ Los PDF se guardan en Drive, en una carpeta por RFC. Las correcciones van a «In
 5. Implementa como aplicación web, ejecutada como el dueño. El HTML debe llamarse `Index`.
 
 Funciones que usa la página: `buscarConstancias`, `descargarConstancia`, `descargarInformeCorreccion`,
-`subirCorreccion`, `listarEnlaces`, `iniciarSesion` y, con sesión, las de administración. La sesión dura 6 horas.
+`listarEnlaces`, `iniciarSesion` y, con sesión, las de administración. La sesión dura 6 horas.
+
+## Contraseña
+
+| | |
+|---|---|
+| Qué protege | El panel de la coordinación. El profesorado entra con su RFC |
+| Dónde se guarda | Propiedad del script `ADMIN_HASH`, como SHA-256 |
+| Cómo se crea | En el editor: escríbela en `PASS`, dentro de `establecerContrasena`; ejecuta la función y bórrala del código |
+| Cómo se cambia | Igual que al crearla. Se aplica de inmediato, sin volver a implementar |
+| Dónde se anota | Columna `clave` de `Proyectos_GS`, fila `constancias-pia`. Es solo un registro: no cambia la de la aplicación |
+
+Reglas generales: [Contraseñas de los proyectos](../README.md#contraseñas-de-los-proyectos).
 
 ## Historial
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 4.1.0 | 31-dic-2026 | El profesor ya no sube el PDF corregido en el portal: ve el motivo y un botón al formulario. Se elimina `subirCorreccion` |
 | 4.0.0 | 25-dic-2026 (fecha del archivo) | Primera versión documentada |

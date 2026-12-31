@@ -13,6 +13,18 @@ Esta ficha se dedujo de la página que usa el servicio. Falta confirmarla con el
 | `GET action=dashboard` | Devuelve los datos del panel, con código de acceso |
 | `POST action=reset` | Vacía las cinco hojas, con código; puede crear antes una copia |
 
-Si cambia el código de acceso, hay que cambiarlo en el script (`ADMIN_CODE`) y su SHA-256 en la página (`ADMIN_HASH`).
+## Contraseña
+
+| | |
+|---|---|
+| Qué protege | El panel de métricas y el vaciado de datos |
+| Dónde se guarda | En dos lugares: `ADMIN_CODE` en `Code.gs`, y su SHA-256 en `ADMIN_HASH` de `Paquete/cibernetica-computacion2.html` |
+| Cómo se crea | Escríbela en `ADMIN_CODE` y pon su SHA-256 en la página |
+| Cómo se cambia | En los dos lugares. Después publica una **Nueva versión** del script y sube la página a GitHub |
+| Dónde se anota | Columna `clave` de `Proyectos_GS`, fila `paquete-cibernetica2`. Es solo un registro: no cambia la de la aplicación |
+
+Por confirmar con el código del script. El SHA-256 de la página es público: usa una contraseña larga.
+
+Reglas generales: [Contraseñas de los proyectos](../README.md#contraseñas-de-los-proyectos).
 
 La dirección está en `js/apps-gs.js` y se edita en el [administrador](../administrador/README.md).
