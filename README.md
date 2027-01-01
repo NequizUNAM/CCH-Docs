@@ -2,8 +2,8 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.2.1` (Flujo Vivo carga en segundo plano: recortes, código con defer y confeti diferido)  
-> **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 31 de Diciembre de 2026  
+> **Versión General:** `v2.3.0` (nueva página de creación de videos con IA, con estudio de prompts)  
+> **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
 ---
@@ -15,7 +15,7 @@ El proyecto **CCH-Docs (Aula Digital)** es un entorno web interactivo de recurso
 Este archivo `README.md` constituye la **fuente oficial de especificaciones técnicas, auditoría de componentes y control de versiones archivo por archivo**. Su propósito es servir como bitácora permanente para dar seguimiento, auditar dependencias, coordinar mejoras y documentar cambios futuros con precisión.
 
 ### Métricas Generales del Repositorio
-- **Páginas HTML Totales:** 47 páginas autónomas
+- **Páginas HTML Totales:** 48 páginas autónomas
 - **Scripts Nucleares Compartidos:** 3 archivos (`js/auth-config.js`, `js/aula-header.js`, `js/aula-datos.js`)
 - **Documentos de Soporte PDF:** 5 archivos en `Cuadernillos/PDF/`
 - **Integración con Google Apps Script:** 6 aplicaciones externas integradas al menú global
@@ -57,7 +57,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
    - `visor.js` es el visor compartido: luces, sombras, rotación, pantalla completa y vista VR. Descarga Three.js solo cuando el modelo se muestra.
    - `precursores.js`, `protoboard.js` y `taller.js` contienen los modelos de esas páginas de Cibernética. `estudio-prompts.js` es para `Extras/prompts_3d.html`.
 
-6. **Módulos de una sola página:** `js/flujo-vivo.js` (diagramas de flujo), `js/color-binario.js` (color y música en `Cibernetica/conversiones.html`) y `js/estilos-web.js` (9 estilos y armador en `Extras/estilos_pagina_web.html`).
+6. **Módulos de una sola página:** `js/flujo-vivo.js` (diagramas de flujo), `js/color-binario.js` (color y música en `Cibernetica/conversiones.html`) y `js/estilos-web.js` (9 estilos y armador en `Extras/estilos_pagina_web.html`) y `js/videos-ia.js` (estudio de videos en `Extras/videos_ia.html`).
 
 ### 2.2 Dependencias y Librerías Externas (CDN)
 - **Bootstrap 5.3.x:** Estructura de maquetación, rejilla responsive, modales, popovers y scrollspy.
@@ -120,7 +120,8 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
-| 47 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
+| 47 | `Extras/videos_ia.html` | Extras | 54.5 KB | v1.0.0 | Sí | - | - | Nueva |
+| 48 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
 
 ---
 
@@ -597,7 +598,22 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 - **Estructura de Secciones (`<h2>`):** Reglas del examen, ${sec.t}, Preguntas que estuvieron mal (${bad.length} de ${ex.length}), Configuración · ${EXAMS[p].titulo}, ${EXAMS[p].titulo}
 - **Diagnóstico de Auditoría / Notas de Control:** Alineado con el sistema de cibernética para estandarizar evaluaciones en laboratorio.
 
-### Módulo: EXTRAS (9 Páginas)
+### Módulo: EXTRAS (10 Páginas)
+
+#### `Extras/videos_ia.html`
+- **Título en Navegador:** Creación de videos con IA: tipos de prompt y estudio · Aula Digital CCH
+- **Encabezado Principal (`<h1>`):** Creación de videos con IA: tipos de prompt y estudio
+- **Versión:** `v1.0.0` | **Última Modificación:** `2027-01-01` | **Peso:** `54.5 KB` + `js/videos-ia.js` `56.8 KB`
+- **Objetivo Pedagógico:** Enseñar a crear videos educativos con IA: cómo se arma un video por escenas, qué tipos de prompt hay, qué funciona y qué falla, qué herramientas existen y cómo diseñar un video que enseñe en bachillerato.
+- **Funcionalidades e Interactividad:** Siete secciones en nav-pills: (1) la idea, con el flujo guion → escenas → prompts → tomas → edición; (2) 12 tipos de prompt con estructura y ejemplo para copiar, y anatomía interactiva de un prompt; (3) estudio: datos del video, 6 diseños narrativos, estilo, formato, paleta editable, personaje, voz, texto en pantalla y escenas editables (tiempo, plano, cámara, acción, narración, texto); arma los prompts para 8 herramientas (Veo 3.1 con marcas de tiempo, Sora 2, Runway, Kling, NotebookLM, avatar, Manim y prompt maestro para chatbot), parte las escenas en clips según la duración máxima de cada herramienta, línea de tiempo con vista previa, medidor de avance, avisos antes de generar, texto para grabar la voz, subtítulos .srt y descarga de todo en .md con su versión; 10 ejemplos de CCH-Programas; (4) tabla de qué falla y qué hacer; (5) herramientas al 1 de enero de 2027; (6) principios de Mayer y Guo aplicados, y sugerencias para los videos de CCH-Programas; (7) referencias.
+- **Cómo agregar ejemplos:** en `js/videos-ia.js`, copiar un objeto de `EJEMPLOS` y cambiar sus campos; para otra herramienta, agregarla en `HERRAMIENTAS` (con `max` y `ops` si hace clips).
+- **Carga:** recortes `libs/bootstrap-5.3.3-aula/` y `libs/bootstrap-icons-1.11.3-aula/` (todas sus clases e íconos ya estaban), sin librerías extra ni Google Fonts; animaciones solo con CSS en la sección abierta, respeta «reducir movimiento». Scripts con `defer` y `js/sw-registro.js`. Comprimido: página 16 KB y script 19 KB.
+- **Persistencia de Estado:** localStorage `aula-video-estudio`.
+- **Seguridad / Control de Acceso:** Integrado con aula-header.js.
+- **Funciones Clave en Código:** `planClips()`, `promptClip()`, `promptNotebook()`, `promptManim()`, `promptMaestro()`, `srt()`, `revisar()`, `medidor()`
+- **Estructura de Secciones (`<h2>`):** Cómo se hace un video con IA, Tipos de prompt para video, Estudio, Qué funciona y qué falla, Herramientas, Videos que enseñan, Referencias
+- **Diagnóstico de Auditoría / Notas de Control:** Fondo blanco y footer «Autor: Pedro Nequiz · 2026». Datos de herramientas consultados el 1 de enero de 2027; revisar las referencias porque los modelos y planes cambian seguido. Las funciones de armado no tocan el DOM y se pueden probar con Node.
+
 
 #### `Extras/prompts_3d.html`
 - **Título en Navegador:** Taller de prompts 3D
@@ -784,6 +800,10 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.3.0 (01-Ene-2027):**
+  - Nueva página `Extras/videos_ia.html` («Creación de videos con IA: tipos de prompt y estudio») con su script `js/videos-ia.js` y su entrada en el menú Extras de `js/aula-header.js`.
+  - El estudio arma prompts por clip para Veo 3.1, Sora 2, Runway y Kling, la instrucción para NotebookLM, el guion para avatar, el prompt de Manim y un prompt maestro, más voz, subtítulos .srt y textos para el editor. Incluye los 10 videos propuestos de CCH-Programas como ejemplos.
 
 - **v2.2.1 (31-Dic-2026):**
   - **Carga de `Cibernetica/diagramas_flujo.html` (Flujo Vivo v1.1.0):**

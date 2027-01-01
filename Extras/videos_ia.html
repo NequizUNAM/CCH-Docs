@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creación de videos con IA: tipos de prompt y estudio · Aula Digital CCH</title>
+<meta name="description" content="Cómo crear videos educativos con inteligencia artificial: tipos de prompt para video (por escenas, por cámara, narrativo, pizarra, con audio), qué funciona y qué falla, herramientas actuales y un estudio para armar el prompt de tu video paso a paso.">
+<link rel="stylesheet" href="../libs/bootstrap-5.3.3-aula/bootstrap.min.css">
+<link rel="stylesheet" href="../libs/bootstrap-icons-1.11.3-aula/bootstrap-icons.min.css">
+<style>
+/* ===== Creación de videos con IA · v1.0.0 · 01-ene-2027 =====
+   Fondo blanco, sin librerías extra: CSS y un solo script propio (js/videos-ia.js, con defer).
+   Las animaciones solo corren en la sección (nav-pill) abierta y respetan «reducir movimiento». */
+:root{
+  --ink:#0f172a; --text:#1e293b; --muted:#475569; --line:#e2e8f0; --soft:#f8fafc;
+  --c1:#1c7ed6; --c1p:#e7f5ff; --c1b:#a5d8ff; --c1t:#1864ab;
+  --c2:#2b8a3e; --c2p:#ebfbee; --c2b:#b2f2bb; --c2t:#2b8a3e;
+  --c3:#e8590c; --c3p:#fff4e6; --c3b:#ffd8a8; --c3t:#b8460a;
+  --c4:#7048e8; --c4p:#f3f0ff; --c4b:#d0bfff; --c4t:#5f3dc4;
+  --c5:#c2255c; --c5p:#fff0f6; --c5b:#fcc2d7; --c5t:#a61e4d;
+  --bad:#c92a2a; --bad-p:#fff5f5; --warn:#e67700; --warn-p:#fff9db;
+  --shadow:0 6px 18px rgba(15,23,42,.08);
+}
+html{scroll-padding-top:110px}
+body{background:#fff;color:var(--text);font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:1.02rem}
+:focus-visible{outline:3px solid var(--c3)!important;outline-offset:2px}
+a{color:#1864ab}
+.mono{font-family:Consolas,'Courier New',monospace}
+.hero{background:#fff;border-bottom:1px solid var(--line);border-top:6px solid var(--c5);padding:2rem 0 1.4rem}
+.hero h1{font-weight:800;color:var(--ink);font-size:clamp(1.5rem,3.6vw,2.4rem)}
+.hero .lead{color:var(--muted);max-width:900px}
+.nivel{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;padding:.25rem .75rem;font-size:.88rem;margin:.15rem .25rem .15rem 0;background:var(--soft)}
+.aviso{background:#fff9db;border:1px solid #ffe066;border-left:6px solid #f08c00;border-radius:12px;padding:.8rem 1rem}
+.pills-wrap{position:sticky;top:56px;z-index:1010;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.pills-wrap .nav{flex-wrap:nowrap;overflow-x:auto;padding:.55rem 0;gap:.4rem;scrollbar-width:thin}
+.pills-wrap .nav-link{white-space:nowrap;border:1px solid var(--line);color:var(--text);font-weight:600;border-radius:999px;padding:.4rem .95rem}
+.pills-wrap .nav-link.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.pills-wrap .nav-link .n{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--soft);color:var(--ink);font-size:.8rem;margin-right:.35rem;border:1px solid var(--line)}
+.pills-wrap .nav-link.active .n{background:#fff}
+h2.sec{font-weight:800;color:var(--ink);font-size:clamp(1.25rem,2.8vw,1.7rem);margin:1.6rem 0 .4rem}
+h3.blk{font-weight:800;color:var(--ink);font-size:1.12rem;margin:0 0 .35rem}
+.card-a{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:1.1rem;height:100%}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:.1rem .55rem;border:1px solid;margin-right:.25rem}
+.t1{color:var(--c1t);background:var(--c1p);border-color:var(--c1b)} .t2{color:var(--c2t);background:var(--c2p);border-color:var(--c2b)}
+.t3{color:var(--c3t);background:var(--c3p);border-color:var(--c3b)} .t4{color:var(--c4t);background:var(--c4p);border-color:var(--c4b)}
+.t5{color:var(--c5t);background:var(--c5p);border-color:var(--c5b)}
+.estr{background:var(--soft);border:1px dashed #cbd5e1;border-radius:10px;padding:.5rem .7rem;font-size:.9rem;margin:.4rem 0}
+.ej{position:relative;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c4);border-radius:10px;padding:.55rem .7rem;font-size:.9rem;white-space:pre-wrap;margin:.4rem 0 0}
+.ej .btn{position:absolute;top:.35rem;right:.35rem}
+.ej-t{padding-right:4.6rem}
+.fuente{font-size:.82rem;color:var(--muted)}
+footer.autor{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding:.8rem 0;text-align:center;background:#fff}
+
+/* ---------- 1. Flujo del video ---------- */
+.flujo{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch;justify-content:center;margin:.8rem 0}
+.paso{flex:1 1 150px;max-width:200px;border:2px solid var(--line);border-radius:14px;padding:.7rem;text-align:center;background:#fff;position:relative;animation:pasoOn 10s infinite}
+.paso .ico{font-size:1.8rem;line-height:1}
+.paso b{display:block;color:var(--ink);margin-top:.3rem}
+.paso small{color:var(--muted)}
+.paso:nth-child(1){--pc:var(--c1);animation-delay:0s}.paso:nth-child(2){--pc:var(--c2);animation-delay:2s}.paso:nth-child(3){--pc:var(--c3);animation-delay:4s}
+.paso:nth-child(4){--pc:var(--c4);animation-delay:6s}.paso:nth-child(5){--pc:var(--c5);animation-delay:8s}
+@keyframes pasoOn{0%,18%{border-color:var(--pc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 18%,transparent);transform:translateY(-3px)}22%,100%{border-color:var(--line);box-shadow:none;transform:none}}
+.clips{display:flex;gap:3px;margin:.6rem 0;height:44px}
+.clips span{flex:1;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.8rem;opacity:.25;animation:clipIn 8s infinite}
+@keyframes clipIn{0%{opacity:.25;transform:scaleY(.6)}10%,85%{opacity:1;transform:none}100%{opacity:.25}}
+.idea{border-radius:14px;padding:.9rem;height:100%;border:1px solid}
+.idea h3{font-size:1.02rem;font-weight:800;margin:0 0 .3rem}
+
+/* ---------- 2. Anatomía del prompt ---------- */
+.anat{font-size:1.02rem;line-height:2.1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.anat span{border-radius:6px;padding:.15rem .3rem;border-bottom:3px solid;transition:background .25s,opacity .25s}
+.anat span[data-p="cam"]{border-color:var(--c1);background:var(--c1p)} .anat span[data-p="suj"]{border-color:var(--c2);background:var(--c2p)}
+.anat span[data-p="acc"]{border-color:var(--c3);background:var(--c3p)} .anat span[data-p="ctx"]{border-color:var(--c4);background:var(--c4p)}
+.anat span[data-p="est"]{border-color:var(--c5);background:var(--c5p)}
+.anat.foco span{opacity:.3}.anat.foco span.on{opacity:1;box-shadow:0 0 0 2px currentColor}
+.btn-anat{border:1px solid var(--line);border-radius:999px;background:#fff;padding:.25rem .7rem;font-size:.88rem;font-weight:600}
+.btn-anat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- 3. Estudio ---------- */
+.ve-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.6rem .8rem;margin-bottom:.8rem}
+.ve-bar .form-select{max-width:360px}
+details.ve-paso{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:.6rem;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+details.ve-paso>summary{cursor:pointer;list-style:none;padding:.6rem .9rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:.5rem}
+details.ve-paso>summary::-webkit-details-marker{display:none}
+details.ve-paso>summary .n{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;color:#fff;font-size:.85rem;flex:none}
+details.ve-paso>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+details.ve-paso[open]>summary::after{content:"▴"}
+details.ve-paso .cuerpo{padding:0 .9rem .9rem}
+.ve-paso label{display:block;font-size:.86rem;font-weight:600;color:var(--muted);margin-top:.45rem}
+.ve-paso label .form-control,.ve-paso label .form-select{margin-top:.15rem;font-weight:400;color:var(--text)}
+.ve-color{display:flex;gap:.35rem;align-items:center;margin-top:.35rem}
+.ve-color input[type=color]{width:42px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;flex:none}
+.ve-esc{border:1px solid var(--line);border-radius:12px;padding:.6rem;margin-top:.6rem;background:#fff;transition:box-shadow .3s}
+.ve-esc.brilla{box-shadow:0 0 0 4px rgba(232,89,12,.35)}
+.ve-esc-top{display:flex;gap:.4rem;align-items:center}
+.ve-num{display:inline-grid;place-items:center;min-width:1.7rem;height:1.7rem;border-radius:8px;color:#fff;font-weight:800;font-size:.85rem}
+.ve-t{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.ve-grid{display:grid;grid-template-columns:90px 1fr 1fr;gap:.4rem}
+.ve-esc label{margin-top:.35rem}
+.ve-esc-bot{display:flex;gap:.3rem;justify-content:flex-end;margin-top:.45rem}
+.ve-panel{position:sticky;top:118px;max-height:calc(100vh - 128px);overflow:auto;padding-right:2px}
+.ve-caja{border:1px solid var(--line);border-radius:14px;background:#fff;padding:.75rem .85rem;margin-bottom:.6rem;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.ve-med{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.ve-med>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c3),var(--c2));transition:width .4s}
+#ve-med-lista{columns:2;font-size:.82rem;padding:0;margin:.5rem 0 0;list-style:none;color:var(--muted)}
+#ve-med-lista li.ok{color:var(--c2t);font-weight:600}
+.ve-linea-w{position:relative}
+#ve-linea{display:flex;gap:2px;height:34px}
+.ve-seg{border:0;border-radius:6px;color:#fff;font-weight:800;font-size:.78rem;min-width:14px;padding:0;opacity:.85;cursor:pointer}
+.ve-seg.on{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+#ve-cabeza{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px;left:0;pointer-events:none}
+.ve-pant{margin-top:.6rem;border:2px solid var(--line);border-radius:12px;min-height:180px;width:100%;padding:.7rem .9rem;overflow:hidden;background:#fff;display:flex;flex-direction:column;gap:.25rem}
+.ve-pant-t{font-size:.78rem;color:var(--muted)} .ve-pant-tit{font-weight:800;font-size:1.05rem}
+.ve-pant-acc{font-size:.9rem} .ve-pant-tx{align-self:flex-start;border:2px dashed #94a3b8;border-radius:8px;padding:.1rem .5rem;font-weight:700;font-size:.95rem}
+.ve-pant-nar{font-size:.85rem;color:var(--muted);font-style:italic;margin-top:auto}
+#ve-avisos{list-style:none;padding:0;margin:0;font-size:.86rem}
+#ve-avisos li{border-radius:8px;padding:.35rem .55rem;margin-bottom:.3rem;border:1px solid}
+#ve-avisos li.bad{background:var(--bad-p);border-color:#ffc9c9;color:var(--bad)}
+#ve-avisos li.warn{background:var(--warn-p);border-color:#ffe066;color:#8a4b00}
+#ve-avisos li.info{background:var(--c1p);border-color:var(--c1b);color:var(--c1t)}
+#ve-avisos li.ok{background:var(--c2p);border-color:var(--c2b);color:var(--c2t)}
+.ve-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.55rem}
+.ve-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.3rem .8rem;font-weight:600;font-size:.88rem;color:var(--text)}
+.ve-tabs button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.ve-bloque{border:1px solid var(--line);border-radius:12px;margin-bottom:.55rem;overflow:hidden}
+.ve-bloque-cab{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--soft);padding:.4rem .6rem;border-bottom:1px solid var(--line);font-size:.88rem}
+.ve-pre{margin:0;padding:.6rem .7rem;white-space:pre-wrap;word-break:break-word;font-family:Consolas,'Courier New',monospace;font-size:.84rem;max-height:340px;overflow:auto;background:#fff;color:var(--text)}
+
+/* ---------- 4 a 6 ---------- */
+.tabla{width:100%;border-collapse:collapse;font-size:.93rem}
+.tabla th,.tabla td{border:1px solid var(--line);padding:.5rem .6rem;vertical-align:top}
+.tabla th{background:var(--soft);color:var(--ink)}
+.tabla td:first-child{font-weight:700;color:var(--ink)}
+.prin{border-left:5px solid;border-radius:12px;padding:.7rem .85rem;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);height:100%}
+.prin h3{font-size:1rem;font-weight:800;margin:0 0 .25rem;color:var(--ink)}
+.prin p{margin:0;font-size:.92rem}
+.sug li{margin-bottom:.45rem}
+@media (max-width:991.98px){.ve-panel{position:static;max-height:none;overflow:visible}}
+@media (max-width:575.98px){.ve-grid{grid-template-columns:1fr 1fr}.ve-grid label:first-child{grid-column:1/-1}#ve-med-lista{columns:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app-header"></div>
+
+<header class="hero">
+  <div class="container">
+    <div class="nivel mb-1"><i class="bi bi-stars"></i> Extras · Inteligencia artificial</div>
+    <h1>Creación de videos con IA: tipos de prompt y estudio</h1>
+    <p class="lead mb-2">Las herramientas de video con IA hacen clips cortos de unos segundos. Un video para clase se arma por escenas: guion, un prompt por clip, las mejores tomas y, al final, la edición con tu voz, los textos y las fórmulas. Aquí están los tipos de prompt, lo que funciona y lo que falla, y un estudio para armar el tuyo.</p>
+    <div class="mb-3">
+      <span class="chip">🎬 12 tipos de prompt</span>
+      <span class="chip">🧰 Estudio paso a paso</span>
+      <span class="chip">🧪 10 ejemplos de CCH-Programas</span>
+      <span class="chip">📚 Con fuentes oficiales</span>
+    </div>
+    <div class="aviso small"><b>Datos al 1 de enero de 2027.</b> Los nombres de modelos, duraciones y planes cambian seguido; revisa las referencias (sección 7) antes de pagar una herramienta.</div>
+  </div>
+</header>
+
+<div class="pills-wrap">
+  <div class="container">
+    <ul class="nav nav-pills" id="pills" role="tablist">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="t-idea" data-bs-toggle="pill" data-bs-target="#p-idea" type="button" role="tab" aria-controls="p-idea" aria-selected="true"><span class="n">1</span>La idea</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-tipos" data-bs-toggle="pill" data-bs-target="#p-tipos" type="button" role="tab" aria-controls="p-tipos" aria-selected="false"><span class="n">2</span>Tipos de prompt</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-estudio" data-bs-toggle="pill" data-bs-target="#p-estudio" type="button" role="tab" aria-controls="p-estudio" aria-selected="false"><span class="n">3</span>Estudio</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-falla" data-bs-toggle="pill" data-bs-target="#p-falla" type="button" role="tab" aria-controls="p-falla" aria-selected="false"><span class="n">4</span>Qué funciona y qué falla</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-herr" data-bs-toggle="pill" data-bs-target="#p-herr" type="button" role="tab" aria-controls="p-herr" aria-selected="false"><span class="n">5</span>Herramientas</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-aula" data-bs-toggle="pill" data-bs-target="#p-aula" type="button" role="tab" aria-controls="p-aula" aria-selected="false"><span class="n">6</span>Videos para el aula</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="t-refs" data-bs-toggle="pill" data-bs-target="#p-refs" type="button" role="tab" aria-controls="p-refs" aria-selected="false"><span class="n">7</span>Referencias</button></li>
+    </ul>
+  </div>
+</div>
+
+<main class="container pb-5">
+<div class="tab-content">
+
+<!-- ======================= 1. LA IDEA ======================= -->
+<section class="tab-pane fade show active" id="p-idea" role="tabpanel" aria-labelledby="t-idea" tabindex="0">
+  <h2 class="sec">1. Cómo se hace un video con IA</h2>
+  <p class="text-secondary">La IA no hace el video completo de una vez: hace tomas cortas. Tú decides el orden, la voz y lo que se lee en pantalla.</p>
+  <div class="flujo" aria-label="Cinco pasos para hacer un video con IA">
+    <div class="paso"><div class="ico">📝</div><b>1. Guion</b><small>Una idea por escena, con su tiempo y su narración.</small></div>
+    <div class="paso"><div class="ico">🎞️</div><b>2. Escenas</b><small>Qué se ve, el plano y el movimiento de cámara.</small></div>
+    <div class="paso"><div class="ico">✍️</div><b>3. Un prompt por clip</b><small>La misma ficha de estilo en cada uno.</small></div>
+    <div class="paso"><div class="ico">🎲</div><b>4. Generar y elegir</b><small>Varias tomas por clip; te quedas con la mejor.</small></div>
+    <div class="paso"><div class="ico">✂️</div><b>5. Editar</b><small>Tu voz, textos, fórmulas y subtítulos.</small></div>
+  </div>
+  <div class="card-a mt-3">
+    <h3 class="blk">Un video de 90 segundos son unos 12 clips</h3>
+    <p class="mb-1 small text-secondary">Veo 3.1 hace clips de hasta 8 s; Sora 2, de 4 a 20 s; Runway y Kling, de 5 a 10 s. Por eso el video se arma en el editor.</p>
+    <div class="clips" aria-hidden="true">
+      <span style="background:#1c7ed6;animation-delay:0s">1</span><span style="background:#2b8a3e;animation-delay:.3s">2</span><span style="background:#e8590c;animation-delay:.6s">3</span><span style="background:#7048e8;animation-delay:.9s">4</span><span style="background:#c2255c;animation-delay:1.2s">5</span><span style="background:#0e7490;animation-delay:1.5s">6</span><span style="background:#a8327a;animation-delay:1.8s">7</span><span style="background:#5c940d;animation-delay:2.1s">8</span><span style="background:#1864ab;animation-delay:2.4s">9</span><span style="background:#d9480f;animation-delay:2.7s">10</span><span style="background:#1c7ed6;animation-delay:3s">11</span><span style="background:#2b8a3e;animation-delay:3.3s">12</span>
+    </div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-6 col-lg-3"><div class="idea t1"><h3>La IA dibuja, tú escribes</h3>Los modelos de video escriben mal las letras y las fórmulas. Pide un espacio limpio y pon el texto en el editor.</div></div>
+    <div class="col-md-6 col-lg-3"><div class="idea t2"><h3>Una acción por clip</h3>Un movimiento de cámara y una acción por toma. Si hay «luego», son dos clips.</div></div>
+    <div class="col-md-6 col-lg-3"><div class="idea t3"><h3>La misma ficha de estilo</h3>Estilo, paleta con códigos de color y personaje, copiados igual en cada prompt, para que las tomas combinen.</div></div>
+    <div class="col-md-6 col-lg-3"><div class="idea t4"><h3>Tu voz vale más</h3>Una voz humana y cercana ayuda a aprender más que una voz de máquina. Graba tú la narración.</div></div>
+  </div>
+  <div class="mt-3"><button type="button" class="btn btn-primary" id="ir-estudio">Ir al estudio y armar un video</button></div>
+</section>
+
+<!-- ======================= 2. TIPOS DE PROMPT ======================= -->
+<section class="tab-pane fade" id="p-tipos" role="tabpanel" aria-labelledby="t-tipos" tabindex="0">
+  <h2 class="sec">2. Tipos de prompt para video</h2>
+  <p class="text-secondary">Todos parten de lo mismo: decir qué se ve, cómo se mira y cómo se siente. Cambia el orden y cuánto detalle se pide.</p>
+
+  <div class="card-a mb-3">
+    <h3 class="blk">Anatomía de un prompt de video</h3>
+    <p class="small text-secondary mb-2">Toca una parte para verla resaltada. Es la fórmula de la guía de Veo 3.1: cinematografía + sujeto + acción + contexto + estilo y ambiente.</p>
+    <div class="d-flex flex-wrap gap-1 mb-2" id="anat-btns">
+      <button type="button" class="btn-anat" data-p="cam">🎥 Cinematografía</button><button type="button" class="btn-anat" data-p="suj">🧍 Sujeto</button>
+      <button type="button" class="btn-anat" data-p="acc">🏃 Acción</button><button type="button" class="btn-anat" data-p="ctx">🏫 Contexto</button><button type="button" class="btn-anat" data-p="est">🎨 Estilo y ambiente</button>
+    </div>
+    <p class="anat mb-1" id="anat"><span data-p="cam">Plano medio con acercamiento lento,</span> <span data-p="suj">una pizarra blanca con un mapa de Karnaugh de dos filas y cuatro columnas,</span> <span data-p="acc">un rectángulo verde azulado rodea los cuatro unos de la fila de abajo,</span> <span data-p="ctx">en un salón luminoso de bachillerato, con la luz de la mañana,</span> <span data-p="est">animación 2D plana, fondo blanco, colores azul #1F5FA8 y rojo #C0392B, ambiente tranquilo.</span></p>
+    <p class="fuente mb-0">Fuente: <a href="https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1" target="_blank" rel="noopener">guía de prompts de Veo 3.1, Google Cloud</a>.</p>
+  </div>
+
+  <div class="row g-3" id="tipos-grid">
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">1. Fórmula básica de cinco partes</h3><span class="tag t1">Veo, Sora, Kling</span><span class="tag t2">Un clip</span>
+      <p class="small mt-2 mb-1">Para una toma suelta. Es el punto de partida de todos los demás.</p>
+      <div class="estr mono">[Cinematografía] + [Sujeto] + [Acción] + [Contexto] + [Estilo y ambiente]</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Primer plano, tres monedas de plata girando en el aire sobre una pizarra blanca, caen una por una y muestran águila o sol, en un salón luminoso, ilustración tipo pizarra con trazos de marcador negro y acentos naranjas.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">2. Por plano de cámara</h3><span class="tag t1">Runway, Kling</span><span class="tag t2">Un clip</span>
+      <p class="small mt-2 mb-1">Empieza por la cámara para que el modelo encuadre bien todo lo demás. Un solo movimiento por prompt.</p>
+      <div class="estr mono">[Movimiento de cámara] + [Escena] + [Acción] + [Detalles]</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Travelling lateral lento: un diagrama de flujo de papel recortado sobre fondo blanco; el número 25 viaja por las flechas de arriba abajo. Luz suave de estudio, colores azul y verde, movimiento suave y estable.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">3. Por escenas con tiempos</h3><span class="tag t1">Veo 3.1</span><span class="tag t3">Varias tomas en un clip</span>
+      <p class="small mt-2 mb-1">Marcas de tiempo dentro de un clip de 8 s para dirigir dos a cuatro tomas seguidas.</p>
+      <div class="estr mono">[00:00-00:02] toma 1 · [00:02-00:05] toma 2 · [00:05-00:08] toma 3</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Animación 2D plana, fondo blanco, paleta: binario azul #0D6EFD, hexadecimal naranja #FD7E14.
+[00:00-00:03] Plano general, cámara fija: tres tarjetas de colores boca abajo; la primera se voltea.
+[00:03-00:06] Plano medio, acercamiento lento: una escalera de divisiones entre 2 baja y los residuos se marcan en azul.
+[00:06-00:08] Primer plano: los bits se agrupan de cuatro en cuatro y se vuelven naranjas.
+Audio: música instrumental suave de fondo.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">4. Por bloques</h3><span class="tag t1">Sora 2</span><span class="tag t2">Un clip</span>
+      <p class="small mt-2 mb-1">Separa estilo, escena, cámara, acciones en pasos contados y diálogo corto. La duración se elige fuera del prompt.</p>
+      <div class="estr mono">Estilo · Escena · Cinematografía · Acciones · Diálogo · Sonido</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Estilo: papel recortado, fondo blanco, colores azul #1C7ED6 y naranja #E8590C.
+Escena: un alumno de papel sostiene un dado junto a un tablero de juego.
+Cinematografía: plano medio, cámara fija, luz suave y pareja.
+Acciones:
+- Lanza el dado.
+- El dado rueda dos vueltas y muestra el tres.
+- El alumno sonríe.
+Diálogo:
+- Alumno: "¿Qué tan probable era?"</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">5. Narrativo con personaje</h3><span class="tag t4">Historia</span><span class="tag t3">Varios clips</span>
+      <p class="small mt-2 mb-1">Un personaje con un problema cotidiano. Escribe su ficha una vez y cópiala igual en cada clip; así no cambia de cara ni de ropa.</p>
+      <div class="estr mono">Ficha del personaje + inicio (problema) · desarrollo (intento) · cierre (solución)</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Personaje (igual en todas las tomas): Sofía, alumna de 16 años, cabello negro recogido, sudadera azul marino, mochila amarilla, hecha de papel recortado.
+Clip 1: plano medio, cámara fija. Sofía mira en su celular una app del clima que marca 25 °C y frunce el ceño, junto a la ventana del salón.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">6. Pizarra o explicativo</h3><span class="tag t4">Procedimiento</span><span class="tag t5">Texto en edición</span>
+      <p class="small mt-2 mb-1">Los trazos aparecen uno por uno, como si alguien dibujara. Pide espacio vacío para poner después las fórmulas exactas.</p>
+      <div class="estr mono">Estilo pizarra + qué se dibuja y en qué orden + espacio libre para el texto</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Toma cenital de una pizarra blanca; una mano dibuja con marcador negro una tabla de cuatro renglones y cinco palitos de conteo junto al primer renglón. Acentos verdes. Deja un recuadro blanco vacío a la derecha para agregar la fórmula después.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">7. De imagen a video</h3><span class="tag t1">Veo, Sora, Runway</span><span class="tag t3">Primer y último cuadro</span>
+      <p class="small mt-2 mb-1">Primero haces la imagen exacta (o la tomas de tu material) y la IA solo la anima. Con primer y último cuadro, la IA inventa la transición entre dos imágenes.</p>
+      <div class="estr mono">Imagen inicial (+ imagen final) + qué se mueve + cámara</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Anima esta imagen: los cuatro unos de la fila de abajo se iluminan de izquierda a derecha y un rectángulo verde azulado los rodea. Cámara fija. El resto del mapa queda quieto.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">8. Con imágenes de referencia</h3><span class="tag t1">Veo (ingredientes), Sora</span><span class="tag t3">Consistencia</span>
+      <p class="small mt-2 mb-1">Subes imágenes del personaje, del objeto o del estilo y las nombras en el prompt. Es la mejor forma de que todas las escenas se parezcan.</p>
+      <div class="estr mono">Referencias: personaje, objeto, estilo + prompt que las nombra</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Usa a la alumna de la imagen 1 y el estilo de la imagen 2. Plano medio: la alumna dibuja un óvalo de inicio en la pizarra y voltea hacia la cámara.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">9. Con audio y diálogo</h3><span class="tag t1">Veo 3.1, Sora 2, Kling</span><span class="tag t5">Sonido</span>
+      <p class="small mt-2 mb-1">Diálogo entre comillas, efectos y ambiente por separado. En 8 s caben una o dos frases cortas.</p>
+      <div class="estr mono">Dice: "…" · SFX: … · Ambiente: …</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Plano medio, una profesora frente a la pizarra blanca señala la tabla. Dice, en español de México y con calma: "Fíjate en la última columna."
+SFX: el marcador rechina suave sobre la pizarra.
+Ambient noise: murmullo tranquilo de un salón.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">10. De tus fuentes a un video</h3><span class="tag t2">NotebookLM</span><span class="tag t4">Sin escenas</span>
+      <p class="small mt-2 mb-1">Subes tu cuadernillo o tus apuntes y escribes en qué debe centrarse. Hace un video explicativo o uno breve de unos 60 s, en español de México y con estilo de pizarra.</p>
+      <div class="estr mono">Fuentes + formato + idioma + estilo + instrucción de enfoque</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Explica la esperanza de una variable aleatoria discreta para alumnos de bachillerato del CCH. Usa el ejemplo de lanzar tres monedas, muestra las cuentas con fracciones y simplifica solo al final. Termina con una pregunta para el alumno.</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">11. Presentador con avatar</h3><span class="tag t2">HeyGen, Synthesia</span><span class="tag t5">Guion</span>
+      <p class="small mt-2 mb-1">Un presentador digital lee tu guion. Se escribe como guion de teatro: qué dice y qué se ve a su lado en cada escena.</p>
+      <div class="estr mono">Escena · tiempo · apoyo visual · lo que dice</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Escena 1 (00:00–00:08) · Avatar de frente, saluda. Apoyo: un molde de galletas. Dice: "Una clase es el molde; los objetos son las galletas."</div></div>
+    </article></div>
+
+    <div class="col-lg-6"><article class="card-a">
+      <h3 class="blk">12. Código que anima (Manim)</h3><span class="tag t3">Chatbot + Python</span><span class="tag t5">Fórmulas exactas</span>
+      <p class="small mt-2 mb-1">Le pides a un chatbot el código de Manim, la librería con la que se hacen animaciones de matemáticas. Las fórmulas salen perfectas porque se escriben en LaTeX.</p>
+      <div class="estr mono">Duración + fondo + colores + escenas + fórmulas en LaTeX</div>
+      <div class="ej"><button type="button" class="btn btn-sm btn-outline-secondary" data-copia>Copiar</button><div class="ej-t">Escribe código de Manim Community con fondo blanco que muestre, en 12 s, P(X=2) = 6 · (1/16) · (9/16) = 54/256 = 27/128, escribiendo cada parte con retraso y la fracción final en morado #7048E8.</div></div>
+    </article></div>
+  </div>
+  <p class="fuente mt-3 mb-0">Fuentes: guías oficiales de <a href="https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1" target="_blank" rel="noopener">Veo 3.1</a>, <a href="https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide" target="_blank" rel="noopener">Sora 2</a>, <a href="https://runway.com/articles/ai-video-prompting-guide" target="_blank" rel="noopener">Runway</a> y <a href="https://support.google.com/notebooklm/answer/16454555" target="_blank" rel="noopener">NotebookLM</a>.</p>
+</section>
+
+<!-- ======================= 3. ESTUDIO ======================= -->
+<section class="tab-pane fade" id="p-estudio" role="tabpanel" aria-labelledby="t-estudio" tabindex="0">
+  <h2 class="sec">3. Estudio: arma el prompt de tu video</h2>
+  <p class="text-secondary">Llena los pasos de la izquierda; a la derecha salen los prompts listos para copiar, el texto para grabar tu voz, los subtítulos y los textos para el editor. Se guarda solo en este equipo.</p>
+  <div id="estudio">
+    <div class="ve-bar">
+      <select class="form-select form-select-sm" id="ve-ejemplo" aria-label="Cargar un ejemplo"></select>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="ve-nuevo">Video en blanco</button>
+      <button type="button" class="btn btn-sm btn-primary ms-auto" id="ve-bajar">Descargar todo (.md)</button>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <details class="ve-paso" open><summary><span class="n" style="background:var(--c1)">1</span>El video</summary><div class="cuerpo">
+          <label>Materia<input class="form-control form-control-sm" id="ve-materia" placeholder="Estadística y Probabilidad II"></label>
+          <label>Tema<input class="form-control form-control-sm" id="ve-tema" placeholder="Distribución binomial"></label>
+          <label>Aprendizaje<textarea rows="2" class="form-control form-control-sm" id="ve-aprendizaje" placeholder="Qué podrá hacer el alumno al terminar el video"></textarea></label>
+          <label>Versión<input class="form-control form-control-sm" id="ve-version" placeholder="1.0" style="max-width:110px"></label>
+        </div></details>
+        <details class="ve-paso" open><summary><span class="n" style="background:var(--c2)">2</span>Diseño narrativo</summary><div class="cuerpo">
+          <label>Tipo de video<select class="form-select form-select-sm" id="ve-tipo"></select></label>
+          <p class="small text-secondary mt-1 mb-1" id="ve-tipo-desc"></p>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="ve-tipo-esc">Usar la estructura de este tipo</button>
+        </div></details>
+        <details class="ve-paso"><summary><span class="n" style="background:var(--c3)">3</span>Aspecto y colores</summary><div class="cuerpo">
+          <label>Estilo visual<select class="form-select form-select-sm" id="ve-estilo"></select></label>
+          <label>Formato<select class="form-select form-select-sm" id="ve-formato"><option value="16:9">Horizontal 16:9 (proyector, YouTube)</option><option value="9:16">Vertical 9:16 (celular)</option></select></label>
+          <div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="ve-blanco"><label class="form-check-label mt-0" for="ve-blanco">Fondo blanco</label></div>
+          <label>Paleta<select class="form-select form-select-sm" id="ve-paleta"></select></label>
+          <div id="ve-colores"></div>
+          <label>Personaje (opcional; se repite igual en cada clip)<textarea rows="2" class="form-control form-control-sm" id="ve-personaje" placeholder="Sofía, alumna de 16 años, cabello negro recogido, sudadera azul marino"></textarea></label>
+        </div></details>
+        <details class="ve-paso"><summary><span class="n" style="background:var(--c4)">4</span>Voz, sonido y texto</summary><div class="cuerpo">
+          <label>Voz<select class="form-select form-select-sm" id="ve-voz"><option value="propia">La grabo yo (recomendado)</option><option value="ia">Que la genere la IA</option><option value="ninguna">Sin narración</option></select></label>
+          <label>Tono<select class="form-select form-select-sm" id="ve-tono"></select></label>
+          <label>Música<select class="form-select form-select-sm" id="ve-musica"><option value="suave">Instrumental suave</option><option value="ninguna">Solo ambiente</option></select></label>
+          <label>Texto y fórmulas en pantalla<select class="form-select form-select-sm" id="ve-texto"><option value="edicion">Los agrego en edición (recomendado)</option><option value="ia">Que la IA escriba palabras cortas</option></select></label>
+        </div></details>
+        <details class="ve-paso" open><summary><span class="n" style="background:var(--c5)">5</span>Escenas</summary><div class="cuerpo">
+          <p class="small text-secondary mb-1">Una idea por escena. Unas 2.5 palabras de narración por segundo se leen con calma.</p>
+          <div id="ve-escenas"></div>
+          <div class="d-flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-sm btn-primary" id="ve-mas">+ Escena</button><button type="button" class="btn btn-sm btn-outline-secondary" id="ve-repartir">Ajustar a una duración</button></div>
+        </div></details>
+      </div>
+      <div class="col-lg-6">
+        <div class="ve-panel">
+          <div class="ve-caja">
+            <label class="small fw-bold text-secondary d-block" for="ve-herr">Herramienta de video</label>
+            <select class="form-select form-select-sm mt-1" id="ve-herr"></select>
+            <p class="small text-secondary mt-1 mb-1" id="ve-herr-nota"></p>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ve-ingles"><label class="form-check-label small" for="ve-ingles">Términos de cámara también en inglés</label></div>
+          </div>
+          <div class="ve-caja">
+            <div class="d-flex justify-content-between align-items-center mb-1"><b class="small">Qué tan completo está</b><b class="small" id="ve-med-pct">0 %</b></div>
+            <div class="ve-med"><i id="ve-med-barra"></i></div>
+            <ul id="ve-med-lista"></ul>
+          </div>
+          <div class="ve-caja">
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap"><b class="small">Línea de tiempo · <span id="ve-total" class="mono"></span></b>
+              <span class="d-flex gap-1 align-items-center"><select class="form-select form-select-sm" id="ve-vel" aria-label="Velocidad de la vista previa" style="width:auto"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option></select>
+              <button type="button" class="btn btn-sm btn-primary" id="ve-play">▶ Reproducir el guion</button></span></div>
+            <div class="ve-linea-w"><div id="ve-linea"></div><div id="ve-cabeza"></div></div>
+            <div class="ve-pant" id="ve-pant"><div class="ve-pant-t">Vista previa</div><div class="ve-pant-acc">Presiona «Reproducir el guion» para ver cómo corren las escenas, su texto y su narración en el tiempo.</div></div>
+          </div>
+          <div class="ve-caja"><b class="small d-block mb-1">Antes de generar</b><ul id="ve-avisos"></ul></div>
+          <div class="ve-caja">
+            <div class="ve-tabs" id="ve-tabs" role="tablist">
+              <button type="button" class="active" data-p="prompts" role="tab" aria-selected="true">Prompts</button>
+              <button type="button" data-p="voz" role="tab" aria-selected="false">Voz y subtítulos</button>
+              <button type="button" data-p="edicion" role="tab" aria-selected="false">Textos para el editor</button>
+              <button type="button" data-p="maestro" role="tab" aria-selected="false">Prompt maestro</button>
+            </div>
+            <div id="ve-salida" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 4. QUÉ FALLA ======================= -->
+<section class="tab-pane fade" id="p-falla" role="tabpanel" aria-labelledby="t-falla" tabindex="0">
+  <h2 class="sec">4. Qué funciona y qué falla</h2>
+  <p class="text-secondary">Lo que dicen las guías oficiales y las pruebas publicadas, y qué hacer en cada caso.</p>
+  <div class="table-responsive"><table class="tabla">
+    <thead><tr><th>Problema</th><th>Por qué pasa</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>Letras y palabras en pantalla</td><td>Los modelos de video dibujan la forma de las letras, no las escriben. En la prueba T2VTextBench, con diez modelos (entre ellos Sora, Kling, Pika y Hailuo), el mejor promedió 0.37 de 1 al escribir texto, y empeora con frases largas.</td><td>Pide «un recuadro blanco vacío» y pon el texto en el editor. Si lo pide la IA, que sea de una a cuatro palabras.</td></tr>
+      <tr><td>Fórmulas y procedimientos</td><td>Una fórmula es texto con símbolos exactos: el peor caso para un modelo de video. Además puede inventar pasos que no son correctos.</td><td>Fórmulas en el editor, o la animación completa con Manim (tipo 12). Revisa cada número contra tu cuadernillo.</td></tr>
+      <tr><td>Que las escenas no combinen</td><td>Cada clip se genera por separado y el modelo vuelve a imaginar la cara, la ropa y los colores.</td><td>Copia la misma ficha de estilo en cada prompt, con 3 a 5 colores por su código, y usa imágenes de referencia o el primer cuadro.</td></tr>
+      <tr><td>Varias acciones en un clip</td><td>Con varias acciones o varios movimientos de cámara, el modelo hace una mal o las mezcla. Runway recomienda evitar «luego» y «después».</td><td>Una acción y un movimiento por clip. Si hay dos, son dos escenas. Los clips cortos obedecen mejor.</td></tr>
+      <tr><td>Decir lo que no quieres</td><td>Frases como «sin movimiento de cámara» pueden provocar justo eso.</td><td>Describe lo que sí quieres: «cámara fija y estable», «un paisaje vacío, con puro campo».</td></tr>
+      <tr><td>Narración que no cabe</td><td>En 8 s caben una o dos frases cortas; un discurso largo se desfasa.</td><td>Unas 2.5 palabras por segundo. Mejor: graba tu voz aparte con el guion y ajusta las tomas a ella.</td></tr>
+      <tr><td>Detalles técnicos inventados</td><td>Un circuito, un código o una tabla pueden verse bien y estar mal: el modelo imita la apariencia.</td><td>Para código, graba la pantalla real; para circuitos y tablas, usa tu imagen como primer cuadro y pide solo que se anime.</td></tr>
+      <tr><td>Resultados distintos cada vez</td><td>El mismo prompt da tomas diferentes.</td><td>Genera dos o tres tomas por clip y elige. Cambia una sola cosa a la vez cuando corrijas.</td></tr>
+      <tr><td>Personas reales y derechos</td><td>Una cara o una voz real en un video con IA necesita el permiso de esa persona.</td><td>No uses fotos de alumnos. Usa personajes inventados o tu propio avatar, y avisa en el video que se hizo con IA (Veo agrega la marca invisible SynthID).</td></tr>
+    </tbody>
+  </table></div>
+  <p class="fuente mt-2 mb-0">Fuentes: <a href="https://arxiv.org/html/2505.04946v1" target="_blank" rel="noopener">T2VTextBench (arXiv)</a>, <a href="https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide" target="_blank" rel="noopener">guía de Sora 2</a>, <a href="https://runway.com/articles/ai-video-prompting-guide" target="_blank" rel="noopener">guía de Runway</a>, <a href="https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1" target="_blank" rel="noopener">guía de Veo 3.1</a>.</p>
+</section>
+
+<!-- ======================= 5. HERRAMIENTAS ======================= -->
+<section class="tab-pane fade" id="p-herr" role="tabpanel" aria-labelledby="t-herr" tabindex="0">
+  <h2 class="sec">5. Herramientas, al 1 de enero de 2027</h2>
+  <p class="text-secondary">Qué hace cada una y para qué te sirve en clase. Los precios y los planes gratuitos cambian cada mes, por eso no los ponemos: revísalos en su página.</p>
+  <div class="table-responsive"><table class="tabla">
+    <thead><tr><th>Herramienta</th><th>Para qué te sirve</th><th>Clip</th><th>Sonido</th><th>Detalle útil</th></tr></thead>
+    <tbody>
+      <tr><td>Google Veo 3.1 (en Flow o en Gemini)</td><td>Escenas animadas con sonido; el tipo «por escenas con tiempos».</td><td>4, 6 u 8 s</td><td>Sí, con diálogo y efectos</td><td>Primer y último cuadro, imágenes de referencia («ingredientes») y marca SynthID en todos los videos.</td></tr>
+      <tr><td>OpenAI Sora 2</td><td>Tomas con cámara y diálogo muy dirigidos.</td><td>4 a 20 s</td><td>Sí</td><td>Hasta dos personajes por video; se puede extender un video varias veces.</td></tr>
+      <tr><td>Runway (Gen-4.5)</td><td>Animar una imagen tuya con un movimiento de cámara preciso.</td><td>5 a 10 s</td><td>Según el modelo</td><td>También ofrece Veo 3.1 dentro de su plataforma.</td></tr>
+      <tr><td>Kling</td><td>Clips cortos con movimiento realista.</td><td>5 a 10 s</td><td>Sí, en Kling 3.0</td><td>Misma fórmula que Runway.</td></tr>
+      <tr><td>NotebookLM · Resumen en video</td><td>Un video explicativo a partir de tus PDF y apuntes, sin escribir escenas.</td><td>Breve ≈ 60 s o explicativo</td><td>Sí, narrado</td><td>Español de México y estilo Pizarra (Whiteboard). Puede tardar más de 30 minutos en generarse.</td></tr>
+      <tr><td>HeyGen, Synthesia</td><td>Un presentador digital que explica frente a la cámara.</td><td>Minutos</td><td>Sí, el avatar habla</td><td>Usa tu propio avatar o uno de su biblioteca; nunca la cara de otra persona sin permiso.</td></tr>
+      <tr><td>Manim</td><td>Animaciones exactas de matemáticas (fórmulas, gráficas, tablas).</td><td>Lo que quieras</td><td>No (se agrega en edición)</td><td>Gratuito y de código abierto, en Python. Un chatbot puede escribir el código.</td></tr>
+      <tr><td>CapCut, Canva, Clipchamp, DaVinci Resolve</td><td>Unir clips, poner tu voz, textos, fórmulas y subtítulos.</td><td>—</td><td>Tu voz y música</td><td>Todos importan subtítulos .srt, como los que arma el estudio.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="fuente mt-2 mb-0">Fuentes: <a href="https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1" target="_blank" rel="noopener">Google Cloud (Veo 3.1)</a>, <a href="https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide" target="_blank" rel="noopener">OpenAI (Sora 2)</a>, <a href="https://runway.com/articles/ai-video-prompting-guide" target="_blank" rel="noopener">Runway</a>, <a href="https://support.google.com/notebooklm/answer/16454555" target="_blank" rel="noopener">ayuda de NotebookLM</a> y la comparativa de <a href="https://aliteq.com/best-ai-video-generators" target="_blank" rel="noopener">Aliteq (1 ene 2027)</a>, que cobra comisión de algunas herramientas.</p>
+</section>
+
+<!-- ======================= 6. VIDEOS PARA EL AULA ======================= -->
+<section class="tab-pane fade" id="p-aula" role="tabpanel" aria-labelledby="t-aula" tabindex="0">
+  <h2 class="sec">6. Videos que enseñan, para bachillerato</h2>
+  <p class="text-secondary">Lo que dice la investigación sobre aprender con video, aplicado a un video de CCH.</p>
+  <div class="row g-3">
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c1)"><h3>⏱️ Cortos: de 1 a 6 minutos</h3><p>En 6.9 millones de sesiones de edX, los alumnos dejaron de ver los videos de más de 6 minutos. Un aprendizaje por video.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c2)"><h3>🧩 En partes</h3><p>Segmentación: escenas con una idea cada una y pausas para pensar antes de la respuesta.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c3)"><h3>🔦 Señala lo importante</h3><p>Señalización: el mismo color para el mismo concepto en todas las materias, flechas y recuadros donde está la idea.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c4)"><h3>🧹 Quita lo que distrae</h3><p>Coherencia: fuera la música fuerte, los adornos y los datos curiosos que no ayudan al tema.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c5)"><h3>🗣️ Voz, no párrafos</h3><p>Modalidad y redundancia: explica con la voz y deja en pantalla solo palabras clave y fórmulas, no el texto que dices.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c1)"><h3>🤝 Como si platicaras</h3><p>Personalización y voz: «tú» y «vamos a…», con una voz humana. Los videos dibujados a mano y con entusiasmo retienen más.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c2)"><h3>🎯 Palabra e imagen juntas</h3><p>Contigüidad: la narración suena justo cuando aparece lo que nombra, y el texto va junto al dibujo que explica.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c3)"><h3>📖 Lo previo primero</h3><p>Preentrenamiento: los nombres nuevos (minitérmino, código Gray) se presentan antes del procedimiento.</p></div></div>
+    <div class="col-md-6 col-lg-4"><div class="prin" style="border-left-color:var(--c4)"><h3>✏️ Que el alumno haga algo</h3><p>Actividad generativa: una pregunta al final, un «pausa e inténtalo» o un ejercicio que se resuelve en el cuaderno.</p></div></div>
+  </div>
+
+  <div class="card-a mt-3">
+    <h3 class="blk">Sugerencias para tus videos de CCH-Programas</h3>
+    <ol class="sug mb-0 small">
+      <li><b>Graba tu voz y usa la IA solo para las imágenes.</b> La narración es tuya y se entiende mejor; el estudio te da el texto con sus tiempos y los subtítulos.</li>
+      <li><b>Fórmulas y procedimientos, siempre en el editor o con Manim.</b> Así respetas tus reglas: fracciones en el procedimiento, simplificar solo al final y decimales solo en el resultado.</li>
+      <li><b>Una ficha de estilo por materia.</b> Fondo blanco y los colores de CCH-Programas (binario azul, hexadecimal naranja, AND, OR y NOT con su color) copiados igual en cada prompt.</li>
+      <li><b>Usa tus propias imágenes como primer cuadro.</b> El mapa de Karnaugh, la tabla de frecuencias o el diagrama de flujo de tus páginas, animados por la IA, no se equivocan de contenido.</li>
+      <li><b>Cada video de 60 a 90 s y con tres diseños para elegir.</b> Pizarra paso a paso, historia con personaje o reto; cambia el tipo en el estudio y compara.</li>
+      <li><b>Para el código de Java, graba la pantalla real.</b> La IA de video puede inventar código que no compila.</li>
+      <li><b>Prueba NotebookLM con tu cuadernillo.</b> Con tus PDF y la instrucción de enfoque del estudio, tienes un primer video de repaso en español de México sin escribir escenas.</li>
+      <li><b>Nombra las versiones como en Muse.</b> El estudio descarga los archivos con su versión (por ejemplo, «v1.0») para subirlos a la misma carpeta del video.</li>
+      <li><b>Termina cada video con una pregunta</b> y, si se puede, con el ejercicio del cuadernillo donde la practican.</li>
+    </ol>
+  </div>
+  <p class="fuente mt-2 mb-0">Fuentes: <a href="https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf" target="_blank" rel="noopener">Mayer (2023), principios del diseño multimedia</a> y <a href="https://www.doi.org/10.1145/2556325.2566239" target="_blank" rel="noopener">Guo, Kim y Rubin (2014), videos de MOOC</a>.</p>
+</section>
+
+<!-- ======================= 7. REFERENCIAS ======================= -->
+<section class="tab-pane fade" id="p-refs" role="tabpanel" aria-labelledby="t-refs" tabindex="0">
+  <h2 class="sec">7. Referencias</h2>
+  <p class="text-secondary">Consultadas el 1 de enero de 2027.</p>
+  <ol class="small">
+    <li>Google Cloud. <i>Ultimate prompting guide for Veo 3.1.</i> <a href="https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1" target="_blank" rel="noopener">cloud.google.com</a></li>
+    <li>Google DeepMind. <i>Veo prompt guide.</i> <a href="https://deepmind.google/en/models/veo/prompt-guide/" target="_blank" rel="noopener">deepmind.google</a></li>
+    <li>OpenAI. <i>Sora 2 Prompting Guide</i> (Cookbook). <a href="https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide" target="_blank" rel="noopener">developers.openai.com</a></li>
+    <li>Runway. <i>AI video prompting guide.</i> <a href="https://runway.com/articles/ai-video-prompting-guide" target="_blank" rel="noopener">runway.com</a></li>
+    <li>Google. <i>Generate Video Overviews in NotebookLM</i> (ayuda). <a href="https://support.google.com/notebooklm/answer/16454555" target="_blank" rel="noopener">support.google.com</a></li>
+    <li>T2VTextBench: <i>A Human Evaluation Benchmark for Textual Control in Video Generation Models.</i> <a href="https://arxiv.org/html/2505.04946v1" target="_blank" rel="noopener">arxiv.org</a></li>
+    <li>Mayer, R. E. (2023). Research-based principles for designing multimedia instruction. En <i>In their own words</i> (pp. 143–157). APA, División 2. <a href="https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf" target="_blank" rel="noopener">PDF</a></li>
+    <li>Guo, P. J., Kim, J. y Rubin, R. (2014). How video production affects student engagement: An empirical study of MOOC videos. <i>L@S 2014</i>. <a href="https://www.doi.org/10.1145/2556325.2566239" target="_blank" rel="noopener">doi.org/10.1145/2556325.2566239</a></li>
+    <li>Aliteq. <i>Best AI video generators 2026</i> (comparativa con planes, actualizada al 1 ene 2027; cobra comisión de algunas herramientas). <a href="https://aliteq.com/best-ai-video-generators" target="_blank" rel="noopener">aliteq.com</a></li>
+  </ol>
+  <p class="small text-secondary mb-0">Para agregar ejemplos al estudio: en <span class="mono">js/videos-ia.js</span>, copia un objeto de la lista <span class="mono">EJEMPLOS</span> y cambia sus campos; el menú se arma solo.</p>
+</section>
+
+</div>
+</main>
+
+<footer class="autor">Autor: Pedro Nequiz · 2026</footer>
+
+<script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js" defer></script>
+<script src="../js/auth-config.js" defer></script><script src="../js/apps-gs.js" defer></script><script src="../js/aula-header.js" defer></script>
+<script src="../js/videos-ia.js" defer></script>
+<script src="../js/sw-registro.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s);
+  /* Anatomía: resaltar una parte */
+  const anat = $('#anat');
+  $('#anat-btns').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const on = !b.classList.contains('on');
+    document.querySelectorAll('#anat-btns .btn-anat').forEach(x => x.classList.toggle('on', on && x === b));
+    anat.classList.toggle('foco', on); anat.querySelectorAll('span').forEach(s => s.classList.toggle('on', on && s.dataset.p === b.dataset.p)); });
+  /* Copiar ejemplos */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-copia]'); if (!b) return; const t = b.parentElement.querySelector('.ej-t').innerText;
+    const ok = () => { const o = b.textContent; b.textContent = '¡Copiado!'; setTimeout(() => { b.textContent = o; }, 1400); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok); else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (x) {} a.remove(); } });
+  /* Botón «Ir al estudio» y abrir una sección desde la dirección (#p-estudio, etc.) */
+  const abre = id => { const b = document.querySelector('[data-bs-target="' + id + '"]'); if (b && window.bootstrap) { bootstrap.Tab.getOrCreateInstance(b).show(); const m = document.querySelector('main'); window.scrollTo({ top: Math.max(0, m.getBoundingClientRect().top + window.scrollY - 130) }); } };
+  $('#ir-estudio').addEventListener('click', () => abre('#p-estudio'));
+  const h = location.hash; if (h && /^#p-/.test(h)) abre(h);
+  document.querySelectorAll('#pills .nav-link').forEach(b => b.addEventListener('shown.bs.tab', () => history.replaceState(null, '', b.dataset.bsTarget)));
+});
+</script>
+</body>
+</html>
