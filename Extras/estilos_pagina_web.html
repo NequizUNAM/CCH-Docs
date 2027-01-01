@@ -966,18 +966,37 @@
   dialog::backdrop{ background:rgba(4,10,24,.6); backdrop-filter:blur(3px); }
   .toast{ transition:transform .25s ease, opacity .25s ease; }
   @media (prefers-reduced-motion: reduce){ .aurora-blob, .demo *, #pv *{ animation:none !important; } html{scroll-behavior:auto;} }
+
+  /* ===== Interruptor de iconos (v1.2.0): apagado por defecto ===== */
+  .top-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; }
+  .ico-switch{ display:inline-flex; align-items:center; gap:.6rem; min-height:44px; padding:.35rem 1rem .35rem .45rem; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--text); font-weight:600; font-size:.875rem; cursor:pointer; }
+  .ico-switch .knob{ width:42px; height:24px; border-radius:99px; background:#6B7280; position:relative; flex:none; transition:background .2s; }
+  .ico-switch .knob::after{ content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.35); transition:transform .2s; }
+  .ico-switch[aria-checked="true"] .knob{ background:var(--blue); }
+  .ico-switch[aria-checked="true"] .knob::after{ transform:translateX(18px); }
+  .ico-switch:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  @media (prefers-color-scheme: dark){ .ico-switch[aria-checked="true"] .knob{ background:var(--gold); } }
+  @media (prefers-reduced-motion: reduce){ .ico-switch .knob, .ico-switch .knob::after{ transition:none; } }
+  body.sin-iconos svg.ui-i:not(.ui-fijo){ display:none; }
+  body.sin-iconos .solo-iconos{ display:none !important; }
+  body.sin-iconos #search{ padding-left:1rem; }
+  .autor-pie{ font-size:12px; color:var(--muted); text-align:center; margin-top:.75rem; }
 </style>
 </head>
 
-<body class="antialiased">
+<body class="antialiased sin-iconos">
 
 <!-- ===== ENCABEZADO ===== -->
 <header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
-  <div class="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase" style="color:var(--gold)">
-    <i data-lucide="palette" class="w-4 h-4"></i> Guía visual interactiva
+  <div class="top-row">
+    <div class="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase" style="color:var(--gold)">
+      <i data-lucide="palette" class="w-4 h-4"></i> Guía visual interactiva
+    </div>
+    <button id="btnIconos" type="button" class="ico-switch" role="switch" aria-checked="false" aria-describedby="btnIconosAyuda"><span class="knob" aria-hidden="true"></span><span id="btnIconosTxt">Iconos: no</span></button>
+    <span id="btnIconosAyuda" hidden>Muestra u oculta los iconos de la página, las familias y combinaciones de iconos, y agrega o quita los iconos de los prompts.</span>
   </div>
   <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mt-3 max-w-3xl">Estilos de página web, <span class="italic" style="color:var(--blue)">vistos</span> — no solo descritos.</h1>
-  <p class="muted text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">Cada tarjeta es una <strong>mini-página animada en ese estilo</strong>: obsérvala en movimiento, <strong>prueba sus dos paletas</strong> (A y B) y mira cómo cambia la demo y el prompt. Con el <a href="#armador" class="underline"><strong>armador</strong></a> construyes una página real con plantillas, elementos, iconos y animaciones. También tienes el <strong>laboratorio</strong>: escribe tu tema, elige estilo y paleta, y previsualiza en vivo la página antes de copiar el prompt. Todos los prompts piden lo mismo: <strong>una sola página (single page) con CSS puro</strong>, sin frameworks, <strong>con fondo blanco por defecto (#FFFFFF)</strong> —salvo que la paleta del estilo indique expresamente otro fondo— y están <strong>validados para pegarse completos en Gemini (Canvas)</strong> sin archivos adjuntos. Y esta misma galería cumple la regla: fondo blanco por defecto y un solo archivo HTML con CSS puro escrito a mano, sin Tailwind, sin Bootstrap y sin librerías de iconos por CDN.</p>
+  <p class="muted text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">Cada tarjeta es una <strong>mini-página animada en ese estilo</strong>: obsérvala en movimiento, <strong>prueba sus dos paletas</strong> (A y B) y mira cómo cambia la demo y el prompt. Con el <a href="#armador" class="underline"><strong>armador</strong></a> construyes una página real con plantillas, elementos y animaciones; enciende <strong>«Iconos»</strong> (arriba a la derecha) para ver las familias y combinaciones de iconos y sumarlas a tus prompts. También tienes el <strong>laboratorio</strong>: escribe tu tema, elige estilo y paleta, y previsualiza en vivo la página antes de copiar el prompt. Todos los prompts piden lo mismo: <strong>una sola página (single page) con CSS puro</strong>, sin frameworks, <strong>con fondo blanco por defecto (#FFFFFF)</strong> —salvo que la paleta del estilo indique expresamente otro fondo— y están <strong>validados para pegarse completos en Gemini (Canvas)</strong> sin archivos adjuntos. Y esta misma galería cumple la regla: fondo blanco por defecto y un solo archivo HTML con CSS puro escrito a mano, sin Tailwind, sin Bootstrap y sin librerías de iconos por CDN.</p>
 
   <div class="grid sm:grid-cols-3 gap-3 mt-8 max-w-3xl">
     <div class="card-shell rounded-2xl p-4 flex gap-3"><i data-lucide="eye" class="w-5 h-5 flex-none" style="color:var(--gold)"></i><div><p class="font-semibold text-sm">1 · Observa la demo</p><p class="muted text-sm">La muestra de cada tarjeta está construida con las reglas reales del estilo.</p></div></div>
@@ -1095,6 +1114,7 @@
       <li class="flex gap-2 py-0.5"><span class="trait-dot"></span><span><strong>Aplicable en Canvas:</strong> pide un solo documento con el código HTML completo, sin fragmentos ni explicación sustitutiva.</span></li>
       <li class="flex gap-2 py-0.5"><span class="trait-dot"></span><span><strong>Sin dependencias que bloqueen la entrega:</strong> prohíbe Tailwind, Bootstrap y CDN de estilos; el único recurso externo permitido es Google Fonts, con respaldo del sistema.</span></li>
       <li class="flex gap-2 py-0.5"><span class="trait-dot"></span><span><strong>Fondo por defecto blanco:</strong> la galería usa <strong>#FFFFFF</strong> en modo claro y cada prompt ordena declarar <span class="font-mono text-[13px]">background: #FFFFFF</span> en el body, salvo que la paleta del estilo indique expresamente otro fondo (oscuro, degradado o color asignado como fondo).</span></li>
+      <li class="flex gap-2 py-0.5"><span class="trait-dot"></span><span><strong>Iconos solo si los activas:</strong> con el interruptor «Iconos» apagado, cada prompt pide una página sin iconos; encendido, agrega la combinación de iconos del estilo descrita en texto (familia que imita, trazo, tamaño, color, contraste y accesibilidad), dibujados como SVG en línea para seguir en un solo archivo.</span></li>
       <li class="flex gap-2 py-0.5"><span class="trait-dot"></span><span><strong>Validación pedida al entregar:</strong> archivo que abre solo, sin scroll horizontal a 360&nbsp;px, contraste legible, responsive celular primero y respeto a <em>prefers-reduced-motion</em>.</span></li>
     </ul>
     <p class="text-sm mt-5">Para usarlo en Gemini: abre Canvas, copia el prompt completo de la tarjeta o del Laboratorio, sustituye el tema y pégalo. No recortes el bloque de formato ni el de fondo: son los que garantizan que el resultado sea un solo archivo aplicable tal cual.</p>
@@ -1102,7 +1122,7 @@
 </main>
 
 <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-12 pt-4">
-  <p class="muted text-sm border-t pt-5" style="border-color:var(--line)">Galería de estilos de diseño web · Hecha con CSS puro, sin frameworks. Los prompts y las páginas se generan en tu navegador; lo que escribes no se envía a ningún servidor. Las muestras de iconos se piden a Iconify, y las letras a Google Fonts.</p>
+  <p class="muted text-sm border-t pt-5" style="border-color:var(--line)">Galería de estilos de diseño web · Hecha con CSS puro, sin frameworks. Los prompts y las páginas se generan en tu navegador; lo que escribes no se envía a ningún servidor. Las muestras de iconos se piden a Iconify solo si enciendes «Iconos», y las letras a Google Fonts.</p>
   <div class="mt-6 pt-5 text-center" style="border-top:1px solid var(--line)">
     <p class="text-sm font-semibold" style="color:var(--text)">© 2026 Colegio de Ciencias y Humanidades. Todos los derechos reservados.</p>
     <p class="muted text-sm mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
@@ -1110,6 +1130,7 @@
       <a href="mailto:elsa.rodriguez@cch.unam.mx" class="underline footer-mail">elsa.rodriguez@cch.unam.mx</a>
     </p>
   </div>
+  <p class="autor-pie">Autor: Pedro Nequiz · 2026</p>
 </footer>
 
 <!-- ===== MODAL DE PROMPT ===== -->
@@ -1117,7 +1138,7 @@
   <div class="p-6">
     <div class="flex items-start justify-between gap-4">
       <div><p class="text-xs font-semibold tracking-widest uppercase" style="color:var(--gold)">Prompt listo para usar</p><h3 id="dlgTitle" class="font-display text-2xl mt-1"></h3></div>
-      <button id="dlgClose" class="rounded-full p-2 flex-none" style="background:var(--surface2)" aria-label="Cerrar"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <button id="dlgClose" class="rounded-full p-2 flex-none" style="background:var(--surface2)" aria-label="Cerrar"><i data-lucide="x" class="w-5 h-5 ui-fijo"></i></button>
     </div>
     <textarea id="dlgText" readonly class="w-full mt-4 rounded-2xl p-4 text-sm leading-relaxed font-mono" rows="14" style="background:var(--surface2); border:1px solid var(--line); color:var(--text)"></textarea>
     <div class="flex flex-wrap gap-2 mt-4">
@@ -1295,7 +1316,7 @@ function renderIcons(){
   document.querySelectorAll('i[data-lucide]').forEach(function(el){
     var name = el.getAttribute('data-lucide'), cls = el.getAttribute('class') || '';
     if(!ICON_PATHS[name]) return;
-    el.outerHTML = '<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICON_PATHS[name]+'</svg>';
+    el.outerHTML = '<svg class="ui-i '+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICON_PATHS[name]+'</svg>';
   });
 }
 
@@ -1339,9 +1360,46 @@ function copyText(txt,msg){
   function fallback(){ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast('No se pudo copiar: abre «Ver prompt» y cópialo manualmente'); } document.body.removeChild(ta); }
 }
 function download(name, content, type){ var b=new Blob([content],{type:type||'text/plain;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400); }
-function promptFor(s, palKey){
+/* ================= ICONOS: combinación por estilo (v1.2.0) =================
+   [familia que se imita, cómo se dibujan, dónde van]. Se dibujan como SVG en línea
+   para que el prompt siga pidiendo un solo archivo sin CDN. */
+var ICON_COMBOS = {
+ minimalista:['Lucide','contorno de 1.5 px sin relleno, 20 px, color del texto','solo en las acciones clave (máximo 3 en toda la página)'],
+ flat:['Phosphor Fill','figuras sólidas sin contorno ni sombra, 28 px, en blanco sobre un círculo de 48 px de color pleno de la paleta','en la barra superior, las tarjetas y los botones'],
+ material:['Material Symbols Rounded','contorno redondeado, peso 400, 24 px','en la barra de la app, los chips, las tarjetas y el botón flotante (+)'],
+ skeuomorfismo:['Phosphor Duotone','dos tonos de la paleta con la segunda capa al 30 %, 32 px','dentro de botones y perillas con relieve'],
+ neumorfismo:['Tabler Icons','contorno de 1.75 px, 22 px, color del texto secundario; el activo en el acento','dentro de botones elevados o hundidos'],
+ glassmorfismo:['Lucide','contorno de 1.75 px, 22 px, en blanco','sobre una pastilla translúcida en cada tarjeta de vidrio'],
+ brutalismo:['Phosphor Bold','contorno de 2.5 px, 28 px, negro puro, sin redondear','dentro de cuadros con borde negro de 3 px'],
+ memphis:['Phosphor Fill','figuras llenas de color pop con borde negro de 2 px, 28 px, algunas giradas −3°','en insignias, tarjetas y botones píldora'],
+ bento:['Lucide','contorno de 2 px, 24 px, color de acento','uno por celda, en la esquina superior izquierda'],
+ editorial:['Iconoir','contorno fino de 1.25 px, 18 px, color tinta','solo para navegar (menú, buscar, flecha «seguir leyendo»); nunca decorativos'],
+ clay:['Phosphor Fill','formas gruesas y redondeadas, 32 px, sobre una esfera de arcilla con sombra interior','en las tarjetas y los botones'],
+ aurora:['Lucide','contorno de 1.5 px, 22 px, en el color de texto de mayor contraste','en las tarjetas y la navegación'],
+ y2k:['Phosphor Fill','figuras llenas, 26 px, con degradado rosa a lila y borde blanco, más destellos ✦','en stickers, insignias y botones'],
+ saas:['Heroicons Outline','contorno de 1.5 px, 24 px, color de acento','en una insignia cuadrada de 40 px, radio 10 px y fondo de acento al 12 %'],
+ dark:['Lucide','contorno de 1.75 px, 20 px, en #EDEDF2; el activo en el acento','en la navegación, las métricas y las píldoras de estado'],
+ suizo:['Tabler Icons','contorno de 2 px con puntas cuadradas, 20 px, negro','solo flechas y señales funcionales, alineados a la retícula'],
+ artdeco:['Phosphor Light','contorno fino de 1.25 px, 24 px, dorado','dentro de un rombo o un marco doble'],
+ pixel:['Pixel art propio','rejilla de 16 × 16 cuadros dibujada con rect y shape-rendering="crispEdges", 32 px','en el menú, los botones y las vidas o puntos'],
+ vaporwave:['Phosphor Light','contorno de 1.5 px, 24 px, magenta o cian con un resplandor suave (drop-shadow)','en la navegación y las tarjetas'],
+ terminal:['Remix Icon (línea)','contorno de 1.5 px, 18 px, del color del texto de la terminal','solo junto a comandos; también sirve el prefijo de texto «>»'],
+ cuaderno:['Iconoir','contorno de 2 px con uniones redondas, como hecho a mano, 24 px, tinta azul','en notas, listas y botones'],
+ papel:['Phosphor Fill','figuras llenas como recortes de papel con sombra corta, 28 px','en las tarjetas y las capas recortadas'],
+ organico:['Phosphor Light','contorno de 1.5 px, muy redondeado, 24 px, verde de la paleta','en tarjetas y listas (hojas, gotas, sol)'],
+ liquido:['Lucide','contorno de 1.75 px, 22 px, en blanco','sobre una pastilla de vidrio líquido']
+};
+var ICON_REGLAS = 'Reglas: una sola familia y un solo grosor en toda la página; viewBox 0 0 24 24 y color con currentColor; cada icono acompaña a un texto visible (los decorativos con aria-hidden="true" y los botones que solo tienen icono con aria-label); al menos 20 px de tamaño y 44 px de área para tocar; contraste de 3:1 o más contra su fondo; alineados al texto con flex o vertical-align; sin emojis como iconos.';
+var iconosOn = false;
+function iconBlock(s){
+  if(!iconosOn) return 'ICONOS: no uses iconos. Sin SVG decorativos, sin emojis usados como iconos y sin librerías de iconos; cada botón, enlace y etiqueta se entiende solo con su texto.';
+  var r = ICON_COMBOS[s.id] || ['Lucide','contorno de 2 px, 24 px, color del texto','en la navegación y las tarjetas'];
+  return 'ICONOS (combinación para este estilo): dibújalos como SVG en línea imitando ' + r[0] + ' (no cargues la librería): ' + r[1] + ', ' + r[2] + '. ' + ICON_REGLAS;
+}
+function promptFor(s, palKey, sinIconos){
   var k = palKey || s.curPal || 'a', t = s.prompt;
   if(k==='b'){ t = t.replace(/PALETA \(usa solo estos colores\): [^\n]*/, 'PALETA (usa solo estos colores): combinación B «'+VN[s.id]+'» — '+ALT[s.id].join(', ')); }
+  if(!sinIconos) t = t.replace('\n\nENTREGA:', '\n' + iconBlock(s) + '\n\nENTREGA:');
   return t;
 }
 function fullPrompt(s){ return '# Prompt — Estilo '+s.name+'\n\n'+promptFor(s); }
@@ -1351,7 +1409,7 @@ function recolor(html, fromPal, toPal){
   for(var i=0;i<fromPal.length;i++){ out = out.split(fromPal[i]).join(toPal[i]); out = out.split(fromPal[i].toLowerCase()).join(toPal[i]); }
   return out;
 }
-function allPrompts(){ return '# Prompts de estilos de página web\n\n'+STYLES.length+' estilos · Sustituye [ESCRIBE AQUÍ TU TEMA] por tu tema en cada prompt.\n\n'+STYLES.map(function(s){ return '\n---\n\n'+fullPrompt(s); }).join('\n'); }
+function allPrompts(){ return '# Prompts de estilos de página web\n\n'+STYLES.length+' estilos · Iconos: '+(iconosOn?'activados':'desactivados')+' · Sustituye [ESCRIBE AQUÍ TU TEMA] por tu tema en cada prompt.\n\n'+STYLES.map(function(s){ return '\n---\n\n'+fullPrompt(s); }).join('\n'); }
 
 grid.addEventListener('click', function(e){
   var pb=e.target.closest('.btn-pal');
@@ -1457,7 +1515,22 @@ document.getElementById('labCopy').addEventListener('click', function(){ copyTex
 document.getElementById('labDownload').addEventListener('click', function(){ var s=byId(labSel.value); download('prompt-'+s.id+'-lab.txt', '# Prompt — Estilo '+s.name+' (laboratorio)\n\n'+document.getElementById('labPrompt').value); toast('Descargado: prompt-'+s.id+'-lab.txt'); });
 renderLab();
 
-if(window.ARMADOR) ARMADOR({STYLES:STYLES,ALT:ALT,VN:VN,THEME:THEME,byId:byId,promptFor:promptFor,copyText:copyText,download:download,toast:toast,ver:verTexto});
+if(window.ARMADOR) ARMADOR({STYLES:STYLES,ALT:ALT,VN:VN,THEME:THEME,byId:byId,promptFor:promptFor,copyText:copyText,download:download,toast:toast,ver:verTexto,iconos:function(){ return iconosOn; }});
+/* ================= ICONOS: interruptor del header (apagado por defecto) ================= */
+var ICONOS_KEY = 'aula-estilos-iconos';
+try{ iconosOn = localStorage.getItem(ICONOS_KEY) === '1'; }catch(e){}
+function setIconos(on, silent){
+  iconosOn = !!on;
+  document.body.classList.toggle('sin-iconos', !iconosOn);
+  document.getElementById('btnIconos').setAttribute('aria-checked', String(iconosOn));
+  document.getElementById('btnIconosTxt').textContent = iconosOn ? 'Iconos: sí' : 'Iconos: no';
+  try{ if(iconosOn) localStorage.setItem(ICONOS_KEY, '1'); else localStorage.removeItem(ICONOS_KEY); }catch(e){}
+  renderLab();
+  if(window._ar && window._ar.iconos) window._ar.iconos(iconosOn);
+  if(!silent) toast(iconosOn ? 'Iconos activados: se suman a los prompts' : 'Iconos desactivados: los prompts piden no usarlos');
+}
+document.getElementById('btnIconos').addEventListener('click', function(){ setIconos(!iconosOn); });
+setIconos(iconosOn, true);
 applyFilter();
 renderIcons();
 </script>
