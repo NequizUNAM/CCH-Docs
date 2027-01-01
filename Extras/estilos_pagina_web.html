@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>Estilos de página web — Galería visual y prompts</title>
 
@@ -17,17 +17,14 @@
     --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#EEF1F5; --text:#101828; --muted:#5B6572; --line:#DDE3EA;
     --blue:#002B5C; --gold:#B9975B; --gold-soft:#F1E8D5;
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0B1220; --surface:#111B2E; --surface2:#16233B; --text:#EDF1F7; --muted:#A7B2C2; --line:#24314C; --gold-soft:#2A2417; }
-  }
-  html{ color-scheme: light dark; scroll-behavior:smooth; }
+  /* v1.2.1: siempre tema claro con fondo blanco, aunque el sistema esté en modo oscuro */
+  html{ color-scheme: light; scroll-behavior:smooth; }
   body{ background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
   .card-shell{ background:var(--surface); border:1px solid var(--line); }
   .muted{ color:var(--muted); }
   button,[role="button"],select,summary,input{ min-height:2.25rem; }
   .chip{ border:1px solid var(--line); background:var(--surface); color:var(--text); }
   .chip.active{ background:var(--blue); color:#fff; border-color:var(--blue); }
-  @media (prefers-color-scheme: dark){ .chip.active{ background:var(--gold); color:#101828; border-color:var(--gold);} }
   .swatch{ width:26px;height:26px;border-radius:9999px;border:2px solid rgba(0,0,0,.08); flex:none; }
   .demo{ height:212px; overflow:hidden; position:relative; flex:none; }
   .demo *{ pointer-events:none; box-sizing:border-box; }
@@ -838,7 +835,6 @@
   /* ---------- Paleta B: recoloreado de demos con clase propia ---------- */
   .btn-pal{ border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:9999px; padding:.4rem .8rem; font-size:12px; font-weight:600; min-height:2rem; }
   .btn-pal.pal-on{ background:var(--blue); color:#fff; border-color:var(--blue); }
-  @media (prefers-color-scheme: dark){ .btn-pal.pal-on{ background:var(--gold); color:#101828; border-color:var(--gold);} }
   .pal-alt .d-glass{ background:linear-gradient(120deg,var(--b1),var(--b2) 55%,var(--b4)); }
   .pal-alt .d-neu, .pal-alt .neu-out, .pal-alt .neu-in, .pal-alt .neu-btn{ background:var(--b1); }
   .pal-alt .d-brutal{ background:var(--b1); }
@@ -958,11 +954,9 @@
   .pvA-pop{ animation:tilePop 3.2s ease-in-out infinite; }
   .lab-pal{ border:1px solid var(--line); background:var(--surface); color:var(--text); }
   .lab-pal.pal-on{ background:var(--blue); color:#fff; border-color:var(--blue); }
-  @media (prefers-color-scheme: dark){ .lab-pal.pal-on{ background:var(--gold); color:#101828; border-color:var(--gold);} }
 
   .trait-dot{ width:6px;height:6px;border-radius:99px;background:var(--gold);flex:none;margin-top:7px; }
   .footer-mail{ color:var(--blue); }
-  @media (prefers-color-scheme: dark){ .footer-mail{ color:var(--gold); } }
   dialog::backdrop{ background:rgba(4,10,24,.6); backdrop-filter:blur(3px); }
   .toast{ transition:transform .25s ease, opacity .25s ease; }
   @media (prefers-reduced-motion: reduce){ .aurora-blob, .demo *, #pv *{ animation:none !important; } html{scroll-behavior:auto;} }
@@ -975,7 +969,6 @@
   .ico-switch[aria-checked="true"] .knob{ background:var(--blue); }
   .ico-switch[aria-checked="true"] .knob::after{ transform:translateX(18px); }
   .ico-switch:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
-  @media (prefers-color-scheme: dark){ .ico-switch[aria-checked="true"] .knob{ background:var(--gold); } }
   @media (prefers-reduced-motion: reduce){ .ico-switch .knob, .ico-switch .knob::after{ transition:none; } }
   body.sin-iconos svg.ui-i:not(.ui-fijo){ display:none; }
   body.sin-iconos .solo-iconos{ display:none !important; }

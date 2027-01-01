@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.7.0` (Estilos de página web con interruptor de iconos, apagado por defecto)  
+> **Versión General:** `v2.7.1` (Estilos de página web siempre con fondo blanco)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -113,7 +113,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 37 | `Extras/guia_conamat.html` | Extras | 736.9 KB | v1.0.0 | No (Autónomo) | - | Chart.js | Estable |
 | 38 | `Extras/libre_office.html` | Extras | 113.1 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 39 | `Extras/tacur_ia-pia.html` | Extras | 31.9 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
-| 40 | `Extras/estilos_pagina_web.html` | Extras | 131.8 KB | v1.2.0 | No (Autónomo) | - | - | Estable |
+| 40 | `Extras/estilos_pagina_web.html` | Extras | 131.2 KB | v1.2.1 | No (Autónomo) | - | - | Estable |
 | 41 | `Extras/prompts_lab.html` | Extras | 73.8 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 42 | `Extras/proyecto_siladin_estres.html` | Extras | 179.5 KB | v1.0.0 | Sí | - | - | Estable |
 | 43 | `Extras/prompts_word.html` | Extras | 111.9 KB | v1.1.0 | Sí | - | - | Estable |
@@ -666,7 +666,7 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/estilos_pagina_web.html`
 - **Título en Navegador:** Estilos de página web — Galería visual y prompts
 - **Encabezado Principal (`<h1>`):** Estilos de página web, vistos — no solo descritos.
-- **Versión:** `v1.2.0` | **Última Modificación:** `2027-01-01` | **Peso:** `131.8 KB` + `js/estilos-web.js` `68.1 KB`
+- **Versión:** `v1.2.1` | **Última Modificación:** `2027-01-01` | **Peso:** `131.2 KB` + `js/estilos-web.js` `68.1 KB`
 - **Iconos (v1.2.0):** apagados por defecto. El interruptor «Iconos» del encabezado los enciende (se recuerda en localStorage `aula-estilos-iconos`). Apagado: la página no muestra iconos (salvo Cerrar del cuadro del prompt), se ocultan «6. Iconos» y «Familias de iconos», no se pide nada a Iconify y todos los prompts piden una página sin iconos. Encendido: cada uno de los 24 estilos suma al prompt su combinación de iconos (familia que imita, trazo, tamaño, color y reglas de accesibilidad, dibujados como SVG en línea); cada plantilla del armador sugiere una familia ligera y los iconos de sus tarjetas, y hay 7 combinaciones listas (plantilla + estilo + familia + letras).
 - **Armador (v1.1.0):** construye una página real con 12 plantillas, 29 elementos, 14 animaciones, 11 familias de iconos y 25 librerías para el prompt. Se guarda en localStorage `aula-estilos-armador`.
 - **Objetivo Pedagógico:** Galería visual interactiva con 24 estilos de diseño web y sus respectivos prompts para generación asistida por IA.
@@ -804,6 +804,9 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.7.1 (01-Ene-2027):**
+  - `Extras/estilos_pagina_web.html` v1.2.1: siempre tema claro con fondo blanco, aunque el celular o la computadora estén en modo oscuro (se quitaron los estilos de `prefers-color-scheme: dark` y `color-scheme` queda en `light`). La página no tiene botón de tema oscuro propio.
 
 - **v2.7.0 (01-Ene-2027):**
   - `Extras/estilos_pagina_web.html` v1.2.0 y `js/estilos-web.js`: interruptor «Iconos» en el encabezado, apagado por defecto. Con él apagado no se ven iconos, se ocultan las secciones de iconos, no se descargan muestras y los prompts piden no usar iconos.
