@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.7.1` (Estilos de página web siempre con fondo blanco)  
+> **Versión General:** `v2.8.0` (Taller de prompts 3D con plantillas, modo estudio y Ejemplos docencia)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -55,7 +55,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 
 5. **`js/3d/` (Modelos 3D interactivos):**
    - `visor.js` es el visor compartido: luces, sombras, rotación, pantalla completa y vista VR. Descarga Three.js solo cuando el modelo se muestra.
-   - `precursores.js`, `protoboard.js` y `taller.js` contienen los modelos de esas páginas de Cibernética. `estudio-prompts.js` es para `Extras/prompts_3d.html`.
+   - `precursores.js`, `protoboard.js` y `taller.js` contienen los modelos de esas páginas de Cibernética. `estudio-prompts.js` es para `Extras/prompts_3d.html`, y `docencia-3d.js` le suma los 17 modelos de «Ejemplos docencia» (se descarga con Three.js, nunca antes).
 
 6. **Módulos de una sola página:** `js/flujo-vivo.js` (diagramas de flujo), `js/color-binario.js` (color y música en `Cibernetica/conversiones.html`) y `js/estilos-web.js` (9 estilos y armador en `Extras/estilos_pagina_web.html`) y `js/videos-ia.js` (estudio de videos en `Extras/videos_ia.html`).
 
@@ -117,7 +117,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 41 | `Extras/prompts_lab.html` | Extras | 73.8 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 42 | `Extras/proyecto_siladin_estres.html` | Extras | 179.5 KB | v1.0.0 | Sí | - | - | Estable |
 | 43 | `Extras/prompts_word.html` | Extras | 111.9 KB | v1.1.0 | Sí | - | - | Estable |
-| 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
+| 44 | `Extras/prompts_3d.html` | Extras | 165.4 KB | v1.2.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
 | 47 | `Extras/videos_ia.html` | Extras | 52.1 KB | v1.1.0 | Sí | - | - | Nueva |
@@ -620,12 +620,15 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/prompts_3d.html`
 - **Título en Navegador:** Taller de prompts 3D
 - **Encabezado Principal (`<h1>`):** Taller de prompts 3D: del cuadro al hiperrealismo
-- **Versión:** `v1.1.0` | **Última Modificación:** `2026-12-31` | **Peso:** `120.3 KB` + `js/3d/estudio-prompts.js` `41.7 KB`
+- **Versión:** `v1.2.0` | **Última Modificación:** `2027-01-01` | **Peso:** `165.4 KB` (58 KB comprimido) + `js/3d/estudio-prompts.js` `41.7 KB` y `js/3d/docencia-3d.js` `13.6 KB`, los dos solo con Three.js
 - **Objetivo Pedagógico:** Aprender a pedir objetos 3D a una IA, de un dibujo plano a un objeto realista, y entender cuánto pesa cada mejora.
 - **Funcionalidades e Interactividad:** 38 ejemplos con vista previa, checklist que arma el prompt, medidor de peso, 12 sonidos, 28 librerías con su licencia, 18 tipos de diseño 3D, 16 páginas open source para analizar y glosario de 60 términos.
-- **Persistencia de Estado:** localStorage `aula-prompt-3d`.
+  - **Plantillas (v1.2.0):** 12 escenas armadas (foto de producto, maqueta para la clase, diorama isométrico, juguete de plastilina, vitrina de vidrio y metal, simulación con física, escena espacial, presentar tu página, ligera para celular, plano de alambre, historia con scroll y mundo de bloques). «Usar» carga objeto, capas (con sus requisitos), estilo 3D, sonidos y forma de entrega en el constructor. «Mis plantillas» guarda lo que armaste, y se exporta e importa en JSON. «Escena base» descarga un HTML con Three.js 0.188 listo para cambiar la pieza.
+  - **Modo estudio (v1.2.0):** botón «Modo estudio» o `#estudio` en la dirección. Capas a la izquierda, vista al centro y prompt a la derecha; «Capas» y «Prompt» muestran u ocultan cada panel. En celular, vista arriba y una pestaña abajo. Esc o Atrás lo cierran. Mueve los mismos elementos del constructor (no los copia), así que todo sigue sincronizado.
+  - **Ejemplos docencia (v1.2.0):** 17 elementos sencillos de CCH-Programas en pestañas por asignatura (Estadística I y II, Cibernética I y II, Matemáticas), ordenados de básico a avanzado. Cada uno trae su aprendizaje del Programa 2024, su diseño, lo que se puede tocar, ideas para la clase y su prompt en tres niveles que siguen la escalera del constructor. «Ver en 3D» lo abre en el modo estudio; es cuando se descarga Three.js. Usa los colores de CCH-Programas (f azul `#1565C0`, resultados rojo `#e03131`, a, b y c azul, verde y ocre, fila verde y columna morada en Karnaugh).
+- **Persistencia de Estado:** localStorage `aula-prompt-3d` (constructor), `aula-prompt-3d-plantillas` (Mis plantillas, hasta 40) y `aula-prompt-3d-estudio` (paneles del modo estudio en computadora).
 - **Seguridad / Control de Acceso:** Integrado con aula-header.js.
-- **Diagnóstico de Auditoría / Notas de Control:** Three.js se descarga solo al pasar a 3D. Los objetos están en `OBJ`.
+- **Diagnóstico de Auditoría / Notas de Control:** Three.js se descarga solo al pasar a 3D, al llegar a la galería o al abrir un ejemplo en 3D; las plantillas muestran su miniatura 3D solo si la librería ya se descargó. Los objetos están en `OBJ`, los de docencia en `DOCE`. Pie «Autor: Pedro Nequiz · 2026».
 
 #### `Extras/guia_conamat.html`
 - **Título en Navegador:** Guía CONAMAT UNAM
@@ -804,6 +807,10 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.8.0 (01-Ene-2027):**
+  - `Extras/prompts_3d.html` v1.2.0: plantillas (12 escenas, Mis plantillas con exportar e importar, y escena base en HTML), modo estudio a pantalla completa (`#estudio`) y sección «Ejemplos docencia» con 17 elementos de CCH-Programas en pestañas, de básico a avanzado, con su prompt por nivel. Se agregó el pie de autor y se renumeraron las secciones (ahora 13).
+  - `js/3d/docencia-3d.js` v1.0.0: modelos de los ejemplos de docencia (dado, histograma, caja y bigotes, moneda, tablero de Galton, campana, byte de focos, compuerta AND, diagrama de flujo, Karnaugh, clase y objetos, arreglo, herencia, ventana Swing, fracciones, Pitágoras y círculo unitario).
 
 - **v2.7.1 (01-Ene-2027):**
   - `Extras/estilos_pagina_web.html` v1.2.1: siempre tema claro con fondo blanco, aunque el celular o la computadora estén en modo oscuro (se quitaron los estilos de `prefers-color-scheme: dark` y `color-scheme` queda en `light`). La página no tiene botón de tema oscuro propio.
