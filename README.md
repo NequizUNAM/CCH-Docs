@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.4.0` (editor de video en la página de videos con IA; el menú se actualiza desde la primera visita)  
+> **Versión General:** `v2.5.0` (el inicio muestra las direcciones directas de las 10 páginas de Extras)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -121,7 +121,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
 | 47 | `Extras/videos_ia.html` | Extras | 52.1 KB | v1.1.0 | Sí | - | - | Nueva |
-| 48 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
+| 48 | `index.html` | Principal | 23.8 KB | v1.1.0 | Sí | - | - | Estable |
 
 ---
 
@@ -802,6 +802,9 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.5.0 (01-Ene-2027):**
+  - `index.html` v1.1.0: nueva sección «Extras: direcciones directas», visible sin desbloquear, con el enlace y la dirección completa de las 10 páginas de Extras (Videos con IA, Tipos de modelos de IA, Taller de prompts 3D, Prompts para Word, Estilos de página web, Laboratorio de Prompts, Tacur IA para el PIA, Tacur LibreOffice, Guía CONAMAT y Proyecto SILADIN). Al agregar una página a Extras, se agrega ahí y en `js/aula-header.js`.
 
 - **v2.4.0 (01-Ene-2027):**
   - `Extras/videos_ia.html` v1.1.0: el estudio pasa a ser un editor de video (línea de tiempo con pistas, visor, propiedades del clip y herramientas) que escribe los prompts mientras editas. Carga videos, imágenes y audio, recorta inicio y fin, graba tu voz y exporta con MediaRecorder. Formato vertical 9:16 por defecto.
