@@ -153,6 +153,38 @@
       .aula-pw-pop .pw{font:700 1rem 'Courier New',monospace;background:#f1f5f9;border-radius:8px;padding:.25rem .5rem;display:inline-block;user-select:all}
       .aula-pw-pop .cp{border:0;background:#1e293b;color:#fff;border-radius:999px;font-size:.75rem;font-weight:700;padding:.2rem .7rem;margin-left:.35rem}
       @media (min-width:1200px){.app-navbar .navbar-nav .nav-link{padding-left:.55rem;padding-right:.55rem}}
+      /* Solo celular: al desplazarse el header de Aula Digital (con su menú) se oculta por completo y solo se ve
+         al inicio de la página; las barras de sección quedan arriba y se achican.
+         html.aula-min lo pone compacto(); html.aula-pin, pinHeader(); --aula-hdr es la altura real del header. */
+      @media (max-width:767.98px){
+        html.aula-min #app-header .app-navbar{display:none}
+        html.aula-pin :is(.sec-nav,.top-nav,.pills-wrap,.tabs-sticky){top:var(--aula-hdr,56px)!important;scrollbar-width:none}
+        html.aula-pin :is(.sec-nav,.top-nav,.pills-wrap,.tabs-sticky)::-webkit-scrollbar{display:none}
+        :is(.sec-nav,.top-nav,.pills-wrap,.tabs-sticky) :is(a,.nav-link,.in,.wrap,.nav){transition:font-size .2s ease,padding .2s ease}
+        html.aula-min :is(.sec-nav,.top-nav) a{font-size:.74rem!important;padding:.32rem .65rem!important}
+        html.aula-min .sec-nav :is(.in,.wrap){padding-top:.18rem!important;padding-bottom:.18rem!important}
+        html.aula-min .sec-nav :is(.in,.wrap) a{padding:.18rem .6rem!important}
+        html.aula-min .sec-nav .tools{padding:.1rem .4rem!important}
+        html.aula-min .sec-nav .tools .btn{padding:.1rem .4rem;font-size:.72rem}
+        html.aula-min .pills-wrap .nav{padding-top:.25rem!important;padding-bottom:.25rem!important}
+        html.aula-min .pills-wrap .nav-link{font-size:.74rem;padding:.18rem .6rem!important}
+        html.aula-min .pills-wrap .nav-link .n{width:1.15rem;height:1.15rem;font-size:.66rem}
+        html.aula-min .tabs-sticky{padding-top:.2rem!important;padding-bottom:.2rem!important}
+        html.aula-min .tabs-sticky .nav-link{font-size:.74rem;padding:.22rem .65rem}
+        /* .ctl: barra de control de Probabilidad, Binomial, Normal, FDP y Fracciones (grupos + herramientas + secciones) */
+        html.aula-pin .ctl{top:var(--aula-hdr,56px)!important}
+        html.aula-min .ctl .ctl-row{padding-top:.2rem!important;padding-bottom:.1rem!important;gap:.3rem .4rem}
+        html.aula-min .ctl .grp-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+        html.aula-min .ctl .grp-bar::-webkit-scrollbar{display:none}
+        html.aula-min .ctl .grp-bar button{font-size:.72rem;padding:.14rem .6rem;white-space:nowrap;flex:0 0 auto}
+        html.aula-min .ctl .tools .btn{font-size:.72rem!important;padding:.1rem .6rem!important}
+        html.aula-min .ctl .pie-sw{font-size:.72rem;padding:.06rem .55rem;gap:.3rem}
+        html.aula-min .ctl .pie-sw .form-check-input{width:2em;height:1.05em}
+        :is(.ctl .grp-bar button,.ctl .tools .btn,.ctl .pie-sw){transition:font-size .2s ease,padding .2s ease}
+      }
+      @media (max-width:767.98px) and (prefers-reduced-motion:reduce){
+        :is(.sec-nav,.top-nav,.pills-wrap,.tabs-sticky,.ctl) *{transition:none!important}
+      }
     `;
     document.head.appendChild(st);
   }
@@ -256,17 +288,58 @@
     });
   }
 
-  /* Si la página tiene barra de secciones pegajosa (.sec-nav, top:56px), el header también debe quedarse fijo;
-     si no, se va con el scroll y deja un hueco de 56px sobre la barra. */
+  /* Si la página tiene barra de secciones pegajosa (top:56px), el header también debe quedarse fijo;
+     si no, se va con el scroll y deja un hueco de 56px sobre la barra.
+     Barras conocidas: .sec-nav (casi todas), .top-nav (Circuitos, Protoboard), .pills-wrap (Videos con IA,
+     Tipos de modelos) y .tabs-sticky (Proyectos finales). */
+  const BARRAS = '.sec-nav,.top-nav,.pills-wrap,.tabs-sticky';
   function pinHeader() {
-    if (!document.querySelector('.sec-nav') || document.getElementById('aula-pin-style')) return;
+    if (!document.querySelector(BARRAS)) return;
+    document.documentElement.classList.add('aula-pin');
+    if (document.getElementById('aula-pin-style')) return;
     const st = document.createElement('style'); st.id = 'aula-pin-style';
-    st.textContent = '#app-header{position:sticky;top:0;z-index:1040}';
+    /* .sec-nav: fijo en todos los tamaños (como antes). Las otras barras: solo en celular, para no cambiar el escritorio. */
+    st.textContent = document.querySelector('.sec-nav') ? '#app-header{position:sticky;top:0;z-index:1040}'
+      : '@media (max-width:767.98px){#app-header{position:sticky;top:0;z-index:1040}}';
     document.head.appendChild(st);
   }
 
+  /* Solo celular (menos de 768 px) y solo con header fijo: al bajar más de 100 px el header se oculta (html.aula-min) y vuelve
+     a verse al regresar al inicio (menos de 8 px). El margen es mayor que la altura del header para que no parpadee
+     cuando el navegador reacomoda el scroll. Con el menú abierto no se oculta.
+     --aula-hdr guarda la altura real del header para que las barras de sección queden pegadas debajo.
+     En escritorio no hace nada. */
+  function compacto() {
+    const html = document.documentElement, hdr = document.getElementById('app-header');
+    /* Solo donde el header se queda fijo (páginas con barra de secciones); en las demás se va con el scroll. */
+    if (!hdr || !window.matchMedia || !html.classList.contains('aula-pin')) return;
+    const mq = matchMedia('(max-width: 767.98px)');
+    let on = false, tick = false;
+    const poner = v => { if (v !== on) { on = v; html.classList.toggle('aula-min', v); } };
+    const menuAbierto = () => !!hdr.querySelector('.navbar-collapse.show,.navbar-collapse.collapsing');
+    const barra = document.querySelector('.ctl,' + BARRAS);
+    /* --aula-top: header + barra de secciones, para lo que se pega debajo de ambos (p. ej. la vista previa de Prompts 3D) */
+    const medir = () => {
+      html.style.setProperty('--aula-hdr', hdr.offsetHeight + 'px');
+      if (barra) html.style.setProperty('--aula-top', (hdr.offsetHeight + barra.offsetHeight) + 'px');
+    };
+    const revisar = () => {
+      tick = false;
+      if (!mq.matches || menuAbierto()) return poner(false);
+      const y = window.scrollY || html.scrollTop;
+      if (!on && y > 100) poner(true); else if (on && y < 8) poner(false);
+    };
+    window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(revisar); } }, { passive: true });
+    if (mq.addEventListener) mq.addEventListener('change', revisar); else if (mq.addListener) mq.addListener(revisar);
+    hdr.addEventListener('show.bs.collapse', () => poner(false));
+    hdr.addEventListener('hidden.bs.collapse', revisar);
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(medir); ro.observe(hdr); if (barra) ro.observe(barra); }
+    else window.addEventListener('resize', medir);
+    medir(); revisar();
+  }
+
   function init() {
-    injectStyle(); pinHeader(); ensureModal(); render();
+    injectStyle(); pinHeader(); ensureModal(); render(); compacto();
     document.addEventListener('click', e => {
       if (e.target.closest('[data-unlock]')) { if (window.bootstrap) bootstrap.Modal.getOrCreateInstance(document.getElementById('unlockModal')).show(); }
       if (e.target.closest('[data-lock]')) { store.set(false); render(); }

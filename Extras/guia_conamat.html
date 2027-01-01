@@ -4,6 +4,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
   <link rel="stylesheet" href="../libs/bootstrap-5.3.3-aula/bootstrap.min.css">
+<style id="hdr-min-css">/* Header compacto solo en celular (html.hdr-min) */
+@media (max-width:767.98px){
+.topnav,.topnav .wrap,.topnav .brand,.topnav .brand b,#menuBtn{transition:all .2s ease}
+html.hdr-min .topnav,html.hdr-min .topnav .wrap{min-height:40px}
+html.hdr-min .topnav .brand{font-size:.92rem;gap:.45rem}
+html.hdr-min .topnav .brand b{width:24px;height:24px;border-radius:7px;font-size:.72rem}
+html.hdr-min #menuBtn{padding:.1rem .55rem;font-size:.76rem}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce){html *{transition-duration:.01ms!important}}
+</style>
 </head><body>
 <style>
 /* Concepto: una sola vista tipo cuaderno de estudio. Navbar fija, portada con materias en colores primarios,
@@ -1395,4 +1405,5 @@ $('#q').addEventListener('input',doSearch);doSearch();
 </script>
 
   <script src="../js/sw-registro.js" defer></script>
+<script id="hdr-min-js">/* Header compacto solo en celular: html.hdr-min al bajar más de 72 px (README §2.1, punto 7) */(function(){var d=document,h=d.documentElement,m=window.matchMedia&&matchMedia('(max-width: 767.98px)'),on=false,t=0;if(!m)return;function ab(){return !!d.querySelector('.navbar-collapse.show,.navbar-collapse.collapsing,.mnav.open')}function r(){t=0;var y=window.scrollY||h.scrollTop,v=m.matches&&!ab()&&(on?y>=12:y>72);if(v!==on){on=v;h.classList.toggle('hdr-min',v)}}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});if(m.addEventListener)m.addEventListener('change',r);d.addEventListener('show.bs.collapse',function(){if(on){on=false;h.classList.remove('hdr-min')}});d.addEventListener('hidden.bs.collapse',r);r()})();</script>
 </body></html>

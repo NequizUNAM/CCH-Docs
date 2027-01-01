@@ -358,6 +358,15 @@ body.limpio .rail-search{display:block}
 @media (max-width:1000px){.rail-search{display:block}}
 @media (max-width:640px){.gsearch{display:none}.rail-search .gsearch{display:block}.gsearch-btn{display:inline-flex}}
 </style>
+<style id="hdr-min-css">/* Header compacto solo en celular (html.hdr-min) */
+@media (max-width:767.98px){
+.top,.top .btn.sm,.crumb{transition:padding .2s ease,font-size .2s ease}
+html.hdr-min .top{padding:3px 12px;gap:6px}
+html.hdr-min .top .btn.sm{padding:2px 9px;font-size:.72rem}
+html.hdr-min .crumb{font-size:.8rem}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce){html *{transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <a class="skip" href="#stage">Saltar al contenido</a>
@@ -399,5 +408,6 @@ body.limpio .rail-search{display:block}
 <div class="toast" id="toast"></div>
 <script src="cuadernillo_estadistica1.js?v=20261231"></script>
   <script src="../js/sw-registro.js" defer></script>
+<script id="hdr-min-js">/* Header compacto solo en celular: html.hdr-min al bajar más de 72 px (README §2.1, punto 7) */(function(){var d=document,h=d.documentElement,m=window.matchMedia&&matchMedia('(max-width: 767.98px)'),on=false,t=0;if(!m)return;function ab(){return !!d.querySelector('.navbar-collapse.show,.navbar-collapse.collapsing,.mnav.open')}function r(){t=0;var y=window.scrollY||h.scrollTop,v=m.matches&&!ab()&&(on?y>=12:y>72);if(v!==on){on=v;h.classList.toggle('hdr-min',v)}}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});if(m.addEventListener)m.addEventListener('change',r);d.addEventListener('show.bs.collapse',function(){if(on){on=false;h.classList.remove('hdr-min')}});d.addEventListener('hidden.bs.collapse',r);r()})();</script>
 </body>
 </html>

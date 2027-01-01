@@ -486,6 +486,21 @@ html{scroll-padding-top:116px!important}
 .credit-bar .sep{opacity:.5}
 @media (max-width:576px){.credit-bar .sep{display:none}.credit-bar .container{flex-direction:column;gap:.2rem!important}}
 </style>
+<style id="hdr-min-css">/* Header compacto solo en celular (html.hdr-min) */
+@media (max-width:767.98px){
+.pbar,#mainnav{transition:height .2s ease,top .2s ease,padding .2s ease,min-height .2s ease}
+.pbar .pb-link,.pbar .pb-arrow,.pbar .pb-qr,#mainnav .navbar-brand,#mainnav .navbar-toggler{transition:all .2s ease}
+html.hdr-min .pbar{height:28px;padding:0 .35rem}
+html.hdr-min .pbar .pb-link{padding:.1rem .55rem;font-size:.74rem}
+html.hdr-min .pbar .pb-arrow,html.hdr-min .pbar .pb-qr{width:24px;height:24px;border-radius:7px}
+html.hdr-min .pbar svg{width:14px;height:14px}
+html.hdr-min #mainnav{top:28px!important;padding-top:0;padding-bottom:0;min-height:34px}
+html.hdr-min #mainnav .navbar-brand{font-size:.86rem;padding-top:.15rem;padding-bottom:.15rem}
+html.hdr-min #mainnav .navbar-toggler{padding:.1rem .4rem;font-size:.8rem}
+html.hdr-min .course-bar{top:62px!important}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce){html *{transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <nav class="pbar" aria-label="Programas de estudio"><span class="pb-tag">Programas</span><a class="pb-arrow pb-prev" href="programa_calculo1-2.html" title="Anterior: Cálculo I–II (Alt+←)" aria-label="Programa anterior: Cálculo I–II"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a><div class="pb-links"><a class="pb-link" href="programa_cibernetica1.html" title="Cibernética I"><span class="l">Cibernética I</span><span class="s">Cib I</span></a><a class="pb-link" href="programa_cibernetica2.html" title="Cibernética II"><span class="l">Cibernética II</span><span class="s">Cib II</span></a><a class="pb-link" href="programa_estadistica1.html" title="Estadística I"><span class="l">Estadística I</span><span class="s">Est I</span></a><a class="pb-link" href="programa_estadistica2.html" title="Estadística II"><span class="l">Estadística II</span><span class="s">Est II</span></a><a class="pb-link" href="programa_matematicas1-4.html" title="Matemáticas I–IV"><span class="l">Matemáticas I–IV</span><span class="s">Mat I–IV</span></a><a class="pb-link" href="programa_calculo1-2.html" title="Cálculo I–II"><span class="l">Cálculo I–II</span><span class="s">Cálc I–II</span></a><a class="pb-link on" href="programa_tlriid1-4.html" aria-current="page" title="TLRIID I–IV"><span class="l">TLRIID I–IV</span><span class="s">TLRIID</span></a><a class="pb-link" href="programa_taller_computo.html" title="Taller de Cómputo"><span class="l">Taller de Cómputo</span><span class="s">Taller</span></a></div><a class="pb-arrow pb-next" href="programa_taller_computo.html" title="Siguiente: Taller de Cómputo (Alt+→)" aria-label="Programa siguiente: Taller de Cómputo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><button type="button" class="pb-qr" data-bs-toggle="modal" data-bs-target="#qrModal" title="Generar código QR de esta página" aria-label="Generar código QR de esta página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="t">QR</span></button></nav>
@@ -3870,5 +3885,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script src="exportar-carta.js"></script>
   <script src="../js/sw-registro.js" defer></script>
+<script id="hdr-min-js">/* Header compacto solo en celular: html.hdr-min al bajar más de 72 px (README §2.1, punto 7) */(function(){var d=document,h=d.documentElement,m=window.matchMedia&&matchMedia('(max-width: 767.98px)'),on=false,t=0;if(!m)return;function ab(){return !!d.querySelector('.navbar-collapse.show,.navbar-collapse.collapsing,.mnav.open')}function r(){t=0;var y=window.scrollY||h.scrollTop,v=m.matches&&!ab()&&(on?y>=12:y>72);if(v!==on){on=v;h.classList.toggle('hdr-min',v)}}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});if(m.addEventListener)m.addEventListener('change',r);d.addEventListener('show.bs.collapse',function(){if(on){on=false;h.classList.remove('hdr-min')}});d.addEventListener('hidden.bs.collapse',r);r()})();</script>
 </body>
 </html>

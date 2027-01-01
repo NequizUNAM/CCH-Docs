@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.9.0` (Taller de prompts 3D: efectos realistas, como el vapor del café)  
+> **Versión General:** `v2.10.0` (Headers en celular: al bajar, el header de Aula Digital se oculta y las pestañas se achican)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -39,6 +39,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
    - **Gestión de Estado:** Maneja el estado `aula-unlocked` en `sessionStorage` para desbloquear el menú en todas las pestañas de la sesión.
    - **Renderizado Dinámico:** Dibuja el navbar superior en `#app-header` (con soporte para sticky nav y compatibilidad con barras secundarias `.sec-nav`).
    - **Popovers de Contraseñas:** Permite a los docentes o alumnos autorizados ver y copiar contraseñas de páginas protegidas (con retroalimentación táctil '¡Copiada!').
+   - **Header compacto en celular (v2.10.0):** solo en pantallas de menos de 768 px y solo donde el header se queda fijo (páginas con barra de secciones `.sec-nav`, `.top-nav`, `.pills-wrap`, `.tabs-sticky` o `.ctl`). Al bajar más de 100 px se pone `html.aula-min`: el header de Aula Digital (con el menú hamburguesa) se oculta por completo y las pestañas de sección suben al borde y bajan a 0.74rem; solo al volver al inicio de la página (menos de 8 px) el header aparece otra vez. Con el menú abierto no se oculta. La altura real se guarda en `--aula-hdr` (y header + barra en `--aula-top`) para que la barra quede pegada debajo. En escritorio y tableta no cambia nada. `.top-nav`, `.pills-wrap` y `.tabs-sticky` dejan el header fijo solo en celular (en escritorio siguen como antes).
 
 3. **`js/aula-datos.js` (Motor de Persistencia Reactiva en LocalStorage):**
    - Proporciona un canal reactivo de guardado automático para entradas de usuario (tablas numéricas, inputs, selects, radios, checkboxes).
@@ -58,6 +59,8 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
    - `precursores.js`, `protoboard.js` y `taller.js` contienen los modelos de esas páginas de Cibernética. `estudio-prompts.js` es para `Extras/prompts_3d.html`, y `docencia-3d.js` le suma los 17 modelos de «Ejemplos docencia» (se descarga con Three.js, nunca antes).
 
 6. **Módulos de una sola página:** `js/flujo-vivo.js` (diagramas de flujo), `js/color-binario.js` (color y música en `Cibernetica/conversiones.html`) y `js/estilos-web.js` (9 estilos y armador en `Extras/estilos_pagina_web.html`) y `js/videos-ia.js` (estudio de videos en `Extras/videos_ia.html`).
+
+7. **Header compacto en páginas con header propio (v2.10.0):** Programas 2024, Cuadernillos, Guía CONAMAT, Prompt Lab, Proyecto SILADIN, Paquete de Cibernética II, exámenes e inicio (barra de filtros). Cada página lleva un bloque `<style id="hdr-min-css">` dentro de `@media (max-width:767.98px)` y un script corto `<script id="hdr-min-js">` (el mismo en todas) que pone `html.hdr-min` al bajar más de 72 px y lo quita al volver arriba. No carga archivos extra.
 
 ### 2.2 Dependencias y Librerías Externas (CDN)
 - **Bootstrap 5.3.x:** Estructura de maquetación, rejilla responsive, modales, popovers y scrollspy.
@@ -808,6 +811,13 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.10.0 (01-Ene-2027):**
+  - `js/aula-header.js`: en celular el header de Aula Digital (con el menú hamburguesa) se oculta por completo al bajar y solo se ve al inicio de la página; las barras de sección suben al borde y se achican (texto de 0.86–0.9rem a 0.74rem; la barra pasa de ~47 px a ~30 px). Lo fijo arriba pasa de ~104 px a ~30 px. En Probabilidad, Binomial, Normal, FDP y Fracciones la barra de control (`.ctl`) también se achica y los grupos quedan en una sola fila con desplazamiento.
+  - Corrección en celular: Circuitos, Protoboard, Videos con IA, Tipos de modelos y Proyectos finales tenían su barra pegajosa a 56 px del borde con el header ya fuera de la pantalla, así que dejaba un hueco por el que se veía el contenido. Ahora el header se queda fijo en celular al inicio y la barra va pegada debajo (o al borde cuando el header se oculta). Se ocultó la barra de desplazamiento horizontal de esas pestañas.
+  - Headers propios compactos en celular (`hdr-min`): barra de programas y menú de los 8 Programas 2024 (98 px → 62 px), Cuadernillos I y II, Guía CONAMAT, Prompt Lab, Proyecto SILADIN (con `ResizeObserver` para `--barH`), Paquete de Cibernética II, exámenes de Estadística y Cibernética, y la barra de filtros del inicio.
+  - `Extras/prompts_3d.html`: la vista previa pegajosa del celular usa `--aula-top` para quedar justo debajo de las pestañas.
+  - Escritorio y tableta sin cambios.
 
 - **v2.9.0 (01-Ene-2027):**
   - `Extras/prompts_3d.html` v1.3.0: grupo «Efectos realistas» en el constructor (13 capas, 5 con vista previa), plantilla «Café recién hecho» con vapor, y fuentes de la técnica de humo y de MeshPhysicalMaterial.

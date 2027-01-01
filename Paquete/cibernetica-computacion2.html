@@ -904,6 +904,19 @@ body.modal-open .fab-top,body.mnav-open .fab-top{opacity:0!important;pointer-eve
   html{scroll-behavior:auto}
 }
 </style>
+<style id="hdr-min-css">/* Header compacto solo en celular (html.hdr-min) */
+@media (max-width:767.98px){
+.top .wrap,.brand,.brand .seal,.menu-btn{transition:all .2s ease}
+html.hdr-min .top .wrap{min-height:42px}
+html.hdr-min .brand{font-size:.9rem}
+html.hdr-min .brand .seal{width:26px;height:26px;font-size:.68rem}
+html.hdr-min .menu-btn{height:30px;padding:0 10px;font-size:.8rem;border-radius:8px}
+html.hdr-min .top .btn.sm,html.hdr-min .top .user-chip{min-height:30px;padding:.1em .6em;font-size:.8rem}
+html.hdr-min .mnav-panel{top:calc(env(safe-area-inset-top,0px) + 43px);max-height:calc(100% - 43px - env(safe-area-inset-top,0px))}
+html.hdr-min .exam-side{top:calc(env(safe-area-inset-top,0px) + 42px)}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce){html *{transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2276,5 +2289,6 @@ JComboBox&lt;String&gt; pais = new JComboBox&lt;&gt;(paises);</code></pre>
 <script src="../js/apps-gs.js"></script>
 <script src="cibernetica-computacion2.js?v=20261231"></script>
   <script src="../js/sw-registro.js" defer></script>
+<script id="hdr-min-js">/* Header compacto solo en celular: html.hdr-min al bajar más de 72 px (README §2.1, punto 7) */(function(){var d=document,h=d.documentElement,m=window.matchMedia&&matchMedia('(max-width: 767.98px)'),on=false,t=0;if(!m)return;function ab(){return !!d.querySelector('.navbar-collapse.show,.navbar-collapse.collapsing,.mnav.open')}function r(){t=0;var y=window.scrollY||h.scrollTop,v=m.matches&&!ab()&&(on?y>=12:y>72);if(v!==on){on=v;h.classList.toggle('hdr-min',v)}}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});if(m.addEventListener)m.addEventListener('change',r);d.addEventListener('show.bs.collapse',function(){if(on){on=false;h.classList.remove('hdr-min')}});d.addEventListener('hidden.bs.collapse',r);r()})();</script>
 </body>
 </html>

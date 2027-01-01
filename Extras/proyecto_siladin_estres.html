@@ -191,6 +191,19 @@ body.editing .mdoc [contenteditable=true]:focus{outline:2px solid #e8590c;backgr
 @media print{.proj-bar,.mtools,.toast-s{display:none!important}#viewMach{background:#fff;padding:0}.sheet{box-shadow:none;margin:0;max-width:none;padding:0}.mdoc .tw{overflow:visible}.mdoc tr{break-inside:avoid}.mdoc h2{break-after:avoid}}
 
 </style>
+<style id="hdr-min-css">/* Header compacto solo en celular (html.hdr-min) */
+@media (max-width:767.98px){
+.proj-bar .in,.pager .pg-btn,.pager .pg-item,.viewseg button,.sec-nav .wrap,.sec-nav a{transition:all .2s ease}
+html.hdr-min .proj-bar .in{min-height:36px;padding-top:.15rem;padding-bottom:.15rem}
+html.hdr-min .pager .pg-btn{width:26px;height:26px;border-radius:8px}
+html.hdr-min .pager .pg-item{padding:.1rem .6rem;font-size:.76rem}
+html.hdr-min .pager .pg-item .pk{width:18px;height:18px;font-size:.66rem;border-radius:5px}
+html.hdr-min .viewseg button{padding:.1rem .5rem;font-size:.74rem}
+html.hdr-min .sec-nav .wrap{padding-top:.2rem;padding-bottom:.2rem;scrollbar-width:none}
+html.hdr-min .sec-nav a{font-size:.74rem;padding:.16rem .6rem}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce){html *{transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div id="app-header"></div>
@@ -1551,7 +1564,7 @@ document.getElementById('bWord').onclick=()=>{const c=cleanDoc(mdoc());
 document.addEventListener('keydown',e=>{if(VIEW==='mach'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveMach()}});
 
 function setBarH(){const h=document.querySelector('.proj-bar').offsetHeight;document.documentElement.style.setProperty('--barH',h+'px')}
-window.addEventListener('resize',setBarH);setBarH();
+window.addEventListener('resize',setBarH);if('ResizeObserver' in window)new ResizeObserver(setBarH).observe(document.querySelector('.proj-bar'));setBarH();
 
 
 /* ===================== exportar / importar ===================== */
@@ -1570,5 +1583,6 @@ renderProject();showMach();initReveal();
 <!-- Para integrarla al Aula Digital: descomentar estas dos líneas y agregar la página al MENU de aula-header.js -->
 <!-- <script src="../js/auth-config.js"></script><script src="../js/apps-gs.js"></script><script src="../js/aula-header.js"></script> -->
   <script src="../js/sw-registro.js" defer></script>
+<script id="hdr-min-js">/* Header compacto solo en celular: html.hdr-min al bajar más de 72 px (README §2.1, punto 7) */(function(){var d=document,h=d.documentElement,m=window.matchMedia&&matchMedia('(max-width: 767.98px)'),on=false,t=0;if(!m)return;function ab(){return !!d.querySelector('.navbar-collapse.show,.navbar-collapse.collapsing,.mnav.open')}function r(){t=0;var y=window.scrollY||h.scrollTop,v=m.matches&&!ab()&&(on?y>=12:y>72);if(v!==on){on=v;h.classList.toggle('hdr-min',v)}}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});if(m.addEventListener)m.addEventListener('change',r);d.addEventListener('show.bs.collapse',function(){if(on){on=false;h.classList.remove('hdr-min')}});d.addEventListener('hidden.bs.collapse',r);r()})();</script>
 </body>
 </html>
