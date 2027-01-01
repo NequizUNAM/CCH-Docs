@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="../libs/bootstrap-5.3.3-aula/bootstrap.min.css">
 <link rel="stylesheet" href="../libs/bootstrap-icons-1.11.3-aula/bootstrap-icons.min.css">
 <style>
-/* ===== Creación de videos con IA · v1.0.0 · 01-ene-2027 =====
-   Fondo blanco, sin librerías extra: CSS y un solo script propio (js/videos-ia.js, con defer).
+/* ===== Creación de videos con IA · v1.1.0 · 01-ene-2027 =====
+   Fondo blanco, sin librerías extra. El editor (js/videos-ia.js) se descarga solo al abrir la sección 3.
    Las animaciones solo corren en la sección (nav-pill) abierta y respetan «reducir movimiento». */
 :root{
   --ink:#0f172a; --text:#1e293b; --muted:#475569; --line:#e2e8f0; --soft:#f8fafc;
@@ -77,56 +77,85 @@ footer.autor{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)
 .btn-anat{border:1px solid var(--line);border-radius:999px;background:#fff;padding:.25rem .7rem;font-size:.88rem;font-weight:600}
 .btn-anat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-/* ---------- 3. Estudio ---------- */
-.ve-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:.6rem .8rem;margin-bottom:.8rem}
-.ve-bar .form-select{max-width:360px}
-details.ve-paso{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:.6rem;box-shadow:0 2px 6px rgba(15,23,42,.04)}
-details.ve-paso>summary{cursor:pointer;list-style:none;padding:.6rem .9rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:.5rem}
-details.ve-paso>summary::-webkit-details-marker{display:none}
-details.ve-paso>summary .n{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;color:#fff;font-size:.85rem;flex:none}
-details.ve-paso>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
-details.ve-paso[open]>summary::after{content:"▴"}
-details.ve-paso .cuerpo{padding:0 .9rem .9rem}
-.ve-paso label{display:block;font-size:.86rem;font-weight:600;color:var(--muted);margin-top:.45rem}
-.ve-paso label .form-control,.ve-paso label .form-select{margin-top:.15rem;font-weight:400;color:var(--text)}
+/* ---------- 3. Editor ---------- */
+.ed{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.ed-carga{padding:3rem;text-align:center;color:var(--muted)}
+.ed-bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.55rem .7rem;border-bottom:1px solid var(--line);background:var(--soft)}
+.ed-bar .form-select{width:auto;max-width:300px}
+.ed-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.ed-seg button{border:0;background:#fff;padding:.25rem .7rem;font-size:.85rem;font-weight:700;color:var(--text)}
+.ed-seg button.on{background:var(--ink);color:#fff}
+.ed-grid{display:grid;grid-template-columns:270px minmax(0,1fr) 340px;min-height:480px}
+.ed-tools{display:flex;border-right:1px solid var(--line);min-width:0}
+.ed-rail{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--soft);padding:.3rem}
+.ed-rail button{border:0;background:transparent;border-radius:10px;padding:.35rem .2rem;width:58px;display:flex;flex-direction:column;align-items:center;gap:.05rem;color:var(--muted)}
+.ed-rail button span{font-size:1.2rem;line-height:1}
+.ed-rail button small{font-size:.66rem;font-weight:700}
+.ed-rail button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.ed-panel{padding:.6rem .7rem;overflow:auto;max-height:560px;flex:1;min-width:0}
+.ed-panel h3{font-size:1rem;font-weight:800;color:var(--ink);margin:0 0 .3rem}
+.ed-campo{display:block;font-size:.84rem;font-weight:600;color:var(--muted);margin-top:.45rem}
+.ed-campo>span{display:block;margin-bottom:.15rem}
+.ed-campo .form-control,.ed-campo .form-select{font-weight:400;color:var(--text)}
+.ed-medio{display:flex;gap:.45rem;border:1px solid var(--line);border-radius:10px;padding:.45rem;margin-bottom:.4rem;font-size:.84rem}
+.ed-medio b{display:block;word-break:break-all}.ed-medio small{color:var(--muted)}
 .ve-color{display:flex;gap:.35rem;align-items:center;margin-top:.35rem}
-.ve-color input[type=color]{width:42px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;flex:none}
-.ve-esc{border:1px solid var(--line);border-radius:12px;padding:.6rem;margin-top:.6rem;background:#fff;transition:box-shadow .3s}
-.ve-esc.brilla{box-shadow:0 0 0 4px rgba(232,89,12,.35)}
-.ve-esc-top{display:flex;gap:.4rem;align-items:center}
+.ve-color input[type=color]{width:40px;height:30px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;flex:none}
+.ed-visor{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.7rem;background:#f1f5f9;min-width:0}
+.ed-lienzo-w{width:100%;max-width:640px;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.15);background:#fff;line-height:0}
+.ed-lienzo-w.vert{max-width:270px}
+.ed-lienzo-w canvas{width:100%;height:auto;display:block}
+.ed-ctrl{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:center}
+.ed-props{border-left:1px solid var(--line);padding:.6rem .7rem;overflow:auto;max-height:560px;min-width:0}
+.ed-props-cab{display:flex;gap:.4rem;align-items:center}
 .ve-num{display:inline-grid;place-items:center;min-width:1.7rem;height:1.7rem;border-radius:8px;color:#fff;font-weight:800;font-size:.85rem}
-.ve-t{font-size:.8rem;color:var(--muted);white-space:nowrap}
-.ve-grid{display:grid;grid-template-columns:90px 1fr 1fr;gap:.4rem}
-.ve-esc label{margin-top:.35rem}
-.ve-esc-bot{display:flex;gap:.3rem;justify-content:flex-end;margin-top:.45rem}
-.ve-panel{position:sticky;top:118px;max-height:calc(100vh - 128px);overflow:auto;padding-right:2px}
-.ve-caja{border:1px solid var(--line);border-radius:14px;background:#fff;padding:.75rem .85rem;margin-bottom:.6rem;box-shadow:0 2px 6px rgba(15,23,42,.04)}
-.ve-med{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.ve-grid2,.ve-grid3{display:grid;gap:.4rem;margin-top:.4rem}
+.ve-grid2{grid-template-columns:1fr 1fr}.ve-grid3{grid-template-columns:78px 1fr 1fr}
+.ve-grid2 label,.ve-grid3 label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.ed-clipinfo{font-size:.85rem;margin-top:.45rem;word-break:break-all}
+.ed-rec{border:1px solid var(--line);border-radius:10px;padding:.45rem;margin-top:.4rem;background:var(--soft)}
+.ed-recbar{position:relative;height:10px;border-radius:6px;background:var(--line);margin-top:.4rem}
+.ed-recbar i{position:absolute;top:0;bottom:0;background:var(--c3);border-radius:6px}
+.ed-tl{border-top:1px solid var(--line)}
+.ed-tl-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.45rem .7rem;background:var(--soft);border-bottom:1px solid var(--line)}
+.ed-tl-scroll{overflow-x:auto;overflow-y:hidden;padding-bottom:.3rem}
+.ed-tl-in{position:relative;touch-action:pan-y;user-select:none}
+.tl-regla{position:relative;height:22px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer}
+.tl-regla i{position:absolute;top:0;height:100%;border-left:1px solid #cbd5e1;font-size:.68rem;font-style:normal;color:var(--muted);padding-left:3px;line-height:22px}
+.tl-pista{position:relative;height:30px;border-bottom:1px solid #f1f5f9}
+.tl-et{position:sticky;left:0;z-index:3;display:inline-flex;align-items:center;width:96px;height:100%;padding-left:.4rem;font-size:.74rem;font-weight:700;color:var(--muted);background:#fff;border-right:1px solid var(--line)}
+.tl-regla .tl-et{position:sticky;display:inline-block;height:22px}
+.tl-b{position:absolute;top:3px;height:24px;border-radius:6px;border:1px solid transparent;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .35rem;text-align:left;line-height:22px;color:var(--text);background:var(--soft)}
+.tl-v{color:#fff;font-weight:600;cursor:grab;padding-right:10px}
+.tl-v.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.tl-b.sel:not(.tl-v){border-color:var(--ink)}
+.tl-t{background:#fff9db;border-color:#ffe066}.tl-n{background:var(--c1p);border-color:var(--c1b)}.tl-s{background:var(--c4p);border-color:var(--c4b)}
+.tl-a{background:var(--c5p);border-color:var(--c5b)}.tl-m{background:var(--c2p);border-color:var(--c2b)}.tl-c{background:#fff;border:1px dashed #94a3b8;text-align:center;font-weight:700;color:var(--muted)}
+.tl-b.mal{background:var(--bad-p);border-color:#ffa8a8;color:var(--bad)}
+.tl-asa{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:ew-resize;background:rgba(255,255,255,.35);border-left:1px solid rgba(255,255,255,.6)}
+.tl-tr{position:absolute;top:6px;z-index:2;width:15px;height:15px;border-radius:50%;background:#fff;border:1px solid var(--ink);font-size:.62rem;display:grid;place-items:center;color:var(--ink)}
+.tl-cab{position:absolute;top:0;bottom:0;width:2px;background:#c92a2a;z-index:4;pointer-events:none}
+.tl-cab::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:#c92a2a}
+.ed-out{display:grid;grid-template-columns:300px minmax(0,1fr);gap:.6rem;padding:.7rem;border-top:1px solid var(--line);background:var(--soft)}
+.ve-caja{border:1px solid var(--line);border-radius:14px;background:#fff;padding:.7rem .8rem;margin-bottom:.6rem}
+.ed-out-der{margin-bottom:0}
+.ve-med{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:.35rem}
 .ve-med>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c3),var(--c2));transition:width .4s}
-#ve-med-lista{columns:2;font-size:.82rem;padding:0;margin:.5rem 0 0;list-style:none;color:var(--muted)}
+#ve-med-lista{font-size:.8rem;padding:0;margin:.5rem 0 0;list-style:none;color:var(--muted)}
 #ve-med-lista li.ok{color:var(--c2t);font-weight:600}
-.ve-linea-w{position:relative}
-#ve-linea{display:flex;gap:2px;height:34px}
-.ve-seg{border:0;border-radius:6px;color:#fff;font-weight:800;font-size:.78rem;min-width:14px;padding:0;opacity:.85;cursor:pointer}
-.ve-seg.on{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
-#ve-cabeza{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px;left:0;pointer-events:none}
-.ve-pant.vert{max-width:240px;min-height:360px;margin-left:auto;margin-right:auto}
-.ve-pant{margin-top:.6rem;border:2px solid var(--line);border-radius:12px;min-height:180px;width:100%;padding:.7rem .9rem;overflow:hidden;background:#fff;display:flex;flex-direction:column;gap:.25rem}
-.ve-pant-t{font-size:.78rem;color:var(--muted)} .ve-pant-tit{font-weight:800;font-size:1.05rem}
-.ve-pant-acc{font-size:.9rem} .ve-pant-tx{align-self:flex-start;border:2px dashed #94a3b8;border-radius:8px;padding:.1rem .5rem;font-weight:700;font-size:.95rem}
-.ve-pant-nar{font-size:.85rem;color:var(--muted);font-style:italic;margin-top:auto}
-#ve-avisos{list-style:none;padding:0;margin:0;font-size:.86rem}
+#ve-avisos{list-style:none;padding:0;margin:0;font-size:.84rem;max-height:320px;overflow:auto}
 #ve-avisos li{border-radius:8px;padding:.35rem .55rem;margin-bottom:.3rem;border:1px solid}
 #ve-avisos li.bad{background:var(--bad-p);border-color:#ffc9c9;color:var(--bad)}
 #ve-avisos li.warn{background:var(--warn-p);border-color:#ffe066;color:#8a4b00}
 #ve-avisos li.info{background:var(--c1p);border-color:var(--c1b);color:var(--c1t)}
 #ve-avisos li.ok{background:var(--c2p);border-color:var(--c2b);color:var(--c2t)}
 .ve-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.55rem}
-.ve-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.3rem .8rem;font-weight:600;font-size:.88rem;color:var(--text)}
+.ve-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.3rem .8rem;font-weight:600;font-size:.86rem;color:var(--text)}
 .ve-tabs button.active{background:var(--ink);border-color:var(--ink);color:#fff}
 .ve-bloque{border:1px solid var(--line);border-radius:12px;margin-bottom:.55rem;overflow:hidden}
-.ve-bloque-cab{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--soft);padding:.4rem .6rem;border-bottom:1px solid var(--line);font-size:.88rem}
-.ve-pre{margin:0;padding:.6rem .7rem;white-space:pre-wrap;word-break:break-word;font-family:Consolas,'Courier New',monospace;font-size:.84rem;max-height:340px;overflow:auto;background:#fff;color:var(--text)}
+.ve-bloque-cab{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--soft);padding:.4rem .6rem;border-bottom:1px solid var(--line);font-size:.86rem}
+.ve-pre{margin:0;padding:.6rem .7rem;white-space:pre-wrap;word-break:break-word;font-family:Consolas,'Courier New',monospace;font-size:.83rem;max-height:360px;overflow:auto;background:#fff;color:var(--text)}
+#ve-salida{max-height:640px;overflow:auto}
 
 /* ---------- 4 a 6 ---------- */
 .tabla{width:100%;border-collapse:collapse;font-size:.93rem}
@@ -137,8 +166,9 @@ details.ve-paso .cuerpo{padding:0 .9rem .9rem}
 .prin h3{font-size:1rem;font-weight:800;margin:0 0 .25rem;color:var(--ink)}
 .prin p{margin:0;font-size:.92rem}
 .sug li{margin-bottom:.45rem}
-@media (max-width:991.98px){.ve-panel{position:static;max-height:none;overflow:visible}}
-@media (max-width:575.98px){.ve-grid{grid-template-columns:1fr 1fr}.ve-grid label:first-child{grid-column:1/-1}#ve-med-lista{columns:1}}
+@media (max-width:1199.98px){.ed-grid{grid-template-columns:240px minmax(0,1fr) 300px}}
+@media (max-width:991.98px){.ed-grid{grid-template-columns:1fr}.ed-visor{order:-1}.ed-tools,.ed-props{border:0;border-top:1px solid var(--line)}.ed-panel,.ed-props{max-height:none}.ed-out{grid-template-columns:1fr}}
+@media (max-width:575.98px){.ve-grid3{grid-template-columns:1fr 1fr}.ve-grid3 label:first-child{grid-column:1/-1}.ed-rail button{width:50px}.ed-bar .form-select{max-width:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -152,7 +182,7 @@ details.ve-paso .cuerpo{padding:0 .9rem .9rem}
     <p class="lead mb-2">Las herramientas de video con IA hacen clips cortos de unos segundos. Un video para clase se arma por escenas: guion, un prompt por clip, las mejores tomas y, al final, la edición con tu voz, los textos y las fórmulas. Aquí están los tipos de prompt, lo que funciona y lo que falla, y un estudio para armar el tuyo.</p>
     <div class="mb-3">
       <span class="chip">🎬 12 tipos de prompt</span>
-      <span class="chip">🧰 Estudio paso a paso</span>
+      <span class="chip">🎞️ Editor de video con prompts</span>
       <span class="chip">🧪 10 ejemplos de CCH-Programas</span>
       <span class="chip">📚 Con fuentes oficiales</span>
     </div>
@@ -325,81 +355,10 @@ Ambient noise: murmullo tranquilo de un salón.</div></div>
 
 <!-- ======================= 3. ESTUDIO ======================= -->
 <section class="tab-pane fade" id="p-estudio" role="tabpanel" aria-labelledby="t-estudio" tabindex="0">
-  <h2 class="sec">3. Estudio: arma el prompt de tu video</h2>
-  <p class="text-secondary">Llena los pasos de la izquierda; a la derecha salen los prompts listos para copiar, el texto para grabar tu voz, los subtítulos y los textos para el editor. Se guarda solo en este equipo.</p>
-  <div id="estudio">
-    <div class="ve-bar">
-      <select class="form-select form-select-sm" id="ve-ejemplo" aria-label="Cargar un ejemplo"></select>
-      <button type="button" class="btn btn-sm btn-outline-secondary" id="ve-nuevo">Video en blanco</button>
-      <button type="button" class="btn btn-sm btn-primary ms-auto" id="ve-bajar">Descargar todo (.md)</button>
-    </div>
-    <div class="row g-3">
-      <div class="col-lg-6">
-        <details class="ve-paso" open><summary><span class="n" style="background:var(--c1)">1</span>El video</summary><div class="cuerpo">
-          <label>Materia<input class="form-control form-control-sm" id="ve-materia" placeholder="Estadística y Probabilidad II"></label>
-          <label>Tema<input class="form-control form-control-sm" id="ve-tema" placeholder="Distribución binomial"></label>
-          <label>Aprendizaje<textarea rows="2" class="form-control form-control-sm" id="ve-aprendizaje" placeholder="Qué podrá hacer el alumno al terminar el video"></textarea></label>
-          <label>Versión<input class="form-control form-control-sm" id="ve-version" placeholder="1.0" style="max-width:110px"></label>
-        </div></details>
-        <details class="ve-paso" open><summary><span class="n" style="background:var(--c2)">2</span>Diseño narrativo</summary><div class="cuerpo">
-          <label>Tipo de video<select class="form-select form-select-sm" id="ve-tipo"></select></label>
-          <p class="small text-secondary mt-1 mb-1" id="ve-tipo-desc"></p>
-          <button type="button" class="btn btn-sm btn-outline-secondary" id="ve-tipo-esc">Usar la estructura de este tipo</button>
-        </div></details>
-        <details class="ve-paso"><summary><span class="n" style="background:var(--c3)">3</span>Aspecto y colores</summary><div class="cuerpo">
-          <label>Estilo visual<select class="form-select form-select-sm" id="ve-estilo"></select></label>
-          <label>Formato<select class="form-select form-select-sm" id="ve-formato"><option value="9:16">Vertical 9:16 (celular)</option><option value="16:9">Horizontal 16:9 (proyector, YouTube)</option></select></label>
-          <div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="ve-blanco"><label class="form-check-label mt-0" for="ve-blanco">Fondo blanco</label></div>
-          <label>Paleta<select class="form-select form-select-sm" id="ve-paleta"></select></label>
-          <div id="ve-colores"></div>
-          <label>Personaje (opcional; se repite igual en cada clip)<textarea rows="2" class="form-control form-control-sm" id="ve-personaje" placeholder="Sofía, alumna de 16 años, cabello negro recogido, sudadera azul marino"></textarea></label>
-        </div></details>
-        <details class="ve-paso"><summary><span class="n" style="background:var(--c4)">4</span>Voz, sonido y texto</summary><div class="cuerpo">
-          <label>Voz<select class="form-select form-select-sm" id="ve-voz"><option value="propia">La grabo yo (recomendado)</option><option value="ia">Que la genere la IA</option><option value="ninguna">Sin narración</option></select></label>
-          <label>Tono<select class="form-select form-select-sm" id="ve-tono"></select></label>
-          <label>Música<select class="form-select form-select-sm" id="ve-musica"><option value="suave">Instrumental suave</option><option value="ninguna">Solo ambiente</option></select></label>
-          <label>Texto y fórmulas en pantalla<select class="form-select form-select-sm" id="ve-texto"><option value="edicion">Los agrego en edición (recomendado)</option><option value="ia">Que la IA escriba palabras cortas</option></select></label>
-        </div></details>
-        <details class="ve-paso" open><summary><span class="n" style="background:var(--c5)">5</span>Escenas</summary><div class="cuerpo">
-          <p class="small text-secondary mb-1">Una idea por escena. Unas 2.5 palabras de narración por segundo se leen con calma.</p>
-          <div id="ve-escenas"></div>
-          <div class="d-flex flex-wrap gap-2 mt-2"><button type="button" class="btn btn-sm btn-primary" id="ve-mas">+ Escena</button><button type="button" class="btn btn-sm btn-outline-secondary" id="ve-repartir">Ajustar a una duración</button></div>
-        </div></details>
-      </div>
-      <div class="col-lg-6">
-        <div class="ve-panel">
-          <div class="ve-caja">
-            <label class="small fw-bold text-secondary d-block" for="ve-herr">Herramienta de video</label>
-            <select class="form-select form-select-sm mt-1" id="ve-herr"></select>
-            <p class="small text-secondary mt-1 mb-1" id="ve-herr-nota"></p>
-            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ve-ingles"><label class="form-check-label small" for="ve-ingles">Términos de cámara también en inglés</label></div>
-          </div>
-          <div class="ve-caja">
-            <div class="d-flex justify-content-between align-items-center mb-1"><b class="small">Qué tan completo está</b><b class="small" id="ve-med-pct">0 %</b></div>
-            <div class="ve-med"><i id="ve-med-barra"></i></div>
-            <ul id="ve-med-lista"></ul>
-          </div>
-          <div class="ve-caja">
-            <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap"><b class="small">Línea de tiempo · <span id="ve-total" class="mono"></span></b>
-              <span class="d-flex gap-1 align-items-center"><select class="form-select form-select-sm" id="ve-vel" aria-label="Velocidad de la vista previa" style="width:auto"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option></select>
-              <button type="button" class="btn btn-sm btn-primary" id="ve-play">▶ Reproducir el guion</button></span></div>
-            <div class="ve-linea-w"><div id="ve-linea"></div><div id="ve-cabeza"></div></div>
-            <div class="ve-pant" id="ve-pant"><div class="ve-pant-t">Vista previa</div><div class="ve-pant-acc">Presiona «Reproducir el guion» para ver cómo corren las escenas, su texto y su narración en el tiempo.</div></div>
-          </div>
-          <div class="ve-caja"><b class="small d-block mb-1">Antes de generar</b><ul id="ve-avisos"></ul></div>
-          <div class="ve-caja">
-            <div class="ve-tabs" id="ve-tabs" role="tablist">
-              <button type="button" class="active" data-p="prompts" role="tab" aria-selected="true">Prompts</button>
-              <button type="button" data-p="voz" role="tab" aria-selected="false">Voz y subtítulos</button>
-              <button type="button" data-p="edicion" role="tab" aria-selected="false">Textos para el editor</button>
-              <button type="button" data-p="maestro" role="tab" aria-selected="false">Prompt maestro</button>
-            </div>
-            <div id="ve-salida" aria-live="polite"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <h2 class="sec">3. Estudio: un editor de video que escribe tus prompts</h2>
+  <p class="text-secondary mb-2">Edita como en un editor: escenas en la línea de tiempo, propiedades a la derecha y herramientas a la izquierda. Mientras editas, se escriben los prompts de cada clip. Si cargas tus videos o imágenes, puedes recortarlos, grabar tu voz encima y exportar el video, todo en tu navegador.</p>
+  <div id="editor" class="ed"><div class="ed-carga">Cargando el editor…</div></div>
+  <p class="small text-secondary mt-2 mb-0">Atajos: <span class="mono">Espacio</span> reproduce o pausa; <span class="mono">Alt + ←/→</span> cambia de escena. Arrastra la orilla derecha de una escena para cambiar su duración o el recorte. Tus archivos y tu guion se quedan solo en este navegador.</p>
 </section>
 
 <!-- ======================= 4. QUÉ FALLA ======================= -->
@@ -501,7 +460,6 @@ Ambient noise: murmullo tranquilo de un salón.</div></div>
 
 <script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js" defer></script>
 <script src="../js/auth-config.js" defer></script><script src="../js/apps-gs.js" defer></script><script src="../js/aula-header.js" defer></script>
-<script src="../js/videos-ia.js" defer></script>
 <script src="../js/sw-registro.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -517,6 +475,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok); else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (x) {} a.remove(); } });
   /* Botón «Ir al estudio» y abrir una sección desde la dirección (#p-estudio, etc.) */
   const abre = id => { const b = document.querySelector('[data-bs-target="' + id + '"]'); if (b && window.bootstrap) { bootstrap.Tab.getOrCreateInstance(b).show(); const m = document.querySelector('main'); window.scrollTo({ top: Math.max(0, m.getBoundingClientRect().top + window.scrollY - 130) }); } };
+  /* El editor (js/videos-ia.js) se descarga solo al abrir la sección 3, para que la página cargue rápido. */
+  let cargado = false;
+  const cargaEditor = () => { if (cargado) return; cargado = true; const sc = document.createElement('script'); sc.src = '../js/videos-ia.js?v=1.1.0'; sc.onerror = () => { cargado = false; $('#editor').innerHTML = '<div class="ed-carga">No se pudo cargar el editor. Revisa tu conexión y vuelve a abrir esta sección.</div>'; }; document.body.appendChild(sc); };
+  document.getElementById('t-estudio').addEventListener('shown.bs.tab', cargaEditor);
+  if (/^#p-estudio/.test(location.hash)) cargaEditor();
   $('#ir-estudio').addEventListener('click', () => abre('#p-estudio'));
   const h = location.hash; if (h && /^#p-/.test(h)) abre(h);
   document.querySelectorAll('#pills .nav-link').forEach(b => b.addEventListener('shown.bs.tab', () => history.replaceState(null, '', b.dataset.bsTarget)));

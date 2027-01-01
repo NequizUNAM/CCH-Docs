@@ -8,14 +8,17 @@
 
    · Páginas .html: primero la red (así siempre ves lo último que subiste);
      si no hay internet, se muestra la copia guardada.
-   · Todo lo demás del sitio (libs/, js/, css, fuentes, imágenes): se
+   · El código propio de js/ (el menú, los laboratorios): también primero
+     la red, para que una página nueva aparezca en el menú desde la primera
+     visita; sin internet se usa la copia guardada.
+   · Todo lo demás del sitio (libs/, css, fuentes, imágenes): se
      entrega lo guardado al instante y se actualiza en segundo plano.
      Un cambio subido se ve a más tardar en la segunda visita.
    · No toca nada de otros sitios (Apps Script, Google, etc.) ni los PDF.
    · Para borrar todo lo guardado en todos los equipos: cambia VERSION.
    Autor: Pedro Nequiz · 2026
    ===================================================================== */
-const VERSION = 'aula-20261231';
+const VERSION = 'aula-20270101';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
@@ -42,7 +45,8 @@ self.addEventListener('fetch', e => {
   if (req.cache === 'no-store') return;
 
   const esPagina = req.mode === 'navigate' || /\.html?$/i.test(url.pathname) || url.pathname.endsWith('/');
-  if (esPagina) {
+  const esCodigo = /\/js\/[^/]+\.js$/i.test(url.pathname) || /\/js\/3d\/[^/]+\.js$/i.test(url.pathname);
+  if (esPagina || esCodigo) {
     e.respondWith(fetch(req).then(r => guardar(req, r)).catch(async () => (await caches.match(req)) || Response.error()));
     return;
   }

@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.3.0` (nueva página de creación de videos con IA, con estudio de prompts)  
+> **Versión General:** `v2.4.0` (editor de video en la página de videos con IA; el menú se actualiza desde la primera visita)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -66,7 +66,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 - **Chart.js:** Graficación en lienzo HTML5 canvas (histogramas, curvas de densidad, regresión lineal, dispersión).
 - **Fuentes:** `libs/fuentes-aula/` sirve desde el sitio `Inter`, `Space Grotesk`, `JetBrains Mono`, `Caveat`, `Fraunces`, `Source Sans 3` y `Archivo` (cuadernillos, programas y paquete). Solo `Extras/` sigue pidiendo Google Fonts.
 - **Recortes propios (v2.1.0):** `libs/bootstrap-5.3.3-aula/` (Bootstrap solo con las clases del sitio, se regenera con `tools/bootstrap-recorte.mjs`) y `libs/bootstrap-icons-1.11.3-aula/` (solo los íconos que usa el sitio, se regenera con `tools/iconos-recorte.py`). Si una página nueva usa una clase o un ícono que no estaba, vuelve a correr el script correspondiente.
-- **Service worker:** `sw.js` (activado por `js/sw-registro.js` en cada página) guarda en el equipo librerías, estilos, código y fuentes. Las páginas `.html` siempre se piden primero a la red. Para borrar lo guardado en todos los equipos, cambia `VERSION` en `sw.js`.
+- **Service worker:** `sw.js` (activado por `js/sw-registro.js` en cada página) guarda en el equipo librerías, estilos, código y fuentes. Las páginas `.html` y el código propio de `js/` (incluido el menú de `js/aula-header.js`) siempre se piden primero a la red, así una página nueva aparece en el inicio desde la primera visita. Para borrar lo guardado en todos los equipos, cambia `VERSION` en `sw.js`.
 
 ---
 
@@ -120,7 +120,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
-| 47 | `Extras/videos_ia.html` | Extras | 54.6 KB | v1.0.0 | Sí | - | - | Nueva |
+| 47 | `Extras/videos_ia.html` | Extras | 52.1 KB | v1.1.0 | Sí | - | - | Nueva |
 | 48 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
 
 ---
@@ -603,15 +603,17 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/videos_ia.html`
 - **Título en Navegador:** Creación de videos con IA: tipos de prompt y estudio · Aula Digital CCH
 - **Encabezado Principal (`<h1>`):** Creación de videos con IA: tipos de prompt y estudio
-- **Versión:** `v1.0.0` | **Última Modificación:** `2027-01-01` | **Peso:** `54.6 KB` + `js/videos-ia.js` `56.9 KB`
+- **Versión:** `v1.1.0` | **Última Modificación:** `2027-01-01` | **Peso:** `52.1 KB` + `js/videos-ia.js` `101.4 KB`
 - **Objetivo Pedagógico:** Enseñar a crear videos educativos con IA: cómo se arma un video por escenas, qué tipos de prompt hay, qué funciona y qué falla, qué herramientas existen y cómo diseñar un video que enseñe en bachillerato.
-- **Funcionalidades e Interactividad:** Siete secciones en nav-pills: (1) la idea, con el flujo guion → escenas → prompts → tomas → edición; (2) 12 tipos de prompt con estructura y ejemplo para copiar, y anatomía interactiva de un prompt; (3) estudio: datos del video, 6 diseños narrativos, estilo, formato (vertical 9:16 para celular por defecto, u horizontal 16:9), paleta editable, personaje, voz, texto en pantalla y escenas editables (tiempo, plano, cámara, acción, narración, texto); arma los prompts para 8 herramientas (Veo 3.1 con marcas de tiempo, Sora 2, Runway, Kling, NotebookLM, avatar, Manim y prompt maestro para chatbot), parte las escenas en clips según la duración máxima de cada herramienta, línea de tiempo con vista previa, medidor de avance, avisos antes de generar, texto para grabar la voz, subtítulos .srt y descarga de todo en .md con su versión; 10 ejemplos de CCH-Programas; (4) tabla de qué falla y qué hacer; (5) herramientas al 1 de enero de 2027; (6) principios de Mayer y Guo aplicados, y sugerencias para los videos de CCH-Programas; (7) referencias.
+- **Funcionalidades e Interactividad:** Siete secciones en nav-pills: (1) la idea, con el flujo guion → escenas → prompts → tomas → edición; (2) 12 tipos de prompt con estructura y ejemplo para copiar, y anatomía interactiva de un prompt; (3) editor de video (v1.1.0): barra con ejemplos, formato 9:16 o 16:9 y herramienta; panel de herramientas (proyecto, narrativa, estilo, audio, medios, exportar); visor en lienzo que reproduce un guion animado o tus clips con transiciones, movimientos de cámara, textos y subtítulos; propiedades del clip (duración, plano, cámara, transición, acción, narración con contador, texto con límite por formato, posición, sonido, recorte de inicio y fin, encuadre, silenciar); línea de tiempo con pistas de video, texto, guion, voz, sonido, música y clips de la herramienta, cursor, zoom, dividir, duplicar y estirar escenas arrastrando; con funciones del navegador: cargar videos, imágenes y audio (guardados en IndexedDB), grabar la voz con el micrófono desde el cursor y exportar el video con MediaRecorder (MP4 o WebM según el navegador, en tiempo real, 720p o 1080p). Antes era un formulario: datos del video, 6 diseños narrativos, estilo, formato (vertical 9:16 para celular por defecto, u horizontal 16:9), paleta editable, personaje, voz, texto en pantalla y escenas editables (tiempo, plano, cámara, acción, narración, texto); arma los prompts para 8 herramientas (Veo 3.1 con marcas de tiempo, Sora 2, Runway, Kling, NotebookLM, avatar, Manim y prompt maestro para chatbot), parte las escenas en clips según la duración máxima de cada herramienta, línea de tiempo con vista previa, medidor de avance, avisos antes de generar, texto para grabar la voz, subtítulos .srt y descarga de todo en .md con su versión; 10 ejemplos de CCH-Programas; (4) tabla de qué falla y qué hacer; (5) herramientas al 1 de enero de 2027; (6) principios de Mayer y Guo aplicados, y sugerencias para los videos de CCH-Programas; (7) referencias.
 - **Cómo agregar ejemplos:** en `js/videos-ia.js`, copiar un objeto de `EJEMPLOS` y cambiar sus campos; para otra herramienta, agregarla en `HERRAMIENTAS` (con `max` y `ops` si hace clips).
-- **Carga:** recortes `libs/bootstrap-5.3.3-aula/` y `libs/bootstrap-icons-1.11.3-aula/` (todas sus clases e íconos ya estaban), sin librerías extra ni Google Fonts; animaciones solo con CSS en la sección abierta, respeta «reducir movimiento». Scripts con `defer` y `js/sw-registro.js`. Comprimido: página 16 KB y script 19 KB.
-- **Persistencia de Estado:** localStorage `aula-video-estudio`.
+- **Carga:** recortes `libs/bootstrap-5.3.3-aula/` y `libs/bootstrap-icons-1.11.3-aula/` (todas sus clases e íconos ya estaban), sin librerías extra ni Google Fonts; animaciones solo con CSS en la sección abierta, respeta «reducir movimiento». Scripts con `defer` y `js/sw-registro.js`. El editor (`js/videos-ia.js`) se descarga solo al abrir la sección 3. Comprimido: página 15 KB y editor 31 KB.
+- **Persistencia de Estado:** guion en localStorage `aula-video-estudio`; videos, imágenes y audios en IndexedDB `aula-video-medios`, solo en ese navegador.
 - **Seguridad / Control de Acceso:** Integrado con aula-header.js.
 - **Funciones Clave en Código:** `planClips()`, `promptClip()`, `promptNotebook()`, `promptManim()`, `promptMaestro()`, `srt()`, `revisar()`, `medidor()`
 - **Estructura de Secciones (`<h2>`):** Cómo se hace un video con IA, Tipos de prompt para video, Estudio, Qué funciona y qué falla, Herramientas, Videos que enseñan, Referencias
+- **Revisión de contenido:** avisa cuando una escena se amontona (texto en pantalla de más de 36 caracteres en 9:16 o 60 en 16:9, más de cinco elementos en una toma, menos de 3 s con texto o voz, narración que no cabe a 2.5 palabras por segundo, paleta de más de cinco colores). Los 10 ejemplos pasan la revisión y sus cálculos están comprobados.
+- **Límites del navegador:** la exportación dura lo mismo que el video y necesita la pestaña al frente; el recorte es por escena (no hay efectos de color ni varias capas de video a la vez).
 - **Diagnóstico de Auditoría / Notas de Control:** Fondo blanco y footer «Autor: Pedro Nequiz · 2026». Datos de herramientas consultados el 1 de enero de 2027; revisar las referencias porque los modelos y planes cambian seguido. Las funciones de armado no tocan el DOM y se pueden probar con Node.
 
 
@@ -800,6 +802,11 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.4.0 (01-Ene-2027):**
+  - `Extras/videos_ia.html` v1.1.0: el estudio pasa a ser un editor de video (línea de tiempo con pistas, visor, propiedades del clip y herramientas) que escribe los prompts mientras editas. Carga videos, imágenes y audio, recorta inicio y fin, graba tu voz y exporta con MediaRecorder. Formato vertical 9:16 por defecto.
+  - Revisión para que nada se amontone: límites de texto por formato, elementos por toma, duración mínima y narración por segundo. Subtítulos de hasta 8 palabras en vertical; Veo junta como máximo tres tomas por clip.
+  - `sw.js` (VERSION `aula-20270101`): el código de `js/` también se pide primero a la red. Antes el menú del inicio podía mostrar la versión guardada y no aparecían las páginas nuevas de Extras hasta la segunda visita.
 
 - **v2.3.0 (01-Ene-2027):**
   - Nueva página `Extras/videos_ia.html` («Creación de videos con IA: tipos de prompt y estudio») con su script `js/videos-ia.js` y su entrada en el menú Extras de `js/aula-header.js`.

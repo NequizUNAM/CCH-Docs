@@ -1,4 +1,4 @@
-/* ===== Estudio de videos con IA · v1.0.0 · 01-ene-2027 (vertical 9:16 por defecto) =====
+/* ===== Estudio de videos con IA · v1.1.0 · 01-ene-2027: editor de video (línea de tiempo, visor, recorte, voz, exportar) + prompts =====
    Página: Extras/videos_ia.html. Arma, a partir de un guion por escenas, los prompts
    para cada herramienta de video (Veo, Sora, Runway, Kling, NotebookLM, avatares,
    Manim o un chatbot), el texto para grabar la voz, los subtítulos .srt y un
@@ -75,6 +75,10 @@ const PALETAS = {
   propia:     { nombre: 'Personalizada', colores: [['color 1', '#1C7ED6'], ['color 2', '#2B8A3E'], ['color 3', '#E8590C']] }
 };
 
+const TRANSICIONES = { corte: 'Corte directo', fundido: 'Fundido desde blanco', disolver: 'Disolvencia', barrido: 'Barrido lateral', zoom: 'Zoom de entrada' };
+const POSICIONES = { arriba: 'parte superior', centro: 'centro', abajo: 'parte inferior' };
+const LIMITE_TEXTO = { '9:16': 36, '16:9': 60 };   // caracteres que caben en pantalla sin amontonarse
+
 const TONOS = { cercano: 'cercano y tranquilo, como un profesor que platica', entusiasta: 'entusiasta y con energía', calmado: 'pausado y claro, para seguir cada paso' };
 
 /* ---------- Ejemplos (los diez videos de CCH-Programas) ---------- */
@@ -135,7 +139,7 @@ const EJEMPLOS = [
     escenas: [
       E('Qué vamos a construir', 6, 'general', 'fija', 'Una ventanita con un botón cambia de color de fondo cada vez que se presiona.', 'Vamos a construir esta ventana: un botón que cambia el color.'),
       E('Pantalla inicial', 8, 'pov', 'fija', 'Editor de código con tema claro y un archivo CambiaColor.java vacío.', 'Empezamos con un archivo vacío llamado CambiaColor.'),
-      E('La ventana', 14, 'pov', 'acerca', 'Se escriben las líneas que crean un JFrame, le dan tamaño y lo hacen visible.', 'JFrame es la ventana. Le damos tamaño y la hacemos visible.', 'JFrame ventana = new JFrame("Colores");'),
+      E('La ventana', 14, 'pov', 'acerca', 'Se escriben las líneas que crean un JFrame, le dan tamaño y lo hacen visible.', 'JFrame es la ventana. Le damos tamaño y la hacemos visible.', 'new JFrame("Colores")'),
       E('El botón y su evento', 16, 'pov', 'acerca', 'Se agrega un JButton y un addActionListener; la línea del evento se resalta.', 'El botón escucha: cuando lo presionas, corre el código del evento y cambia el color.', 'boton.addActionListener(e -> ...)'),
       E('Lo probamos', 8, 'medio', 'fija', 'La ventana corre y el fondo cambia de blanco a azul y a verde con cada clic.', 'Corremos el programa y listo, cada clic cambia el color.'),
       E('Qué cambiarías tú', 6, 'general', 'aleja', 'La ventana queda quieta junto al código completo.', 'Reto: ¿puedes agregar un segundo botón que regrese al blanco?')
@@ -173,7 +177,7 @@ const EJEMPLOS = [
       E('El misterio', 8, 'general', 'fija', 'Un examen de cuatro preguntas con cuatro opciones cada una; un alumno contesta al azar.', 'Si contestas al azar cuatro preguntas de cuatro opciones, ¿qué tan probable es atinarle a dos exactas?'),
       E('Pausa: inténtalo tú', 6, 'medio', 'fija', 'Un reloj de arena se vacía junto al examen.', 'Pausa y piensa: ¿cuánto vale la probabilidad de atinar una sola pregunta?'),
       E('Los ingredientes', 12, 'medio', 'acerca', 'Aparecen n = 4, p = 1/4 y q = 3/4 en tarjetas de colores.', 'Hay cuatro intentos, atinar vale un cuarto y fallar tres cuartos.', 'n = 4, p = 1/4, q = 3/4'),
-      E('La solución paso a paso', 16, 'medio', 'fija', 'La fórmula se arma por partes: combinaciones de 4 en 2, luego las potencias, luego el producto.', 'Hay seis maneras de escoger las dos correctas. Seis por un dieciseisavo por nueve dieciseisavos da cincuenta y cuatro entre doscientos cincuenta y seis.', 'P(X=2) = 6 · (1/16) · (9/16) = 54/256'),
+      E('La solución paso a paso', 16, 'medio', 'fija', 'La fórmula se arma por partes: combinaciones de 4 en 2, luego las potencias, luego el producto.', 'Hay seis maneras de escoger las dos correctas. Seis por un dieciseisavo por nueve dieciseisavos da cincuenta y cuatro entre doscientos cincuenta y seis.', 'P(X=2) = 6·(1/16)·(9/16) = 54/256'),
       E('Resultado', 8, 'primer', 'fija', 'La fracción se simplifica al final y aparece el decimal.', 'Simplificado, veintisiete entre ciento veintiocho: más o menos veintiún por ciento.', '27/128 ≈ 0.21'),
       E('Nuevo reto', 6, 'general', 'aleja', 'El examen queda en pantalla con la palabra «ninguna» resaltada.', '¿Cuál es la probabilidad de no atinarle a ninguna?')
     ] }
@@ -212,7 +216,7 @@ function planClips(st, clave) {
   const clips = [];
   if (clave === 'veo') {
     let cur = null;
-    piezas.forEach(p => { if (!cur || cur.d + p.d > h.max + 1e-9) { cur = { piezas: [], d: 0, t0: p.t0 }; clips.push(cur); } cur.piezas.push(p); cur.d += p.d; });
+    piezas.forEach(p => { if (!cur || cur.d + p.d > h.max + 1e-9 || cur.piezas.length >= 3) { cur = { piezas: [], d: 0, t0: p.t0 }; clips.push(cur); } cur.piezas.push(p); cur.d += p.d; });
   } else piezas.forEach(p => clips.push({ piezas: [p], d: p.d, t0: p.t0 }));
   clips.forEach((c, k) => { c.n = k + 1; c.op = h.ops.find(o => o >= c.d - 1e-9) || h.max; });
   return clips;
@@ -221,8 +225,8 @@ function planClips(st, clave) {
 /* ---------- Armado de prompts ---------- */
 function fichaEstilo(st) {
   const L = [];
-  L.push('Estilo: ' + (ESTILOS[st.estilo] || ESTILOS.plano2d) + '.');
-  if (st.fondoBlanco) L.push('Fondo blanco limpio y luminoso, con buen contraste.');
+  const est = ESTILOS[st.estilo] || ESTILOS.plano2d;
+  L.push('Estilo: ' + est + (st.fondoBlanco && !/fondo blanco/.test(est) ? ', sobre fondo blanco limpio' : '') + ', con buen contraste.');
   L.push('Paleta fija (usar siempre estos colores para los mismos conceptos): ' + paletaTexto(st) + '.');
   if (st.personaje) L.push('Personaje (igual en todas las tomas): ' + st.personaje + '.');
   L.push('Formato ' + (st.formato === '9:16' ? 'vertical 9:16 para celular: lo importante al centro, con margen arriba y abajo' : 'horizontal 16:9') + '.');
@@ -235,9 +239,12 @@ function audioLinea(st, narr) {
 }
 function textoLinea(st, e) {
   if (!e.texto) return '';
-  if (st.textoModo === 'ia' && palabras(e.texto) <= 4) return 'Texto en pantalla, grande y legible: "' + e.texto + '".';
-  return 'Deja un recuadro blanco vacío y limpio en la parte superior para agregar el texto después, en edición.';
+  const zona = POSICIONES[e.textoPos] || POSICIONES.arriba;
+  if (st.textoModo === 'ia' && palabras(e.texto) <= 4 && !/[=/^√Σ∫·]/.test(e.texto)) return 'Texto en pantalla, grande y legible, en la ' + zona + ': "' + e.texto + '".';
+  return 'Deja un recuadro blanco vacío y limpio en la ' + zona + ' para agregar el texto después, en edición.';
 }
+function sfxLinea(e) { return e.sfx ? 'SFX: ' + e.sfx + '.' : ''; }
+function inicioLinea(p) { return p.parte === 1 && (p.e.transicion === 'fundido' || p.e.transicion === 'disolver') ? 'La toma empieza y termina con el fondo despejado, para unirla con un fundido en edición.' : ''; }
 
 function promptClip(st, clip, clave, ingles) {
   const h = HERRAMIENTAS[clave], L = [];
@@ -250,6 +257,8 @@ function promptClip(st, clip, clave, ingles) {
       const parte = etiquetaParte(p);
       L.push('[' + mmss(a) + '-' + mmss(b) + '] ' + cap(camara(p.e.plano, PLANOS, ingles)) + ', ' + camara(p.e.mov, MOVS, ingles) + '. ' + p.e.accion + parte);
       const tx = textoLinea(st, p.e); if (tx) L.push(tx);
+      const ini = inicioLinea(p); if (ini) L.push(ini);
+      const fx = sfxLinea(p.e); if (fx) L.push(fx);
       L.push(audioLinea(st, p.narracion));
     });
     return { cab, texto: L.join('\n') };
@@ -262,9 +271,11 @@ function promptClip(st, clip, clave, ingles) {
       'Iluminación: suave y pareja, con sombras muy ligeras.', '');
     L.push('Acciones:', '- ' + p.e.accion + parte);
     const tx = textoLinea(st, p.e); if (tx) L.push('- ' + tx);
+    const ini = inicioLinea(p); if (ini) L.push('- ' + ini);
     L.push('');
     if (st.voz === 'ia' && p.narracion) L.push('Diálogo:', '- Narrador (español de México, ' + (TONOS[st.tono] || TONOS.cercano) + '): "' + p.narracion + '"');
     else L.push(audioLinea(st, ''));
+    if (p.e.sfx) L.push('Sonido: ' + p.e.sfx + '.');
     L.push('', '(En la herramienta elige seconds = ' + clip.op + ')');
     return { cab, texto: L.join('\n') };
   }
@@ -273,7 +284,7 @@ function promptClip(st, clip, clave, ingles) {
   L.push(cap(camara(p.e.mov, MOVS, ingles)) + ', ' + camara(p.e.plano, PLANOS, ingles) + ': ' + p.e.accion.replace(/\.$/, '') + parte + '. ' +
     'Estilo ' + (ESTILOS[st.estilo] || ESTILOS.plano2d) + (st.fondoBlanco && !/fondo blanco/.test(ESTILOS[st.estilo] || '') ? ', fondo blanco limpio' : '') + '. ' +
     'Colores: ' + paletaTexto(st) + '.' + (st.personaje ? ' Personaje: ' + st.personaje + '.' : '') + (tx ? ' ' + tx : ''));
-  if (clave === 'kling') L.push(audioLinea(st, p.narracion));
+  if (clave === 'kling') { if (p.e.sfx) L.push(sfxLinea(p.e)); L.push(audioLinea(st, p.narracion)); }
   return { cab, texto: L.join('\n') };
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -300,6 +311,7 @@ function promptAvatar(st) {
   st.escenas.forEach((e, i) => { L.push('Escena ' + (i + 1) + ' (' + mmss(T[i].t0) + '–' + mmss(T[i].t1) + ') · ' + e.titulo);
     L.push('  Avatar: ' + (i === 0 ? 'de frente, saluda con la mano' : 'a un lado, señala el apoyo visual'));
     L.push('  Apoyo visual: ' + e.accion); if (e.texto) L.push('  Texto en pantalla: ' + e.texto);
+    if (e.transicion && e.transicion !== 'corte') L.push('  Entrada: ' + TRANSICIONES[e.transicion].toLowerCase());
     L.push('  Dice: ' + (e.narracion || '(escribe la narración)'), ''); });
   return L.join('\n');
 }
@@ -311,7 +323,7 @@ function promptManim(st) {
     '- Todas las fórmulas con MathTex, exactamente como se indican; los procedimientos en fracciones, y se simplifica solo en el último paso.',
     '- Una clase Scene por escena, con self.wait() para que cada una dure lo indicado, y comentarios en español.',
     '- Que los elementos entren con retraso uno por uno (Write, FadeIn, LaggedStart), sin encimarse y con letra grande.', '', 'Escenas:'];
-  st.escenas.forEach((e, i) => L.push((i + 1) + '. ' + e.titulo + ' (' + mmss(T[i].t0) + '–' + mmss(T[i].t1) + ', ' + Math.round(T[i].d) + ' s): ' + e.accion + (e.texto ? ' Fórmula o texto: ' + e.texto : '')));
+  st.escenas.forEach((e, i) => L.push((i + 1) + '. ' + e.titulo + ' (' + mmss(T[i].t0) + '–' + mmss(T[i].t1) + ', ' + Math.round(T[i].d) + ' s, entrada: ' + (TRANSICIONES[e.transicion] || TRANSICIONES.corte).toLowerCase() + '): ' + e.accion + (e.texto ? ' Fórmula o texto (' + (POSICIONES[e.textoPos] || POSICIONES.arriba) + '): ' + e.texto : '')));
   L.push('', 'Al final dime el comando para renderizar todo en calidad alta y cómo unir las escenas en un solo video.');
   return L.join('\n');
 }
@@ -332,19 +344,44 @@ function promptMaestro(st) {
 
 /* Texto para grabar y subtítulos */
 function guionVoz(st) { const T = tiempos(st); return st.escenas.map((e, i) => '[' + mmss(T[i].t0) + '] ' + (e.narracion || '')).join('\n'); }
-function srt(st) {
-  const T = tiempos(st), out = []; let n = 1;
+/* Subtítulos: frases de hasta 8 palabras (una o dos líneas en vertical), repartidas en el tiempo de la escena. */
+function cues(st) {
+  const T = tiempos(st), out = [], maxW = st.formato === '16:9' ? 12 : 8;
   st.escenas.forEach((e, i) => {
-    const frases = String(e.narracion || '').match(/[^.!?¿¡]+[.!?]*|[¿¡][^?!]+[?!]/g);
-    if (!frases) return; const trozos = []; frases.map(f => f.trim()).filter(Boolean).forEach(f => { const w = f.split(/\s+/);
-      for (let k = 0; k < w.length; k += 12) trozos.push(w.slice(k, k + 12).join(' ')); });
+    const frases = String(e.narracion || '').match(/[¿¡]?[^.!?¿¡]+[.!?]*/g);
+    if (!frases) return; const trozos = [];
+    frases.map(f => f.trim()).filter(Boolean).forEach(f => {
+      // primero se corta en las comas; solo una cláusula muy larga se parte por número de palabras
+      const clas = f.match(/[^,;:]+[,;:]?/g).map(c => c.trim()).filter(Boolean); let cur = [];
+      const suelta = () => { if (cur.length) trozos.push(cur.join(' ')); cur = []; };
+      clas.forEach(c => { const w = c.split(/\s+/);
+        if (w.length > maxW) { suelta(); const n = Math.ceil(w.length / maxW), tam = Math.ceil(w.length / n); for (let k = 0; k < w.length; k += tam) trozos.push(w.slice(k, k + tam).join(' ')); }
+        else if (cur.length + w.length > maxW) { suelta(); cur = w; } else cur = cur.concat(w); });
+      suelta(); });
     const totalW = trozos.reduce((a, s) => a + palabras(s), 0) || 1; let t = T[i].t0;
-    trozos.forEach(s => { const d = T[i].d * palabras(s) / totalW; out.push(n++ + '\n' + srtT(t) + ' --> ' + srtT(t + d) + '\n' + s + '\n'); t += d; });
+    trozos.forEach(s => { const d = T[i].d * palabras(s) / totalW; out.push({ t0: t, t1: t + d, texto: s }); t += d; });
   });
-  return out.join('\n');
+  return out;
 }
-function textosEdicion(st) { const T = tiempos(st); return st.escenas.map((e, i) => e.texto ? mmss(T[i].t0) + ' → ' + e.texto : '').filter(Boolean).join('\n') || '(Sin textos en pantalla)'; }
+function srt(st) { return cues(st).map((c, k) => (k + 1) + '\n' + srtT(c.t0) + ' --> ' + srtT(c.t1) + '\n' + c.texto + '\n').join('\n'); }
+function textosEdicion(st) {
+  const T = tiempos(st), L = [];
+  st.escenas.forEach((e, i) => {
+    const partes = ['Escena ' + (i + 1) + ' «' + e.titulo + '»', 'entra con ' + (TRANSICIONES[e.transicion] || TRANSICIONES.corte).toLowerCase()];
+    if (e.texto) partes.push('texto en la ' + (POSICIONES[e.textoPos] || POSICIONES.arriba) + ': ' + e.texto);
+    if (e.sfx) partes.push('sonido: ' + e.sfx);
+    if (e.media) partes.push('clip «' + e.media.nombre + '» de ' + (+e.inicio || 0).toFixed(1) + ' a ' + (+e.fin || 0).toFixed(1) + ' s');
+    L.push(mmss(T[i].t0) + '–' + mmss(T[i].t1) + ' · ' + partes.join(' · '));
+  });
+  L.push('Música: ' + (st.musicaArchivo ? '«' + st.musicaArchivo.nombre + '»' : (st.musica === 'ninguna' ? 'solo ambiente' : 'instrumental suave')) + ', debajo de la voz.');
+  return L.join('\n');
+}
 
+/* Cuenta cuántas cosas distintas pide una toma. Las listas cortas («A, B y C», «0, 4, 5 y 7») cuentan como una. */
+function elementos(t) {
+  const s = String(t || '').replace(/\b[\wÁÉÍÓÚáéíóúñ]{1,3}(\s*,\s*[\wÁÉÍÓÚáéíóúñ]{1,3})*\s+(y|o)\s+[\wÁÉÍÓÚáéíóúñ]{1,3}\b/g, 'X');
+  return s.split(/[,;]|\by\b|\be\b/).filter(x => x.trim().split(/\s+/).length >= 2).length;
+}
 /* Revisión: avisos antes de generar */
 function revisar(st) {
   const av = [], T = tiempos(st), tot = total(st), h = HERRAMIENTAS[st.herramienta];
@@ -358,7 +395,15 @@ function revisar(st) {
     if (/\b(luego|después|entonces|y después)\b/i.test(e.accion || '') && h && (st.herramienta === 'runway' || st.herramienta === 'kling')) av.push(['warn', 'Escena ' + n + ': tiene varias acciones seguidas. En ' + h.nombre.split(' (')[0] + ' conviene una acción por clip; pártela en dos escenas.']);
     if (e.texto && st.textoModo === 'ia' && palabras(e.texto) > 4) av.push(['warn', 'Escena ' + n + ': el texto en pantalla es largo; la IA lo escribirá con errores. Se dejará un espacio para agregarlo en edición.']);
     if (e.texto && /[=/^√Σ∫]/.test(e.texto) && st.textoModo === 'ia') av.push(['warn', 'Escena ' + n + ': las fórmulas se agregan en edición o con Manim; la IA de video no las escribe bien.']);
+    const lim = LIMITE_TEXTO[st.formato] || 36;
+    if (e.texto && e.texto.length > lim) av.push(['warn', 'Escena ' + n + ': el texto en pantalla tiene ' + e.texto.length + ' caracteres y en ' + st.formato + ' se amontona (caben unos ' + lim + '). Deja solo la fórmula o la palabra clave, o pártelo en dos escenas.']);
+    const elems = elementos(e.accion);
+    if (elems > 5) av.push(['warn', 'Escena ' + n + ': la descripción junta ' + elems + ' elementos en una toma. Para que no se amontone, deja tres o cuatro y pasa el resto a otra escena.']);
+    if (T[i].d < 3 && (e.narracion || e.texto)) av.push(['warn', 'Escena ' + n + ': dura menos de 3 s; casi no da tiempo de leer ni de escuchar.']);
+    if (T[i].d > 20 && !e.media) av.push(['info', 'Escena ' + n + ': dura ' + Math.round(T[i].d) + ' s. Las escenas largas cansan; considera partirla en dos con el botón «Dividir».']);
+    if (e.media && !(+e.fin > +e.inicio)) av.push(['bad', 'Escena ' + n + ': el recorte del clip no es válido (el final debe ser mayor que el inicio).']);
   });
+  if ((st.colores || []).length > 5) av.push(['warn', 'La paleta tiene ' + st.colores.length + ' colores. Con 3 a 5 el video se ve ordenado y las tomas combinan mejor.']);
   const ult = st.escenas[st.escenas.length - 1];
   if (ult && !/[?¿]/.test(ult.narracion || '')) av.push(['info', 'Sugerencia: termina con una pregunta para el alumno; ayuda a que practique lo que vio.']);
   if (st.voz === 'ia' && h && h.tipo === 'clips' && !h.audio) av.push(['info', h.nombre + ' no genera voz: graba la narración aparte con el texto de la pestaña «Voz y subtítulos».']);
@@ -382,7 +427,7 @@ function todo(st) {
   const h = HERRAMIENTAS[st.herramienta] || HERRAMIENTAS.veo, L = ['# ' + (st.tema || 'Video') + ' · v' + (st.version || '1.0'), '', 'Materia: ' + (st.materia || '—'), 'Aprendizaje: ' + (st.aprendizaje || '—'),
     'Tipo: ' + (TIPOS[st.tipo] || TIPOS.pizarra).nombre + ' · Duración: ' + mmss(total(st)) + ' · Herramienta: ' + h.nombre, '', '## Prompts', ''];
   salida(st).forEach(b => { L.push('### ' + b.cab, '', '```', b.texto, '```', ''); });
-  L.push('## Voz', '', '```', guionVoz(st), '```', '', '## Textos para el editor', '', '```', textosEdicion(st), '```', '', '## Subtítulos (.srt)', '', '```', srt(st), '```', '', 'Autor: Pedro Nequiz · 2026');
+  L.push('## Voz', '', '```', guionVoz(st), '```', '', '## Lista de edición', '', '```', textosEdicion(st), '```', '', '## Subtítulos (.srt)', '', '```', srt(st), '```', '', 'Autor: Pedro Nequiz · 2026');
   return L.join('\n');
 }
 function salida(st) {
@@ -394,10 +439,17 @@ function salida(st) {
   return [{ cab: 'Prompt maestro para un chatbot', texto: promptMaestro(st) }];
 }
 
+function normaliza(st) {
+  st.escenas.forEach((e, i) => { if (!TRANSICIONES[e.transicion]) e.transicion = i === 0 ? 'fundido' : 'corte'; if (e.sfx == null) e.sfx = '';
+    if (!POSICIONES[e.textoPos]) e.textoPos = 'arriba'; if (!e.encuadre) e.encuadre = 'llenar'; });
+  if (!st.formato) st.formato = '9:16'; if (!st.exp) st.exp = { subtitulos: true, textos: true, calidad: '720' };
+  if (st.volVideo == null) st.volVideo = 1; if (st.volVoz == null) st.volVoz = 1; if (st.volMusica == null) st.volMusica = 0.25;
+  return st;
+}
 function estadoDesde(ej) {
-  return { version: '1.0', materia: ej.materia, tema: ej.tema, aprendizaje: ej.aprendizaje, tipo: ej.tipo, estilo: ej.estilo, paleta: ej.paleta,
+  return normaliza({ version: '1.0', materia: ej.materia, tema: ej.tema, aprendizaje: ej.aprendizaje, tipo: ej.tipo, estilo: ej.estilo, paleta: ej.paleta,
     colores: PALETAS[ej.paleta].colores.map(c => c.slice()), fondoBlanco: true, formato: ej.formato || '9:16', herramienta: 'veo', ingles: true,
-    voz: 'propia', tono: 'cercano', musica: 'suave', textoModo: 'edicion', personaje: ej.personaje || '', escenas: ej.escenas.map(e => Object.assign({}, e)) };
+    voz: 'propia', tono: 'cercano', musica: 'suave', textoModo: 'edicion', personaje: ej.personaje || '', escenas: ej.escenas.map(e => Object.assign({}, e)) });
 }
 function escenasDeTipo(tipo, tema) {
   const b = (TIPOS[tipo] || TIPOS.pizarra).beats, d = Math.max(6, Math.round(60 / b.length));
@@ -405,188 +457,489 @@ function escenasDeTipo(tipo, tema) {
     i === b.length - 1 ? '¿Qué harías tú con lo que acabas de ver?' : ''));
 }
 
-const API = { HERRAMIENTAS, TIPOS, ESTILOS, PLANOS, MOVS, PALETAS, EJEMPLOS, planClips, promptClip, promptNotebook, promptAvatar, promptManim,
+const API = { HERRAMIENTAS, TIPOS, ESTILOS, PLANOS, MOVS, PALETAS, EJEMPLOS, TRANSICIONES, POSICIONES, normaliza, cues, planClips, promptClip, promptNotebook, promptAvatar, promptManim,
   promptMaestro, guionVoz, srt, textosEdicion, revisar, medidor, todo, salida, estadoDesde, escenasDeTipo, tiempos, total, mmss, slug };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 if (typeof document === 'undefined') return;
 window.VideoEstudio = API;
 
+
 /* =====================================================================
-   Interfaz
+   Editor de video (v1.1.0)
+   Línea de tiempo con pistas, visor en lienzo, propiedades del clip y
+   prompts que se escriben solos mientras editas. Con funciones del
+   navegador, sin servidor: cargar clips e imágenes, recortar inicio y fin,
+   grabar tu voz, música y exportar con MediaRecorder (WebM o MP4, según el
+   navegador). Los archivos se guardan en este equipo (IndexedDB).
    ===================================================================== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CLAVE = 'aula-video-estudio';
-const raiz = $('#estudio'); if (!raiz) return;
+const raiz = $('#editor'); if (!raiz) return;
+const reduceMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Estado ---------- */
 let st;
 try { st = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { st = null; }
-if (!st || !Array.isArray(st.escenas)) st = estadoDesde(EJEMPLOS[0]);
-
-const opts = (obj, sel, nom) => Object.keys(obj).map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + esc(nom ? nom(obj[k], k) : obj[k]) + '</option>').join('');
-
-function llenarFijos() {
-  $('#ve-ejemplo').innerHTML = '<option value="">Elige un ejemplo…</option>' + EJEMPLOS.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('');
-  $('#ve-tipo').innerHTML = opts(TIPOS, st.tipo, t => t.nombre);
-  $('#ve-estilo').innerHTML = opts(ESTILOS, st.estilo, (v, k) => ESTILO_NOMBRE[k]);
-  $('#ve-paleta').innerHTML = opts(PALETAS, st.paleta, p => p.nombre);
-  $('#ve-herr').innerHTML = opts(HERRAMIENTAS, st.herramienta, h => h.nombre);
-  $('#ve-tono').innerHTML = opts(TONOS, st.tono, (v, k) => k.charAt(0).toUpperCase() + k.slice(1));
-}
-function volcar() {
-  ['materia', 'tema', 'aprendizaje', 'personaje', 'version'].forEach(k => { const el = $('#ve-' + k); if (el) el.value = st[k] || ''; });
-  $('#ve-tipo').value = st.tipo; $('#ve-estilo').value = st.estilo; $('#ve-paleta').value = st.paleta; $('#ve-herr').value = st.herramienta;
-  $('#ve-tono').value = st.tono; $('#ve-formato').value = st.formato; $('#ve-voz').value = st.voz; $('#ve-musica').value = st.musica;
-  $('#ve-texto').value = st.textoModo; $('#ve-blanco').checked = !!st.fondoBlanco; $('#ve-ingles').checked = !!st.ingles;
-  $('#ve-tipo-desc').textContent = (TIPOS[st.tipo] || TIPOS.pizarra).desc;
-  pintaColores(); pintaEscenas(); salidaDiferida();
-}
-function pintaColores() {
-  $('#ve-colores').innerHTML = st.colores.map((c, i) => '<div class="ve-color"><input type="color" value="' + esc(c[1]) + '" data-i="' + i + '" aria-label="Color ' + (i + 1) + '">' +
-    '<input type="text" class="form-control form-control-sm" value="' + esc(c[0]) + '" data-n="' + i + '" aria-label="Qué representa el color ' + (i + 1) + '">' +
-    '<button type="button" class="btn btn-sm btn-outline-secondary" data-q="' + i + '" aria-label="Quitar color">×</button></div>').join('') +
-    (st.colores.length < 8 ? '<button type="button" class="btn btn-sm btn-outline-secondary mt-1" id="ve-color-mas">+ color</button>' : '');
-}
-function opcionesCam(tabla, sel) { return Object.keys(tabla).map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + esc(tabla[k][0]) + '</option>').join(''); }
-function pintaEscenas() {
-  const T = tiempos(st);
-  $('#ve-escenas').innerHTML = st.escenas.map((e, i) => '<div class="ve-esc" data-e="' + i + '">' +
-    '<div class="ve-esc-top"><span class="ve-num" style="background:' + colorEsc(i) + '">' + (i + 1) + '</span>' +
-    '<input class="form-control form-control-sm fw-bold" data-f="titulo" value="' + esc(e.titulo) + '" aria-label="Título de la escena ' + (i + 1) + '">' +
-    '<span class="ve-t mono" id="ve-t' + i + '">' + mmss(T[i].t0) + '–' + mmss(T[i].t1) + '</span></div>' +
-    '<div class="ve-grid">' +
-    '<label>Segundos<input type="number" min="2" max="120" step="1" class="form-control form-control-sm" data-f="duracion" value="' + esc(e.duracion) + '"></label>' +
-    '<label>Plano<select class="form-select form-select-sm" data-f="plano">' + opcionesCam(PLANOS, e.plano) + '</select></label>' +
-    '<label>Cámara<select class="form-select form-select-sm" data-f="mov">' + opcionesCam(MOVS, e.mov) + '</select></label></div>' +
-    '<label class="w-100">Qué se ve (una acción)<textarea rows="2" class="form-control form-control-sm" data-f="accion">' + esc(e.accion) + '</textarea></label>' +
-    '<label class="w-100">Narración<textarea rows="2" class="form-control form-control-sm" data-f="narracion">' + esc(e.narracion) + '</textarea></label>' +
-    '<label class="w-100">Texto o fórmula en pantalla <span class="text-secondary">(se agrega en edición)</span><input class="form-control form-control-sm" data-f="texto" value="' + esc(e.texto) + '"></label>' +
-    '<div class="ve-esc-bot"><button type="button" class="btn btn-sm btn-outline-secondary" data-a="sube" aria-label="Subir escena"' + (i ? '' : ' disabled') + '>↑</button>' +
-    '<button type="button" class="btn btn-sm btn-outline-secondary" data-a="baja" aria-label="Bajar escena"' + (i < st.escenas.length - 1 ? '' : ' disabled') + '>↓</button>' +
-    '<button type="button" class="btn btn-sm btn-outline-secondary" data-a="dup">Duplicar</button>' +
-    '<button type="button" class="btn btn-sm btn-outline-danger" data-a="quita">Quitar</button></div></div>').join('');
-}
+if (!st || !Array.isArray(st.escenas) || !st.escenas.length) st = estadoDesde(EJEMPLOS[0]); else normaliza(st);
+let sel = 0, tAct = 0, pps = 9, panel = 'proyecto', pesta = 'clip', jugando = false, vel = 1, exportando = null, grabando = null;
 const COLS = ['#1c7ed6', '#2b8a3e', '#e8590c', '#7048e8', '#c2255c', '#0e7490', '#a8327a', '#5c940d', '#1864ab', '#d9480f'];
 const colorEsc = i => COLS[i % COLS.length];
-
-let pesta = 'prompts', tSalida = null;
-function salidaDiferida() { clearTimeout(tSalida); tSalida = setTimeout(pintaSalida, 160); guardar(); }
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch (e) { /* sin espacio */ } }
 
+/* ---------- Archivos en el equipo (IndexedDB) ---------- */
+const URLS = {}, ELEM = {};
+const idb = {
+  db: null,
+  abrir() { if (this.db) return Promise.resolve(this.db); return new Promise((ok, mal) => { if (!window.indexedDB) return mal(new Error('sin IndexedDB'));
+    const r = indexedDB.open('aula-video-medios', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => mal(r.error); }); },
+  op(modo, f) { return this.abrir().then(db => new Promise((ok, mal) => { const tx = db.transaction('m', modo), q = f(tx.objectStore('m')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => mal(tx.error); })); },
+  put(id, b) { return this.op('readwrite', s => s.put(b, id)).catch(() => null); },
+  get(id) { return this.op('readonly', s => s.get(id)).catch(() => null); },
+  del(id) { return this.op('readwrite', s => s.delete(id)).catch(() => null); }
+};
+if (!Array.isArray(st.medios)) st.medios = [];
+const idNuevo = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function urlDe(id) { return URLS[id] || ''; }
+function restaurarMedios() {
+  const ids = st.medios.map(m => m.id).concat(st.vozArchivo ? [st.vozArchivo.id] : [], st.musicaArchivo ? [st.musicaArchivo.id] : []);
+  return Promise.all(ids.map(id => idb.get(id).then(b => { if (b) URLS[id] = URL.createObjectURL(b); }))).then(() => { pintaTodo(); });
+}
+function leerDuracion(url, tipo) {
+  return new Promise(ok => { if (tipo === 'imagen') { const im = new Image(); im.onload = () => ok({ dur: 0, w: im.naturalWidth, h: im.naturalHeight }); im.onerror = () => ok({ dur: 0 }); im.src = url; return; }
+    const m = document.createElement(tipo === 'audio' ? 'audio' : 'video'); m.preload = 'metadata'; m.muted = true;
+    m.onloadedmetadata = () => ok({ dur: isFinite(m.duration) ? m.duration : 0, w: m.videoWidth, h: m.videoHeight }); m.onerror = () => ok({ dur: 0 }); m.src = url; });
+}
+function agregarArchivo(file) {
+  const tipo = /^image\//.test(file.type) ? 'imagen' : /^audio\//.test(file.type) ? 'audio' : /^video\//.test(file.type) ? 'video' : '';
+  if (!tipo) return Promise.resolve(null);
+  const id = idNuevo(); URLS[id] = URL.createObjectURL(file);
+  return leerDuracion(URLS[id], tipo).then(info => { idb.put(id, file); return { id, nombre: file.name, tipo, dur: +(info.dur || 0).toFixed(2), w: info.w || 0, h: info.h || 0 }; });
+}
+
+/* ---------- Elementos de medios para el visor ---------- */
+function elem(id, tipo) {
+  if (ELEM[id]) return ELEM[id];
+  const m = document.createElement(tipo === 'imagen' ? 'img' : tipo === 'audio' ? 'audio' : 'video');
+  if (tipo !== 'imagen') { m.preload = 'auto'; m.playsInline = true; m.crossOrigin = 'anonymous'; m.addEventListener('seeked', () => { if (!jugando) dibuja(tAct); }); }
+  else m.addEventListener('load', () => dibuja(tAct));
+  m.src = urlDe(id); ELEM[id] = m; return m;
+}
+
+/* ---------- Tiempo ---------- */
+function escenaEn(t) { const T = tiempos(st); let i = T.findIndex(x => t < x.t1); if (i < 0) i = T.length - 1; return { i, T, lt: t - T[i].t0 }; }
+function fijaMedia(e) { if (!e.media) return; const m = st.medios.find(x => x.id === e.media.id); const dur = m ? m.dur : 0;
+  if (e.media.tipo === 'video') { e.inicio = Math.max(0, Math.min(+e.inicio || 0, dur ? dur - 0.5 : 9999)); e.fin = Math.max(e.inicio + 0.5, Math.min(+e.fin || dur || e.inicio + 5, dur || 9999));
+    e.duracion = +(e.fin - e.inicio).toFixed(2); } }
+
+/* ---------- Construcción del editor ---------- */
+const opts = (obj, selv, nom) => Object.keys(obj).map(k => '<option value="' + k + '"' + (k === selv ? ' selected' : '') + '>' + esc(nom ? nom(obj[k], k) : obj[k]) + '</option>').join('');
+const camOpts = (tabla, selv) => Object.keys(tabla).map(k => '<option value="' + k + '"' + (k === selv ? ' selected' : '') + '>' + esc(tabla[k][0]) + '</option>').join('');
+const ESTILO_NOM = { pizarra: 'Pizarra blanca a mano', plano2d: 'Animación 2D plana', papel: 'Papel recortado', juguete: '3D suave tipo juguete', pantalla: 'Pantalla o código', realista: 'Realista en el salón' };
+const PANELES = [['proyecto', '🎬', 'Proyecto'], ['narrativa', '🧭', 'Narrativa'], ['estilo', '🎨', 'Estilo'], ['audio', '🔊', 'Audio'], ['medios', '🗂️', 'Medios'], ['exportar', '⬇️', 'Exportar']];
+const tipoExport = () => { if (!window.MediaRecorder) return ''; const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  return c.find(x => { try { return MediaRecorder.isTypeSupported(x); } catch (e) { return false; } }) || ''; };
+
+raiz.innerHTML =
+'<div class="ed-bar">' +
+  '<select class="form-select form-select-sm" id="ed-ejemplo" aria-label="Cargar un ejemplo"><option value="">📂 Abrir un ejemplo…</option>' + EJEMPLOS.map(e => '<option value="' + e.id + '">' + esc(e.nombre) + '</option>').join('') + '</select>' +
+  '<button type="button" class="btn btn-sm btn-outline-secondary" id="ed-nuevo">Nuevo</button>' +
+  '<span class="ed-seg" role="group" aria-label="Formato"><button type="button" data-fmt="9:16">▯ 9:16</button><button type="button" data-fmt="16:9">▭ 16:9</button></span>' +
+  '<select class="form-select form-select-sm" id="ed-herr" aria-label="Herramienta de video para los prompts">' + opts(HERRAMIENTAS, st.herramienta, h => '✍️ Prompts para ' + h.nombre) + '</select>' +
+  '<span class="ms-auto d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-md">Guion .md</button><button type="button" class="btn btn-sm btn-primary" id="ed-exp-top">⏺ Exportar video</button></span>' +
+'</div>' +
+'<div class="ed-grid">' +
+  '<aside class="ed-tools" aria-label="Herramientas"><div class="ed-rail" role="tablist">' + PANELES.map(p => '<button type="button" role="tab" data-panel="' + p[0] + '" title="' + p[2] + '"><span>' + p[1] + '</span><small>' + p[2] + '</small></button>').join('') + '</div><div class="ed-panel" id="ed-panel"></div></aside>' +
+  '<section class="ed-visor" aria-label="Visor"><div class="ed-lienzo-w" id="ed-lienzo-w"><canvas id="ed-lienzo" width="720" height="1280" aria-label="Vista previa del video"></canvas></div>' +
+    '<div class="ed-ctrl"><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-ini" aria-label="Al inicio">⏮</button><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-ant" aria-label="Escena anterior">◀</button>' +
+    '<button type="button" class="btn btn-sm btn-primary" id="ed-play" aria-label="Reproducir">▶</button><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-sig" aria-label="Escena siguiente">▶▶</button>' +
+    '<span class="mono small" id="ed-tiempo">00:00 / 00:00</span><select class="form-select form-select-sm" id="ed-vel" aria-label="Velocidad" style="width:auto"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section>' +
+  '<aside class="ed-props" aria-label="Propiedades del clip"><div id="ed-props"></div></aside>' +
+'</div>' +
+'<div class="ed-tl"><div class="ed-tl-bar"><button type="button" class="btn btn-sm btn-primary" id="ed-mas">+ Escena</button><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-dividir">✂ Dividir en el cursor</button>' +
+  '<button type="button" class="btn btn-sm btn-outline-secondary" id="ed-dup">Duplicar</button><button type="button" class="btn btn-sm btn-outline-danger" id="ed-quita">Quitar</button>' +
+  '<span class="ms-auto d-flex gap-1 align-items-center"><span class="small text-secondary mono" id="ed-total"></span><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-zm" aria-label="Alejar la línea de tiempo">−</button><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-zp" aria-label="Acercar la línea de tiempo">+</button></span></div>' +
+  '<div class="ed-tl-scroll" id="ed-tl-scroll"><div class="ed-tl-in" id="ed-tl"></div></div></div>' +
+'<div class="ed-out"><div class="ed-out-izq"><div class="ve-caja"><div class="d-flex justify-content-between"><b class="small">Qué tan completo está</b><b class="small" id="ve-med-pct"></b></div><div class="ve-med"><i id="ve-med-barra"></i></div><ul id="ve-med-lista"></ul></div>' +
+  '<div class="ve-caja"><b class="small d-block mb-1">Revisión antes de generar</b><ul id="ve-avisos"></ul></div></div>' +
+  '<div class="ve-caja ed-out-der"><div class="ve-tabs" id="ve-tabs" role="tablist">' +
+  [['clip', 'Prompt del clip'], ['todos', 'Todos los prompts'], ['voz', 'Voz y subtítulos'], ['edicion', 'Lista de edición'], ['maestro', 'Prompt maestro']].map((x, k) => '<button type="button" data-p="' + x[0] + '" role="tab"' + (k ? '' : ' class="active"') + '>' + x[1] + '</button>').join('') +
+  '</div><div id="ve-salida" aria-live="polite"></div></div></div>';
+
+const lienzo = $('#ed-lienzo'), ctx = lienzo.getContext ? lienzo.getContext('2d') : null;
+
+/* ---------- Paneles de herramientas ---------- */
+function pintaPanel() {
+  document.querySelectorAll('.ed-rail [data-panel]').forEach(b => { b.classList.toggle('on', b.dataset.panel === panel); b.setAttribute('aria-selected', b.dataset.panel === panel); });
+  let h = '';
+  if (panel === 'proyecto') h = '<h3>Proyecto</h3>' + campo('Materia', '<input class="form-control form-control-sm" data-g="materia">') + campo('Tema', '<input class="form-control form-control-sm" data-g="tema">') +
+    campo('Aprendizaje', '<textarea rows="3" class="form-control form-control-sm" data-g="aprendizaje"></textarea>') + campo('Versión', '<input class="form-control form-control-sm" data-g="version" style="max-width:100px">');
+  else if (panel === 'narrativa') h = '<h3>Diseño narrativo</h3>' + campo('Tipo de video', '<select class="form-select form-select-sm" data-g="tipo">' + opts(TIPOS, st.tipo, t => t.nombre) + '</select>') +
+    '<p class="small text-secondary mt-1">' + esc((TIPOS[st.tipo] || TIPOS.pizarra).desc) + '</p><button type="button" class="btn btn-sm btn-outline-secondary" id="ed-estr">Usar la estructura de este tipo</button>' +
+    '<p class="small text-secondary mt-2 mb-0">Estructura: ' + esc((TIPOS[st.tipo] || TIPOS.pizarra).beats.join(' → ')) + '.</p>';
+  else if (panel === 'estilo') h = '<h3>Estilo</h3>' + campo('Estilo visual', '<select class="form-select form-select-sm" data-g="estilo">' + opts(ESTILOS, st.estilo, (v, k) => ESTILO_NOM[k]) + '</select>') +
+    '<div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="ed-blanco"' + (st.fondoBlanco ? ' checked' : '') + '><label class="form-check-label small" for="ed-blanco">Fondo blanco</label></div>' +
+    campo('Paleta', '<select class="form-select form-select-sm" data-g="paleta">' + opts(PALETAS, st.paleta, p => p.nombre) + '</select>') +
+    '<div id="ed-colores">' + st.colores.map((c, i) => '<div class="ve-color"><input type="color" value="' + esc(c[1]) + '" data-ci="' + i + '" aria-label="Color ' + (i + 1) + '"><input class="form-control form-control-sm" value="' + esc(c[0]) + '" data-cn="' + i + '" aria-label="Qué representa el color ' + (i + 1) + '"><button type="button" class="btn btn-sm btn-outline-secondary" data-cq="' + i + '" aria-label="Quitar color">×</button></div>').join('') + '</div>' +
+    (st.colores.length < 8 ? '<button type="button" class="btn btn-sm btn-outline-secondary mt-1" id="ed-color-mas">+ color</button>' : '') +
+    campo('Personaje (se repite igual en cada clip)', '<textarea rows="2" class="form-control form-control-sm" data-g="personaje" placeholder="Sofía, 16 años, cabello negro recogido, sudadera azul marino"></textarea>') +
+    '<div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="ed-ingles"' + (st.ingles ? ' checked' : '') + '><label class="form-check-label small" for="ed-ingles">Términos de cámara también en inglés</label></div>';
+  else if (panel === 'audio') h = '<h3>Audio</h3>' +
+    campo('Narración en los prompts', '<select class="form-select form-select-sm" data-g="voz"><option value="propia">La grabo yo (recomendado)</option><option value="ia">Que la genere la IA</option><option value="ninguna">Sin narración</option></select>') +
+    campo('Tono', '<select class="form-select form-select-sm" data-g="tono">' + opts(TONOS, st.tono, (v, k) => k.charAt(0).toUpperCase() + k.slice(1)) + '</select>') +
+    campo('Música en los prompts', '<select class="form-select form-select-sm" data-g="musica"><option value="suave">Instrumental suave</option><option value="ninguna">Solo ambiente</option></select>') +
+    '<hr><b class="small">Tu voz</b><p class="small text-secondary mb-1">Graba desde el cursor mientras corre el video, o carga un audio. Con audífonos no se cuela el sonido.</p>' +
+    '<div class="d-flex flex-wrap gap-1"><button type="button" class="btn btn-sm ' + (grabando ? 'btn-danger' : 'btn-outline-danger') + '" id="ed-grabar">' + (grabando ? '■ Detener grabación' : '🎙️ Grabar desde el cursor') + '</button>' +
+    '<label class="btn btn-sm btn-outline-secondary mb-0">Cargar audio<input type="file" accept="audio/*" id="ed-voz-arch" hidden></label></div>' +
+    (st.vozArchivo ? '<p class="small mt-1 mb-0">🎙️ ' + esc(st.vozArchivo.nombre) + ' · ' + st.vozArchivo.dur.toFixed(1) + ' s desde ' + mmss(st.vozArchivo.offset || 0) + (urlDe(st.vozArchivo.id) ? '' : ' <b class="text-danger">(falta el archivo en este equipo)</b>') + ' <button type="button" class="btn btn-sm btn-outline-secondary" id="ed-voz-quita">Quitar</button></p>' : '') +
+    rango('Volumen de tu voz', 'volVoz') +
+    '<hr><b class="small">Música</b><div class="d-flex flex-wrap gap-1 mt-1"><label class="btn btn-sm btn-outline-secondary mb-0">Cargar música<input type="file" accept="audio/*" id="ed-mus-arch" hidden></label>' +
+    (st.musicaArchivo ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="ed-mus-quita">Quitar «' + esc(st.musicaArchivo.nombre) + '»</button>' : '') + '</div>' + rango('Volumen de la música', 'volMusica') + rango('Volumen de los clips', 'volVideo');
+  else if (panel === 'medios') h = '<h3>Medios</h3><p class="small text-secondary mb-1">Videos e imágenes de tu equipo. Se quedan guardados solo en este navegador.</p>' +
+    '<label class="btn btn-sm btn-primary mb-2">+ Cargar videos o imágenes<input type="file" accept="video/*,image/*" multiple id="ed-medios-arch" hidden></label>' +
+    (st.medios.filter(m => m.tipo !== 'audio').map(m => '<div class="ed-medio"><span>' + (m.tipo === 'video' ? '🎞️' : '🖼️') + '</span><div><b>' + esc(m.nombre) + '</b><small>' + (m.tipo === 'video' ? m.dur.toFixed(1) + ' s · ' : '') + (m.w ? m.w + '×' + m.h : '') + (urlDe(m.id) ? '' : ' · falta el archivo') + '</small>' +
+      '<span class="d-flex flex-wrap gap-1 mt-1"><button type="button" class="btn btn-sm btn-outline-secondary" data-mput="' + m.id + '">En la escena ' + (sel + 1) + '</button><button type="button" class="btn btn-sm btn-outline-secondary" data-mnew="' + m.id + '">Escena nueva</button><button type="button" class="btn btn-sm btn-outline-danger" data-mdel="' + m.id + '" aria-label="Quitar ' + esc(m.nombre) + '">×</button></span></div></div>').join('') || '<p class="small text-secondary">Aún no cargas archivos. Sin archivos, el editor arma un guion animado con tus escenas.</p>');
+  else if (panel === 'exportar') { const tp = tipoExport();
+    h = '<h3>Exportar</h3>' + (tp ? '<p class="small text-secondary mb-1">Tu navegador exporta en <b>' + (tp.indexOf('mp4') >= 0 ? 'MP4' : 'WebM') + '</b>. La exportación corre en tiempo real: un video de ' + mmss(total(st)) + ' tarda eso en grabarse. Deja esta pestaña al frente.</p>' : '<p class="small text-danger">Este navegador no puede grabar video (MediaRecorder). Usa Chrome, Edge, Firefox o Safari recientes.</p>') +
+    campo('Calidad', '<select class="form-select form-select-sm" id="ed-cal"><option value="720"' + (st.exp.calidad === '720' ? ' selected' : '') + '>720p (rápido, ligero)</option><option value="1080"' + (st.exp.calidad === '1080' ? ' selected' : '') + '>1080p</option></select>') +
+    '<div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="ed-exp-sub"' + (st.exp.subtitulos ? ' checked' : '') + '><label class="form-check-label small" for="ed-exp-sub">Subtítulos dentro del video</label></div>' +
+    '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ed-exp-tx"' + (st.exp.textos ? ' checked' : '') + '><label class="form-check-label small" for="ed-exp-tx">Textos y fórmulas de cada escena</label></div>' +
+    '<button type="button" class="btn btn-sm btn-primary mt-2" id="ed-exp"' + (tp ? '' : ' disabled') + '>' + (exportando ? '■ Detener' : '⏺ Exportar video') + '</button>' +
+    '<div class="ve-med mt-2"><i id="ed-exp-barra"></i></div><p class="small text-secondary mt-1 mb-0" id="ed-exp-msg"></p>' +
+    '<p class="small text-secondary mt-2 mb-0">También puedes descargar los subtítulos (.srt) en la pestaña «Voz y subtítulos» para tu editor.</p>'; }
+  $('#ed-panel').innerHTML = h;
+  document.querySelectorAll('#ed-panel [data-g]').forEach(el => { el.value = st[el.dataset.g] == null ? '' : st[el.dataset.g]; });
+}
+function campo(et, ctl) { return '<label class="ed-campo"><span>' + et + '</span>' + ctl + '</label>'; }
+function rango(et, k) { return '<label class="ed-campo"><span>' + et + ' · <b data-rv="' + k + '">' + Math.round(st[k] * 100) + ' %</b></span><input type="range" class="form-range" min="0" max="1" step="0.05" value="' + st[k] + '" data-vol="' + k + '"></label>'; }
+
+/* ---------- Propiedades del clip ---------- */
+function pintaProps() {
+  sel = Math.max(0, Math.min(sel, st.escenas.length - 1));
+  const e = st.escenas[sel], T = tiempos(st), m = e.media ? st.medios.find(x => x.id === e.media.id) : null;
+  const w = palabras(e.narracion), seg = Math.ceil(w / 2.5);
+  let h = '<div class="ed-props-cab"><span class="ve-num" style="background:' + colorEsc(sel) + '">' + (sel + 1) + '</span><input class="form-control form-control-sm fw-bold" data-f="titulo" value="' + esc(e.titulo) + '" aria-label="Título de la escena">' +
+    '<span class="mono small text-secondary">' + mmss(T[sel].t0) + '–' + mmss(T[sel].t1) + '</span></div>';
+  if (e.media) {
+    h += '<div class="ed-clipinfo">' + (e.media.tipo === 'video' ? '🎞️' : '🖼️') + ' <b>' + esc(e.media.nombre) + '</b>' + (urlDe(e.media.id) ? '' : ' <span class="text-danger">falta el archivo</span>') + ' <button type="button" class="btn btn-sm btn-outline-secondary" data-pa="sinmedio">Quitar</button></div>';
+    if (e.media.tipo === 'video' && m) h += '<div class="ed-rec"><b class="small">✂ Recorte</b><div class="ve-grid2">' +
+      '<label>Inicio (s)<input type="number" step="0.1" min="0" max="' + m.dur + '" class="form-control form-control-sm" data-f="inicio" value="' + (+e.inicio).toFixed(1) + '"></label>' +
+      '<label>Fin (s)<input type="number" step="0.1" min="0" max="' + m.dur + '" class="form-control form-control-sm" data-f="fin" value="' + (+e.fin).toFixed(1) + '"></label></div>' +
+      '<div class="ed-recbar" aria-hidden="true"><i style="left:' + (100 * e.inicio / m.dur) + '%;width:' + (100 * (e.fin - e.inicio) / m.dur) + '%"></i></div>' +
+      '<div class="d-flex gap-1 mt-1"><button type="button" class="btn btn-sm btn-outline-secondary" data-pa="inicio-aqui">Inicio en el cursor</button><button type="button" class="btn btn-sm btn-outline-secondary" data-pa="fin-aqui">Fin en el cursor</button></div>' +
+      '<div class="form-check form-switch mt-1"><input class="form-check-input" type="checkbox" data-f="silencio" id="ed-sil"' + (e.silencio ? ' checked' : '') + '><label class="form-check-label small" for="ed-sil">Silenciar el audio del clip</label></div></div>';
+    h += '<div class="ve-grid2"><label>Encuadre<select class="form-select form-select-sm" data-f="encuadre"><option value="llenar"' + (e.encuadre === 'llenar' ? ' selected' : '') + '>Llenar (recorta orillas)</option><option value="ajustar"' + (e.encuadre === 'ajustar' ? ' selected' : '') + '>Ajustar (bordes blancos)</option></select></label></div>';
+  }
+  h += '<div class="ve-grid3"><label>Segundos<input type="number" min="1" max="120" step="0.5" class="form-control form-control-sm" data-f="duracion" value="' + e.duracion + '"' + (e.media && e.media.tipo === 'video' ? ' disabled title="La marca el recorte"' : '') + '></label>' +
+    '<label>Plano<select class="form-select form-select-sm" data-f="plano">' + camOpts(PLANOS, e.plano) + '</select></label>' +
+    '<label>Cámara<select class="form-select form-select-sm" data-f="mov">' + camOpts(MOVS, e.mov) + '</select></label></div>' +
+    '<label class="ed-campo"><span>Transición de entrada</span><select class="form-select form-select-sm" data-f="transicion">' + opts(TRANSICIONES, e.transicion) + '</select></label>' +
+    '<label class="ed-campo"><span>Qué se ve (una acción)</span><textarea rows="3" class="form-control form-control-sm" data-f="accion">' + esc(e.accion) + '</textarea></label>' +
+    '<label class="ed-campo"><span>Narración · <b id="ed-nar-c" class="' + (seg > T[sel].d + 0.5 ? 'text-danger' : '') + '">' + w + ' palabras, unos ' + seg + ' s de ' + Math.round(T[sel].d) + '</b></span><textarea rows="3" class="form-control form-control-sm" data-f="narracion">' + esc(e.narracion) + '</textarea></label>' +
+    '<div class="ve-grid2"><label>Texto o fórmula <span id="ed-tx-c" class="small"></span><input class="form-control form-control-sm" data-f="texto" value="' + esc(e.texto) + '"></label>' +
+    '<label>Posición<select class="form-select form-select-sm" data-f="textoPos">' + opts(POSICIONES, e.textoPos, (v, k) => k.charAt(0).toUpperCase() + k.slice(1)) + '</select></label></div>' +
+    '<label class="ed-campo"><span>Sonido o efecto</span><input class="form-control form-control-sm" data-f="sfx" value="' + esc(e.sfx) + '" placeholder="el marcador rechina suave en la pizarra"></label>' +
+    '<div class="d-flex flex-wrap gap-1 mt-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-pa="izq"' + (sel ? '' : ' disabled') + '>← Mover</button><button type="button" class="btn btn-sm btn-outline-secondary" data-pa="der"' + (sel < st.escenas.length - 1 ? '' : ' disabled') + '>Mover →</button></div>';
+  $('#ed-props').innerHTML = h; contadorTexto();
+}
+function contadorTexto() { const e = st.escenas[sel], el = $('#ed-tx-c'); if (!el) return; const lim = LIMITE_TEXTO[st.formato] || 36, n = (e.texto || '').length;
+  el.textContent = n ? '· ' + n + '/' + lim : ''; el.className = 'small ' + (n > lim ? 'text-danger fw-bold' : 'text-secondary'); }
+
+/* ---------- Línea de tiempo ---------- */
+const ETQ = 96;
+function pintaLinea() {
+  const T = tiempos(st), tot = total(st), W = ETQ + Math.max(tot * pps + 40, 300), h = HERRAMIENTAS[st.herramienta];
+  let r = '<div class="tl-regla" id="tl-regla" style="width:' + W + 'px"><span class="tl-et"></span>';
+  const paso = pps >= 14 ? 1 : pps >= 7 ? 5 : 10;
+  for (let s = 0; s <= tot + 0.01; s += paso) r += '<i style="left:' + (ETQ + s * pps) + 'px" class="' + (s % (paso * 2) === 0 || paso >= 5 ? 'may' : '') + '">' + (s % (paso >= 5 ? paso : 5) === 0 ? mmss(s) : '') + '</i>';
+  r += '</div>';
+  const pista = (cls, et, cont) => '<div class="tl-pista ' + cls + '" style="width:' + W + 'px"><span class="tl-et">' + et + '</span>' + cont + '</div>';
+  const blq = (i, cls, txt, extra, tit) => '<button type="button" class="tl-b ' + cls + (i === sel ? ' sel' : '') + '" data-s="' + i + '" style="left:' + (ETQ + T[i].t0 * pps) + 'px;width:' + Math.max(6, T[i].d * pps - 2) + 'px;' + (extra || '') + '" title="' + esc(tit || txt) + '">' + txt + '</button>';
+  const vid = st.escenas.map((e, i) => blq(i, 'tl-v', '<b>' + (i + 1) + '</b> ' + (e.media ? (e.media.tipo === 'video' ? '🎞️ ' : '🖼️ ') : '') + esc(e.titulo), 'background:' + colorEsc(i), (i + 1) + '. ' + e.titulo + ' · ' + mmss(T[i].t0) + '–' + mmss(T[i].t1)).replace('</button>', '<span class="tl-asa" data-asa="' + i + '" aria-hidden="true"></span></button>')).join('');
+  const trn = st.escenas.map((e, i) => e.transicion !== 'corte' ? '<span class="tl-tr" style="left:' + (ETQ + T[i].t0 * pps - 7) + 'px" title="' + esc(TRANSICIONES[e.transicion]) + '">' + ({ fundido: '◐', disolver: '◑', barrido: '⇢', zoom: '⤢' }[e.transicion]) + '</span>' : '').join('');
+  const lim = LIMITE_TEXTO[st.formato] || 36;
+  const txt = st.escenas.map((e, i) => e.texto ? blq(i, 'tl-t' + (e.texto.length > lim ? ' mal' : ''), esc(e.texto)) : '').join('');
+  const nar = st.escenas.map((e, i) => e.narracion ? blq(i, 'tl-n' + (palabras(e.narracion) / T[i].d > 2.7 ? ' mal' : ''), '🗣️ ' + esc(e.narracion)) : '').join('');
+  const sfx = st.escenas.map((e, i) => e.sfx ? blq(i, 'tl-s', '🔔 ' + esc(e.sfx)) : '').join('');
+  const voz = st.vozArchivo ? '<span class="tl-b tl-a" style="left:' + (ETQ + (st.vozArchivo.offset || 0) * pps) + 'px;width:' + Math.max(6, st.vozArchivo.dur * pps) + 'px">🎙️ ' + esc(st.vozArchivo.nombre) + '</span>' : '';
+  const mus = '<span class="tl-b tl-m" style="left:' + ETQ + 'px;width:' + Math.max(6, tot * pps - 2) + 'px">🎵 ' + esc(st.musicaArchivo ? st.musicaArchivo.nombre : (st.musica === 'ninguna' ? 'Solo ambiente' : 'Instrumental suave (en el prompt)')) + '</span>';
+  let clips = '';
+  if (h && h.tipo === 'clips') planClips(st, st.herramienta).forEach(c => { clips += '<span class="tl-b tl-c" style="left:' + (ETQ + c.t0 * pps) + 'px;width:' + Math.max(6, c.d * pps - 2) + 'px" title="Clip ' + c.n + ' · ' + c.op + ' s">' + c.n + '</span>'; });
+  $('#ed-tl').style.width = W + 'px';
+  $('#ed-tl').innerHTML = r + pista('', '🎞️ Video', vid + trn) + pista('', '🔤 Texto', txt) + pista('', '🗣️ Guion', nar) + pista('', '🎙️ Tu voz', voz) + pista('', '🔔 Sonido', sfx) + pista('', '🎵 Música', mus) +
+    (clips ? pista('', '✍️ Clips IA', clips) : '') + '<div class="tl-cab" id="tl-cab" style="left:' + (ETQ + tAct * pps) + 'px"></div>';
+  $('#ed-total').textContent = mmss(tot) + ' · ' + st.escenas.length + ' escenas' + (clips ? ' · ' + planClips(st, st.herramienta).length + ' clips de ' + h.nombre.split(' (')[0] : '');
+}
+function mueveCabeza() { const c = $('#tl-cab'); if (c) c.style.left = (ETQ + tAct * pps) + 'px';
+  $('#ed-tiempo').textContent = mmss(tAct) + ' / ' + mmss(total(st)); }
+
+/* ---------- Visor (lienzo): guion animado o tus clips ---------- */
+function ajusteLienzo() { const v = st.formato === '9:16', q = exportando ? (st.exp.calidad === '1080' ? 1080 : 720) : 540;
+  const w = v ? q : Math.round(q * 16 / 9), hh = v ? Math.round(q * 16 / 9) : q;
+  if (lienzo.width !== w || lienzo.height !== hh) { lienzo.width = w; lienzo.height = hh; }
+  $('#ed-lienzo-w').classList.toggle('vert', v); }
+function envolver(c, texto, maxW) { const w = String(texto || '').split(/\s+/), L = []; let lin = '';
+  w.forEach(p => { const pr = lin ? lin + ' ' + p : p; if (c.measureText(pr).width > maxW && lin) { L.push(lin); lin = p; } else lin = pr; }); if (lin) L.push(lin); return L; }
+function caja(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+function movCam(e, p) { // transformación de cámara sobre imágenes y guion animado
+  const k = ease(p); switch (e.mov) { case 'acerca': return { s: 1 + 0.12 * k, x: 0, y: 0 }; case 'aleja': return { s: 1.12 - 0.12 * k, x: 0, y: 0 };
+    case 'paneo': case 'lateral': return { s: 1.1, x: (k - 0.5) * -0.08, y: 0 }; case 'grua': return { s: 1.1, x: 0, y: (0.5 - k) * -0.08 }; case 'orbita': return { s: 1.08, x: Math.sin(k * Math.PI) * 0.03, y: 0, r: (k - 0.5) * 0.04 };
+    default: return { s: 1, x: 0, y: 0 }; } }
+function dibuja(t) {
+  if (!ctx) return; ajusteLienzo();
+  const W = lienzo.width, H = lienzo.height, u = Math.min(W, H) / 100, { i, T, lt } = escenaEn(t), e = st.escenas[i], p = T[i].d ? lt / T[i].d : 0;
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  // entrada (transición)
+  const te = reduceMov ? 1 : ease(lt / 0.6);
+  let alfa = 1, dx = 0, zs = 1;
+  if (e.transicion === 'fundido' || e.transicion === 'disolver') alfa = e.transicion === 'fundido' ? te : 0.25 + 0.75 * te;
+  else if (e.transicion === 'barrido') dx = (1 - te) * W;
+  else if (e.transicion === 'zoom') zs = 1.25 - 0.25 * te;
+  ctx.globalAlpha = alfa; ctx.translate(W / 2 + dx, H / 2); ctx.scale(zs, zs); ctx.translate(-W / 2, -H / 2);
+  const m = e.media && urlDe(e.media.id) ? elem(e.media.id, e.media.tipo) : null;
+  if (m && (e.media.tipo === 'imagen' ? m.complete && m.naturalWidth : m.readyState >= 2)) {
+    const mw = m.videoWidth || m.naturalWidth, mh = m.videoHeight || m.naturalHeight, f = e.encuadre === 'ajustar' ? Math.min(W / mw, H / mh) : Math.max(W / mw, H / mh);
+    const cm = e.media.tipo === 'imagen' && !reduceMov ? movCam(e, p) : { s: 1, x: 0, y: 0 };
+    ctx.save(); ctx.translate(W / 2 + cm.x * W, H / 2 + cm.y * H); if (cm.r) ctx.rotate(cm.r); ctx.scale(cm.s, cm.s);
+    ctx.drawImage(m, -mw * f / 2, -mh * f / 2, mw * f, mh * f); ctx.restore();
+  } else dibujaGuion(e, i, p, W, H, u);
+  ctx.restore(); ctx.save();
+  // texto en pantalla
+  if (e.texto && (!exportando || st.exp.textos)) {
+    const fs = (st.formato === '9:16' ? 6.4 : 5.2) * u; ctx.font = '700 ' + fs + 'px "Segoe UI", Roboto, Arial, sans-serif';
+    const L = envolver(ctx, e.texto, W * 0.84), lh = fs * 1.25, bh = L.length * lh + fs * 0.8, bw = Math.min(W * 0.9, Math.max(...L.map(x => ctx.measureText(x).width)) + fs * 1.2);
+    const y = e.textoPos === 'centro' ? (H - bh) / 2 : e.textoPos === 'abajo' ? H * 0.70 - bh : H * 0.08;
+    ctx.globalAlpha = reduceMov ? 1 : ease((lt - 0.4) / 0.5);
+    const mal = e.texto.length > (LIMITE_TEXTO[st.formato] || 36);
+    ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.strokeStyle = !exportando && mal ? '#c92a2a' : (st.colores[0] ? st.colores[0][1] : '#1c7ed6'); ctx.lineWidth = u * 0.6;
+    caja(ctx, (W - bw) / 2, y, bw, bh, u * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; L.forEach((x, k) => ctx.fillText(x, W / 2, y + fs * 0.4 + k * lh));
+  }
+  // subtítulos
+  if (!exportando || st.exp.subtitulos) { const cu = cuesCache().find(c => t >= c.t0 && t < c.t1);
+    if (cu) { const fs = (st.formato === '9:16' ? 4.6 : 3.6) * u; ctx.globalAlpha = 1; ctx.font = '600 ' + fs + 'px "Segoe UI", Roboto, Arial, sans-serif';
+      const L = envolver(ctx, cu.texto, W * 0.86), lh = fs * 1.3, y0 = H * (st.formato === '9:16' ? 0.86 : 0.88) - L.length * lh;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      L.forEach((x, k) => { const w = ctx.measureText(x).width + fs * 0.8; ctx.fillStyle = 'rgba(15,23,42,.82)'; caja(ctx, (W - w) / 2, y0 + k * lh - fs * 0.12, w, lh, fs * 0.25); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(x, W / 2, y0 + k * lh + fs * 0.08); }); } }
+  ctx.restore();
+}
+function dibujaGuion(e, i, p, W, H, u) { // cuadro de guion animado cuando la escena no tiene archivo
+  const cm = reduceMov ? { s: 1, x: 0, y: 0 } : movCam(e, p);
+  ctx.save(); ctx.translate(W / 2 + cm.x * W, H / 2 + cm.y * H); if (cm.r) ctx.rotate(cm.r); ctx.scale(cm.s, cm.s); ctx.translate(-W / 2, -H / 2);
+  const col = st.colores.map(c => c[1]); const bw = W / Math.max(1, col.length);
+  col.forEach((c, k) => { ctx.fillStyle = c; ctx.fillRect(k * bw, 0, bw + 1, u * 1.4); });
+  ctx.fillStyle = colorEsc(i); ctx.font = '800 ' + 4.4 * u + 'px "Segoe UI", Roboto, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  const x0 = W * 0.08; ctx.fillText('Escena ' + (i + 1) + ' · ' + e.titulo, x0, H * 0.24, W * 0.84);
+  ctx.fillStyle = '#475569'; ctx.font = '600 ' + 3 * u + 'px "Segoe UI", Roboto, Arial, sans-serif';
+  ctx.fillText('📷 ' + camara(e.plano, PLANOS) + ' · ' + camara(e.mov, MOVS), x0, H * 0.24 + 6 * u, W * 0.84);
+  ctx.fillStyle = '#1e293b'; ctx.font = '400 ' + 3.6 * u + 'px "Segoe UI", Roboto, Arial, sans-serif';
+  envolver(ctx, e.accion || 'Describe qué se ve en esta escena.', W * 0.84).slice(0, st.formato === '9:16' ? 9 : 5).forEach((x, k) => ctx.fillText(x, x0, H * 0.24 + 12 * u + k * 5 * u));
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = u * 0.4; ctx.setLineDash([u * 1.5, u * 1.2]); ctx.strokeRect(W * 0.05, H * 0.2, W * 0.9, H * 0.52); ctx.setLineDash([]);
+  ctx.restore();
+}
+let _cues = null; const cuesCache = () => _cues || (_cues = cues(st));
+
+/* ---------- Reproducción ---------- */
+let raf = null, tPrev = 0, escActual = -1, AC = null, destGrab = null;
+function audioCtx() { if (AC) return AC; const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); destGrab = AC.createMediaStreamDestination(); return AC; }
+const ganancias = {};
+function conecta(m, id, volK) { const ac = audioCtx(); if (!ac || ganancias[id]) return; try { const src = ac.createMediaElementSource(m), g = ac.createGain(); src.connect(g); g.connect(ac.destination); g.connect(destGrab); ganancias[id] = { g, volK }; } catch (x) { /* ya conectado */ } }
+function volumenes() { Object.keys(ganancias).forEach(id => { const o = ganancias[id]; o.g.gain.value = (st[o.volK] == null ? 1 : st[o.volK]) * (o.mute ? 0 : 1); }); }
+function sincroniza(t, forzar) {
+  const { i, T, lt } = escenaEn(t), e = st.escenas[i];
+  Object.keys(ELEM).forEach(id => { const m = ELEM[id]; if (m.tagName === 'VIDEO' && !(e.media && e.media.id === id && e.media.tipo === 'video')) { try { m.pause(); } catch (x) { /* nada */ } } });
+  if (e.media && e.media.tipo === 'video' && urlDe(e.media.id)) { const m = elem(e.media.id, 'video'); conecta(m, e.media.id, 'volVideo'); if (ganancias[e.media.id]) ganancias[e.media.id].mute = !!e.silencio;
+    const quiero = (+e.inicio || 0) + lt; m.playbackRate = vel;
+    if (forzar || Math.abs(m.currentTime - quiero) > 0.3) { try { m.currentTime = quiero; } catch (x) { /* aún sin datos */ } }
+    if (jugando && m.paused) m.play().catch(() => {}); if (!jugando && !m.paused) m.pause(); }
+  [['vozArchivo', 'volVoz'], ['musicaArchivo', 'volMusica']].forEach(([k, vk]) => { const a = st[k]; if (!a || !urlDe(a.id)) return; const m = elem(a.id, 'audio'); conecta(m, a.id, vk); m.playbackRate = vel;
+    let quiero = t - (a.offset || 0); if (k === 'musicaArchivo' && a.dur) quiero = quiero % a.dur; const dentro = quiero >= 0 && quiero < (a.dur || 1e9) && !(grabando && k === 'vozArchivo');
+    if (dentro && (forzar || Math.abs(m.currentTime - quiero) > 0.3)) { try { m.currentTime = quiero; } catch (x) { /* nada */ } }
+    if (jugando && dentro && m.paused) m.play().catch(() => {}); if ((!jugando || !dentro) && !m.paused) m.pause(); });
+  volumenes(); if (i !== escActual) { escActual = i; if (!exportando) marcaSel(i); }
+}
+function marcaSel(i) { if (i === sel) return; sel = i; document.querySelectorAll('.tl-b[data-s]').forEach(b => b.classList.toggle('sel', +b.dataset.s === i)); pintaProps(); pintaSalida(); }
+function bucle(now) {
+  const dt = Math.min(0.1, (now - tPrev) / 1000); tPrev = now; tAct += dt * vel;
+  const tot = total(st); if (tAct >= tot) { tAct = tot; pausa(); if (exportando) terminaExport(); else if (grabando) paraGrabar(); dibuja(Math.max(0, tot - 0.001)); mueveCabeza(); return; }
+  sincroniza(tAct, false); dibuja(tAct); mueveCabeza();
+  if (exportando) { const b = $('#ed-exp-barra'); if (b) b.style.width = (100 * tAct / tot) + '%'; }
+  raf = requestAnimationFrame(bucle);
+}
+function play() { if (jugando) return; if (tAct >= total(st) - 0.05) tAct = 0; jugando = true; const ac = audioCtx(); if (ac && ac.state === 'suspended') ac.resume();
+  $('#ed-play').textContent = '⏸'; tPrev = performance.now(); sincroniza(tAct, true); raf = requestAnimationFrame(bucle); }
+function pausa() { jugando = false; if (raf) cancelAnimationFrame(raf); raf = null; $('#ed-play').textContent = '▶'; sincroniza(tAct, true); }
+function busca(t) { tAct = Math.max(0, Math.min(t, total(st))); sincroniza(tAct, true); dibuja(tAct); mueveCabeza(); }
+
+/* ---------- Exportar (MediaRecorder) ---------- */
+let rec = null, trozos = [];
+function exporta() {
+  if (exportando) { terminaExport(true); return; }
+  const tipo = tipoExport(); if (!tipo || !lienzo.captureStream) { msgExp('Este navegador no puede grabar el lienzo.'); return; }
+  pausa(); exportando = { tipo }; ajusteLienzo(); busca(0);
+  const ac = audioCtx(); if (ac && ac.state === 'suspended') ac.resume();
+  [st.vozArchivo, st.musicaArchivo].forEach((a, k) => { if (a && urlDe(a.id)) conecta(elem(a.id, 'audio'), a.id, k ? 'volMusica' : 'volVoz'); });
+  st.escenas.forEach(e => { if (e.media && e.media.tipo === 'video' && urlDe(e.media.id)) conecta(elem(e.media.id, 'video'), e.media.id, 'volVideo'); });
+  const flujo = lienzo.captureStream(30); if (destGrab) destGrab.stream.getAudioTracks().forEach(tr => flujo.addTrack(tr));
+  trozos = []; rec = new MediaRecorder(flujo, { mimeType: tipo, videoBitsPerSecond: st.exp.calidad === '1080' ? 8e6 : 4e6 });
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) trozos.push(ev.data); };
+  rec.onstop = () => { const b = new Blob(trozos, { type: tipo.split(';')[0] }); if (exportando && exportando.cancelado) { msgExp('Exportación detenida.'); } else { bajar(nombreArchivo(tipo.indexOf('mp4') >= 0 ? 'mp4' : 'webm'), b); msgExp('Listo: se descargó ' + nombreArchivo(tipo.indexOf('mp4') >= 0 ? 'mp4' : 'webm') + ' (' + (b.size / 1048576).toFixed(1) + ' MB).'); }
+    exportando = null; ajusteLienzo(); dibuja(tAct); pintaPanel(); };
+  rec.start(500); msgExp('Grabando… no cambies de pestaña.'); pintaPanel(); play();
+}
+function terminaExport(cancelar) { if (!exportando) return; if (cancelar) exportando.cancelado = true; pausa(); try { rec && rec.state !== 'inactive' && rec.stop(); } catch (x) { exportando = null; } }
+function msgExp(t) { const m = $('#ed-exp-msg'); if (m) m.textContent = t; }
+
+/* ---------- Grabar tu voz ---------- */
+let recVoz = null;
+function grabaVoz() {
+  if (grabando) { paraGrabar(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { alert('Este navegador no puede grabar audio.'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(mic => {
+    const tp = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(x => MediaRecorder.isTypeSupported(x)) || ''; const partes = [];
+    recVoz = new MediaRecorder(mic, tp ? { mimeType: tp } : undefined); grabando = { t0: tAct, mic };
+    recVoz.ondataavailable = ev => { if (ev.data.size) partes.push(ev.data); };
+    recVoz.onstop = () => { mic.getTracks().forEach(x => x.stop()); const b = new Blob(partes, { type: (tp || 'audio/webm').split(';')[0] }), id = idNuevo(), t0 = grabando ? grabando.t0 : 0;
+      grabando = null; URLS[id] = URL.createObjectURL(b); idb.put(id, b);
+      leerDuracion(URLS[id], 'audio').then(info => { const dur = info.dur || Math.max(0.5, tAct - t0); if (st.vozArchivo) { idb.del(st.vozArchivo.id); delete ELEM[st.vozArchivo.id]; }
+        st.vozArchivo = { id, nombre: 'Voz grabada ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), tipo: 'audio', dur, offset: t0 }; cambio(true); }); };
+    recVoz.start(); pintaPanel(); play();
+  }).catch(() => alert('No se pudo usar el micrófono. Revisa el permiso del navegador.'));
+}
+function paraGrabar() { if (!grabando) return; pausa(); try { recVoz.stop(); } catch (x) { grabando = null; } pintaPanel(); }
+
+/* ---------- Salida: prompts en vivo ---------- */
 function pintaSalida() {
-  const tot = total(st), T = tiempos(st);
-  st.escenas.forEach((e, i) => { const el = $('#ve-t' + i); if (el) el.textContent = mmss(T[i].t0) + '–' + mmss(T[i].t1); });
-  // medidor
-  const m = medidor(st);
-  $('#ve-med-barra').style.width = m.pct + '%'; $('#ve-med-pct').textContent = m.pct + ' %';
+  _cues = null;
+  const m = medidor(st); $('#ve-med-barra').style.width = m.pct + '%'; $('#ve-med-pct').textContent = m.pct + ' %';
   $('#ve-med-lista').innerHTML = m.ch.map(c => '<li class="' + (c[1] ? 'ok' : '') + '">' + (c[1] ? '✓ ' : '○ ') + esc(c[0]) + '</li>').join('');
-  // línea de tiempo
-  $('#ve-linea').innerHTML = st.escenas.map((e, i) => '<button type="button" class="ve-seg" data-s="' + i + '" style="flex:' + T[i].d + ';background:' + colorEsc(i) + '" title="' + esc((i + 1) + '. ' + e.titulo + ' · ' + mmss(T[i].t0) + '–' + mmss(T[i].t1)) + '"><span>' + (i + 1) + '</span></button>').join('');
-  $('#ve-total').textContent = mmss(tot) + ' · ' + st.escenas.length + ' escenas';
-  $('#ve-pant').classList.toggle('vert', st.formato === '9:16');
-  const h = HERRAMIENTAS[st.herramienta] || HERRAMIENTAS.veo;
-  $('#ve-herr-nota').textContent = h.nota;
-  // avisos
-  const av = revisar(st);
-  $('#ve-avisos').innerHTML = av.length ? av.map(a => '<li class="' + a[0] + '">' + esc(a[1]) + '</li>').join('') : '<li class="ok">Todo en orden para generar.</li>';
-  // salida
-  let html = '';
-  if (pesta === 'prompts') {
-    const bl = salida(st);
-    if (h.tipo === 'clips') html += '<p class="small text-secondary mb-2">' + bl.length + ' clips para ' + esc(h.nombre) + '. Genera cada uno, elige la mejor toma y únelos en tu editor. La ficha de estilo se repite en cada clip para que se vean iguales.</p>';
-    html += bl.map((b, k) => bloque(b.cab, b.texto, 'p' + k)).join('');
-  } else if (pesta === 'voz') {
-    html += '<p class="small text-secondary mb-2">Lee este texto para grabar tu voz; las marcas de tiempo dicen cuándo entra cada parte.</p>' + bloque('Texto para grabar la narración', guionVoz(st), 'v');
-    html += bloque('Subtítulos (.srt)', srt(st), 's', true);
-  } else if (pesta === 'edicion') {
-    html += '<p class="small text-secondary mb-2">Agrega estos textos y fórmulas en tu editor (CapCut, Canva, Clipchamp o DaVinci Resolve), no en la IA de video.</p>' + bloque('Textos y fórmulas con su tiempo de entrada', textosEdicion(st), 'x');
-  } else html += bloque('Prompt maestro para revisar el guion con un chatbot', promptMaestro(st), 'm');
+  const av = revisar(st); $('#ve-avisos').innerHTML = av.length ? av.map(a => '<li class="' + a[0] + '">' + esc(a[1]) + '</li>').join('') : '<li class="ok">Todo en orden: nada se amontona y cada escena tiene su tiempo.</li>';
+  const h = HERRAMIENTAS[st.herramienta] || HERRAMIENTAS.veo; let html = '';
+  if (pesta === 'clip') {
+    if (h.tipo === 'clips') { const cl = planClips(st, st.herramienta).filter(c => c.piezas.some(p => p.i === sel));
+      html = '<p class="small text-secondary mb-2">Escena ' + (sel + 1) + ' → ' + cl.length + (cl.length === 1 ? ' clip' : ' clips') + ' de ' + esc(h.nombre) + '. ' + esc(h.nota) + '</p>' + cl.map(c => { const b = promptClip(st, c, st.herramienta, st.ingles); return bloque(b.cab, b.texto, 'c' + c.n); }).join(''); }
+    else html = '<p class="small text-secondary mb-2">' + esc(h.nota) + '</p>' + salida(st).map((b, k) => bloque(b.cab, b.texto, 'a' + k)).join('');
+  } else if (pesta === 'todos') { const bl = salida(st); html = '<p class="small text-secondary mb-2">' + bl.length + (bl.length === 1 ? ' bloque' : ' bloques') + ' para ' + esc(h.nombre) + '. La ficha de estilo se repite en cada clip para que las tomas combinen.</p>' + bl.map((b, k) => bloque(b.cab, b.texto, 'p' + k)).join(''); }
+  else if (pesta === 'voz') html = bloque('Texto para grabar la narración', guionVoz(st), 'v') + bloque('Subtítulos (.srt)', srt(st), 's', true);
+  else if (pesta === 'edicion') html = '<p class="small text-secondary mb-2">Decisiones de edición por escena: transición, texto, sonido y recorte. Sirve si terminas el video en otro editor.</p>' + bloque('Lista de edición', textosEdicion(st), 'x');
+  else html = bloque('Prompt maestro para revisar el guion con un chatbot', promptMaestro(st), 'm');
   $('#ve-salida').innerHTML = html;
 }
 function bloque(cab, texto, id, srtBtn) {
-  return '<div class="ve-bloque"><div class="ve-bloque-cab"><b>' + esc(cab) + '</b><span class="d-flex gap-1">' +
-    (srtBtn ? '<button type="button" class="btn btn-sm btn-outline-secondary" data-bajar="srt">Descargar .srt</button>' : '') +
+  return '<div class="ve-bloque"><div class="ve-bloque-cab"><b>' + esc(cab) + '</b><span class="d-flex gap-1">' + (srtBtn ? '<button type="button" class="btn btn-sm btn-outline-secondary" data-bajar="srt">Descargar .srt</button>' : '') +
     '<button type="button" class="btn btn-sm btn-primary" data-copiar="' + id + '">Copiar</button></span></div><pre class="ve-pre" id="ve-o-' + id + '">' + esc(texto) + '</pre></div>';
 }
-function copiar(texto, btn) {
-  const listo = () => { const o = btn.textContent; btn.textContent = '¡Copiado!'; setTimeout(() => { btn.textContent = o; }, 1400); };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, () => viejo());
-  else viejo();
-  function viejo() { const t = document.createElement('textarea'); t.value = texto; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); listo(); } catch (e) { /* nada */ } t.remove(); }
-}
-function bajar(nombre, texto, tipo) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo || 'text/plain;charset=utf-8' }));
-  a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
+function copiar(texto, btn) { const listo = () => { const o = btn.textContent; btn.textContent = '¡Copiado!'; setTimeout(() => { btn.textContent = o; }, 1400); };
+  const viejo = () => { const t = document.createElement('textarea'); t.value = texto; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); listo(); } catch (e) { /* nada */ } t.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(listo, viejo); else viejo(); }
+function bajar(nombre, datos, tipo) { const b = datos instanceof Blob ? datos : new Blob([datos], { type: tipo || 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+  a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 const nombreArchivo = ext => 'video-' + slug(st.tema) + ' v' + (st.version || '1.0') + '.' + ext;
 
-/* Reproducción del guion (vista previa de tiempos) */
-let rep = null;
-function reproducir() {
-  if (rep) { detener(); return; }
-  const T = tiempos(st), tot = total(st), rapido = +$('#ve-vel').value || 1, t0 = performance.now();
-  $('#ve-play').textContent = '■ Detener';
-  const paso = () => {
-    const t = (performance.now() - t0) / 1000 * rapido;
-    if (t >= tot) { detener(); return; }
-    const i = T.findIndex(x => t < x.t1);
-    $('#ve-cabeza').style.left = (100 * t / tot) + '%';
-    const e = st.escenas[i];
-    $('#ve-pant').innerHTML = '<div class="ve-pant-t mono">' + mmss(t) + ' · escena ' + (i + 1) + '</div><div class="ve-pant-tit" style="color:' + colorEsc(i) + '">' + esc(e.titulo) + '</div>' +
-      '<div class="ve-pant-acc">' + esc(e.accion || '—') + '</div>' + (e.texto ? '<div class="ve-pant-tx">' + esc(e.texto) + '</div>' : '') + '<div class="ve-pant-nar">«' + esc(e.narracion || '…') + '»</div>';
-    document.querySelectorAll('.ve-seg').forEach((s, k) => s.classList.toggle('on', k === i));
-    rep = requestAnimationFrame(paso);
-  };
-  rep = requestAnimationFrame(paso);
-}
-function detener() { if (rep) cancelAnimationFrame(rep); rep = null; $('#ve-play').textContent = '▶ Reproducir el guion'; $('#ve-cabeza').style.left = '0';
-  document.querySelectorAll('.ve-seg').forEach(s => s.classList.remove('on')); }
+/* ---------- Cambios ---------- */
+let tSal = null;
+function cambio(todo) { guardar(); _cues = null; if (todo) { pintaLinea(); pintaProps(); pintaPanel(); } else pintaLinea(); clearTimeout(tSal); tSal = setTimeout(pintaSalida, 140); if (!jugando) dibuja(tAct); mueveCabeza(); }
+function pintaTodo() { document.querySelectorAll('.ed-seg [data-fmt]').forEach(b => b.classList.toggle('on', b.dataset.fmt === st.formato)); $('#ed-herr').value = st.herramienta;
+  pintaPanel(); pintaProps(); pintaLinea(); pintaSalida(); dibuja(tAct); mueveCabeza(); }
+function nuevaEscena(base) { const e = Object.assign({ titulo: 'Escena nueva', duracion: 6, plano: 'medio', mov: 'fija', accion: '', narracion: '', texto: '', transicion: 'corte', sfx: '', textoPos: 'arriba', encuadre: 'llenar' }, base || {}); return e; }
+function ponMedio(i, id) { const m = st.medios.find(x => x.id === id); if (!m) return; const e = st.escenas[i]; e.media = { id: m.id, nombre: m.nombre, tipo: m.tipo };
+  if (m.tipo === 'video') { e.inicio = 0; e.fin = Math.min(m.dur || e.duracion, m.dur ? m.dur : 9999); fijaMedia(e); } }
 
-/* Eventos */
-function enlazar() {
-  const campos = { materia: 'materia', tema: 'tema', aprendizaje: 'aprendizaje', personaje: 'personaje', version: 'version' };
-  Object.keys(campos).forEach(k => $('#ve-' + k).addEventListener('input', ev => { st[campos[k]] = ev.target.value; salidaDiferida(); }));
-  $('#ve-tipo').addEventListener('change', ev => { st.tipo = ev.target.value; $('#ve-tipo-desc').textContent = TIPOS[st.tipo].desc; salidaDiferida(); });
-  $('#ve-tipo-esc').addEventListener('click', () => { if (!confirm('¿Reemplazar tus escenas por la estructura de «' + TIPOS[st.tipo].nombre + '»?')) return;
-    st.escenas = escenasDeTipo(st.tipo, st.tema); pintaEscenas(); salidaDiferida(); });
-  [['estilo', 'estilo'], ['herr', 'herramienta'], ['tono', 'tono'], ['formato', 'formato'], ['voz', 'voz'], ['musica', 'musica'], ['texto', 'textoModo']]
-    .forEach(([id, k]) => $('#ve-' + id).addEventListener('change', ev => { st[k] = ev.target.value; salidaDiferida(); }));
-  $('#ve-blanco').addEventListener('change', ev => { st.fondoBlanco = ev.target.checked; salidaDiferida(); });
-  $('#ve-ingles').addEventListener('change', ev => { st.ingles = ev.target.checked; salidaDiferida(); });
-  $('#ve-paleta').addEventListener('change', ev => { st.paleta = ev.target.value; st.colores = PALETAS[st.paleta].colores.map(c => c.slice()); pintaColores(); salidaDiferida(); });
-  $('#ve-colores').addEventListener('input', ev => { const t = ev.target;
-    if (t.dataset.i != null) st.colores[+t.dataset.i][1] = t.value; if (t.dataset.n != null) st.colores[+t.dataset.n][0] = t.value; salidaDiferida(); });
-  $('#ve-colores').addEventListener('click', ev => { const t = ev.target;
-    if (t.id === 've-color-mas') { st.colores.push(['nuevo color', '#495057']); pintaColores(); salidaDiferida(); }
-    else if (t.dataset.q != null) { st.colores.splice(+t.dataset.q, 1); pintaColores(); salidaDiferida(); } });
-  $('#ve-escenas').addEventListener('input', ev => { const t = ev.target, box = t.closest('.ve-esc'); if (!box || !t.dataset.f) return;
-    const e = st.escenas[+box.dataset.e]; e[t.dataset.f] = t.dataset.f === 'duracion' ? num(t.value, 6) : t.value; salidaDiferida(); });
-  $('#ve-escenas').addEventListener('change', ev => { const t = ev.target, box = t.closest('.ve-esc'); if (!box || !t.dataset.f || t.tagName !== 'SELECT') return;
-    st.escenas[+box.dataset.e][t.dataset.f] = t.value; salidaDiferida(); });
-  $('#ve-escenas').addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.ve-esc').dataset.e, a = b.dataset.a, L = st.escenas;
-    if (a === 'sube' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
-    else if (a === 'baja' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
-    else if (a === 'dup') L.splice(i + 1, 0, Object.assign({}, L[i]));
-    else if (a === 'quita') { if (L.length <= 1) return; L.splice(i, 1); }
-    pintaEscenas(); salidaDiferida(); });
-  $('#ve-mas').addEventListener('click', () => { st.escenas.push(E('Escena nueva', 8, 'medio', 'fija', '', '')); pintaEscenas(); salidaDiferida();
-    const u = document.querySelector('.ve-esc:last-child textarea'); if (u) u.focus(); });
-  $('#ve-repartir').addEventListener('click', () => { const obj = +prompt('¿Cuántos segundos quieres que dure el video?', Math.round(total(st)));
-    if (!(obj > 0)) return; const tot = total(st); st.escenas.forEach(e => { e.duracion = Math.max(2, Math.round(num(e.duracion, 6) * obj / tot)); }); pintaEscenas(); salidaDiferida(); });
-  $('#ve-ejemplo').addEventListener('change', ev => { const ej = EJEMPLOS.find(x => x.id === ev.target.value); if (!ej) return;
-    const h = st.herramienta; st = estadoDesde(ej); st.herramienta = h; llenarFijos(); volcar(); ev.target.value = ''; });
-  $('#ve-nuevo').addEventListener('click', () => { if (!confirm('¿Empezar un video en blanco? Se borra el guion actual de este equipo.')) return;
-    st = estadoDesde({ materia: '', tema: '', aprendizaje: '', tipo: 'pizarra', estilo: 'pizarra', paleta: 'estadistica', escenas: escenasDeTipo('pizarra', '') }); llenarFijos(); volcar(); });
-  $('#ve-tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (!b) return; pesta = b.dataset.p;
-    document.querySelectorAll('#ve-tabs [data-p]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); pintaSalida(); });
-  $('#ve-salida').addEventListener('click', ev => { const c = ev.target.closest('[data-copiar]'); if (c) { copiar($('#ve-o-' + c.dataset.copiar).textContent, c); return; }
-    if (ev.target.closest('[data-bajar="srt"]')) bajar(nombreArchivo('srt'), srt(st)); });
-  $('#ve-bajar').addEventListener('click', () => bajar(nombreArchivo('md'), todo(st), 'text/markdown;charset=utf-8'));
-  $('#ve-play').addEventListener('click', reproducir);
-  $('#ve-linea').addEventListener('click', ev => { const s = ev.target.closest('.ve-seg'); if (!s) return; const el = document.querySelector('.ve-esc[data-e="' + s.dataset.s + '"]');
-    if (el) { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); el.classList.add('brilla'); setTimeout(() => el.classList.remove('brilla'), 1200); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { detener(); guardar(); } });
-}
+/* ---------- Eventos ---------- */
+$('#ed-ejemplo').addEventListener('change', ev => { const ej = EJEMPLOS.find(x => x.id === ev.target.value); ev.target.value = ''; if (!ej) return;
+  if (!confirm('¿Abrir el ejemplo «' + ej.nombre + '»? Se reemplazan las escenas actuales (tus archivos cargados se quedan en Medios).')) return;
+  const keep = { herramienta: st.herramienta, medios: st.medios, formato: st.formato }; st = Object.assign(estadoDesde(ej), keep); sel = 0; busca(0); cambio(true); });
+$('#ed-nuevo').addEventListener('click', () => { if (!confirm('¿Empezar un video nuevo? Se borra el guion de este equipo (tus archivos se quedan en Medios).')) return;
+  const keep = { herramienta: st.herramienta, medios: st.medios, formato: st.formato }; st = Object.assign(estadoDesde({ materia: '', tema: '', aprendizaje: '', tipo: 'pizarra', estilo: 'pizarra', paleta: 'estadistica', escenas: escenasDeTipo('pizarra', '') }), keep); normaliza(st); sel = 0; busca(0); cambio(true); });
+document.querySelector('.ed-seg').addEventListener('click', ev => { const b = ev.target.closest('[data-fmt]'); if (!b) return; st.formato = b.dataset.fmt; pintaTodo(); guardar(); });
+$('#ed-herr').addEventListener('change', ev => { st.herramienta = ev.target.value; cambio(false); });
+$('#ed-md').addEventListener('click', () => bajar(nombreArchivo('md'), todo(st), 'text/markdown;charset=utf-8'));
+$('#ed-exp-top').addEventListener('click', () => { panel = 'exportar'; pintaPanel(); exporta(); });
+document.querySelector('.ed-rail').addEventListener('click', ev => { const b = ev.target.closest('[data-panel]'); if (!b) return; panel = b.dataset.panel; pintaPanel(); });
+const P = $('#ed-panel');
+P.addEventListener('input', ev => { const t = ev.target;
+  if (t.dataset.g) { st[t.dataset.g] = t.value; if (t.dataset.g === 'tipo') pintaPanel(); cambio(false); }
+  else if (t.dataset.ci != null) { st.colores[+t.dataset.ci][1] = t.value; cambio(false); }
+  else if (t.dataset.cn != null) { st.colores[+t.dataset.cn][0] = t.value; cambio(false); }
+  else if (t.dataset.vol) { st[t.dataset.vol] = +t.value; const v = P.querySelector('[data-rv="' + t.dataset.vol + '"]'); if (v) v.textContent = Math.round(+t.value * 100) + ' %'; volumenes(); guardar(); } });
+P.addEventListener('change', ev => { const t = ev.target;
+  if (t.dataset.g === 'paleta') { st.colores = PALETAS[st.paleta].colores.map(c => c.slice()); pintaPanel(); cambio(false); }
+  else if (t.dataset.g) { st[t.dataset.g] = t.value; if (t.dataset.g === 'tipo') pintaPanel(); cambio(false); }
+  else if (t.id === 'ed-blanco') { st.fondoBlanco = t.checked; cambio(false); } else if (t.id === 'ed-ingles') { st.ingles = t.checked; cambio(false); }
+  else if (t.id === 'ed-cal') { st.exp.calidad = t.value; guardar(); } else if (t.id === 'ed-exp-sub') { st.exp.subtitulos = t.checked; guardar(); } else if (t.id === 'ed-exp-tx') { st.exp.textos = t.checked; guardar(); }
+  else if (t.id === 'ed-medios-arch') { Promise.all([...t.files].map(agregarArchivo)).then(ms => { ms.filter(Boolean).forEach(m => st.medios.push(m)); cambio(true); }); }
+  else if (t.id === 'ed-voz-arch' && t.files[0]) agregarArchivo(t.files[0]).then(m => { if (!m) return; m.offset = 0; st.vozArchivo = m; cambio(true); });
+  else if (t.id === 'ed-mus-arch' && t.files[0]) agregarArchivo(t.files[0]).then(m => { if (!m) return; st.musicaArchivo = m; cambio(true); }); });
+P.addEventListener('click', ev => { const t = ev.target.closest('button'); if (!t) return;
+  if (t.id === 'ed-estr') { if (!confirm('¿Reemplazar tus escenas por la estructura de «' + TIPOS[st.tipo].nombre + '»?')) return; st.escenas = escenasDeTipo(st.tipo, st.tema); normaliza(st); sel = 0; cambio(true); }
+  else if (t.id === 'ed-color-mas') { st.colores.push(['nuevo color', '#495057']); pintaPanel(); cambio(false); }
+  else if (t.dataset.cq != null) { st.colores.splice(+t.dataset.cq, 1); pintaPanel(); cambio(false); }
+  else if (t.id === 'ed-grabar') grabaVoz();
+  else if (t.id === 'ed-voz-quita') { idb.del(st.vozArchivo.id); st.vozArchivo = null; cambio(true); }
+  else if (t.id === 'ed-mus-quita') { idb.del(st.musicaArchivo.id); st.musicaArchivo = null; cambio(true); }
+  else if (t.id === 'ed-exp') exporta();
+  else if (t.dataset.mput) { ponMedio(sel, t.dataset.mput); cambio(true); }
+  else if (t.dataset.mnew) { st.escenas.splice(sel + 1, 0, nuevaEscena({ titulo: 'Clip ' + (st.escenas.length + 1) })); sel++; ponMedio(sel, t.dataset.mnew); cambio(true); }
+  else if (t.dataset.mdel) { const id = t.dataset.mdel; if (!confirm('¿Quitar este archivo del editor?')) return; st.medios = st.medios.filter(m => m.id !== id); st.escenas.forEach(e => { if (e.media && e.media.id === id) delete e.media; }); idb.del(id); cambio(true); } });
+const PR = $('#ed-props');
+PR.addEventListener('input', ev => { const t = ev.target, f = t.dataset.f; if (!f) return; const e = st.escenas[sel];
+  if (f === 'silencio') e.silencio = t.checked; else if (f === 'duracion') e.duracion = Math.max(1, +t.value || 6); else if (f === 'inicio' || f === 'fin') { e[f] = +t.value || 0; return; } else e[f] = t.value;
+  if (f === 'narracion') { const w = palabras(e.narracion), s = Math.ceil(w / 2.5), d = tiempos(st)[sel].d, c = $('#ed-nar-c'); c.textContent = w + ' palabras, unos ' + s + ' s de ' + Math.round(d); c.className = s > d + 0.5 ? 'text-danger' : ''; }
+  if (f === 'texto') contadorTexto(); cambio(false); });
+PR.addEventListener('change', ev => { const t = ev.target, f = t.dataset.f; if (!f) return; const e = st.escenas[sel];
+  if (f === 'inicio' || f === 'fin') { e[f] = +t.value || 0; fijaMedia(e); cambio(true); busca(tiempos(st)[sel].t0); }
+  else if (t.tagName === 'SELECT') { e[f] = t.value; cambio(false); } else if (f === 'duracion') cambio(true); });
+PR.addEventListener('click', ev => { const b = ev.target.closest('[data-pa]'); if (!b) return; const e = st.escenas[sel], a = b.dataset.pa, L = st.escenas, T = tiempos(st), lt = tAct - T[sel].t0;
+  if (a === 'izq' && sel > 0) { [L[sel - 1], L[sel]] = [L[sel], L[sel - 1]]; sel--; }
+  else if (a === 'der' && sel < L.length - 1) { [L[sel + 1], L[sel]] = [L[sel], L[sel + 1]]; sel++; }
+  else if (a === 'sinmedio') delete e.media;
+  else if (a === 'inicio-aqui' && lt > 0 && lt < T[sel].d) { e.inicio = +e.inicio + lt; fijaMedia(e); }
+  else if (a === 'fin-aqui' && lt > 0 && lt < T[sel].d) { e.fin = +e.inicio + lt; fijaMedia(e); }
+  cambio(true); });
+$('#ed-mas').addEventListener('click', () => { st.escenas.splice(sel + 1, 0, nuevaEscena()); sel++; cambio(true); const a = PR.querySelector('[data-f="accion"]'); if (a) a.focus(); });
+$('#ed-dup').addEventListener('click', () => { st.escenas.splice(sel + 1, 0, JSON.parse(JSON.stringify(st.escenas[sel]))); sel++; cambio(true); });
+$('#ed-quita').addEventListener('click', () => { if (st.escenas.length <= 1) return; if (!confirm('¿Quitar la escena ' + (sel + 1) + ' «' + st.escenas[sel].titulo + '»?')) return; st.escenas.splice(sel, 1); sel = Math.max(0, sel - 1); cambio(true); });
+$('#ed-dividir').addEventListener('click', () => { const { i, T, lt } = escenaEn(tAct), e = st.escenas[i];
+  if (lt < 1 || T[i].d - lt < 1) { alert('Pon el cursor de la línea de tiempo dentro de la escena, a más de un segundo de sus orillas.'); return; }
+  const a = JSON.parse(JSON.stringify(e)), b = JSON.parse(JSON.stringify(e)), w = String(e.narracion || '').split(/\s+/).filter(Boolean), k = Math.round(w.length * lt / T[i].d);
+  a.narracion = w.slice(0, k).join(' '); b.narracion = w.slice(k).join(' '); b.titulo = e.titulo + ' (2)'; b.transicion = 'corte';
+  if (e.media && e.media.tipo === 'video') { a.fin = +e.inicio + lt; b.inicio = +e.inicio + lt; fijaMedia(a); fijaMedia(b); } else { a.duracion = +lt.toFixed(1); b.duracion = +(T[i].d - lt).toFixed(1); }
+  st.escenas.splice(i, 1, a, b); sel = i + 1; cambio(true); });
+$('#ed-zm').addEventListener('click', () => { pps = Math.max(3, pps / 1.4); pintaLinea(); });
+$('#ed-zp').addEventListener('click', () => { pps = Math.min(40, pps * 1.4); pintaLinea(); });
+$('#ed-play').addEventListener('click', () => { if (exportando) return; jugando ? pausa() : play(); });
+$('#ed-ini').addEventListener('click', () => busca(0));
+$('#ed-ant').addEventListener('click', () => { const { i, T } = escenaEn(tAct); const j = tAct - T[i].t0 > 0.5 ? i : Math.max(0, i - 1); busca(T[j].t0); marcaSel(j); });
+$('#ed-sig').addEventListener('click', () => { const { i, T } = escenaEn(tAct); const j = Math.min(T.length - 1, i + 1); busca(T[j].t0); marcaSel(j); });
+$('#ed-vel').addEventListener('change', ev => { vel = +ev.target.value || 1; sincroniza(tAct, true); });
+/* línea de tiempo: elegir, mover el cursor y estirar la escena */
+const TL = $('#ed-tl');
+let arrastre = null;
+TL.addEventListener('pointerdown', ev => {
+  const asa = ev.target.closest('.tl-asa');
+  if (asa) { const i = +asa.dataset.asa, e = st.escenas[i]; arrastre = { i, x0: ev.clientX, d0: tiempos(st)[i].d, fin0: +e.fin || 0 }; asa.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+  const b = ev.target.closest('.tl-b[data-s]'); const r = TL.getBoundingClientRect(), t = (ev.clientX - r.left - ETQ) / pps;
+  if (ev.target.closest('.tl-et')) return;
+  if (b) { const i = +b.dataset.s; if (i !== sel) { sel = i; pintaProps(); pintaSalida(); document.querySelectorAll('.tl-b[data-s]').forEach(x => x.classList.toggle('sel', +x.dataset.s === i)); } }
+  if (t >= 0) { busca(t); arrastre = { cursor: true }; TL.setPointerCapture(ev.pointerId); }
+});
+TL.addEventListener('pointermove', ev => { if (!arrastre) return;
+  if (arrastre.cursor) { const r = TL.getBoundingClientRect(); busca((ev.clientX - r.left - ETQ) / pps); return; }
+  const e = st.escenas[arrastre.i], dd = (ev.clientX - arrastre.x0) / pps;
+  if (e.media && e.media.tipo === 'video') { e.fin = arrastre.fin0 + dd; fijaMedia(e); } else e.duracion = Math.max(1, Math.round((arrastre.d0 + dd) * 2) / 2);
+  pintaLinea(); });
+const sueltaTL = () => { if (arrastre && !arrastre.cursor) cambio(true); arrastre = null; };
+TL.addEventListener('pointerup', sueltaTL); TL.addEventListener('pointercancel', sueltaTL);
+/* salida */
+$('#ve-tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (!b) return; pesta = b.dataset.p;
+  document.querySelectorAll('#ve-tabs [data-p]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); }); pintaSalida(); });
+$('#ve-salida').addEventListener('click', ev => { const c = ev.target.closest('[data-copiar]'); if (c) { copiar($('#ve-o-' + c.dataset.copiar).textContent, c); return; }
+  if (ev.target.closest('[data-bajar="srt"]')) bajar(nombreArchivo('srt'), srt(st)); });
+/* teclado: espacio reproduce; flechas cambian de escena (fuera de los campos) */
+document.addEventListener('keydown', ev => { if (!raiz.offsetParent || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (ev.code === 'Space') { ev.preventDefault(); $('#ed-play').click(); } else if (ev.key === 'ArrowRight' && ev.altKey) $('#ed-sig').click(); else if (ev.key === 'ArrowLeft' && ev.altKey) $('#ed-ant').click(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !exportando && !grabando) { pausa(); guardar(); } });
 
-llenarFijos(); volcar(); enlazar();
+pintaTodo(); restaurarMedios();
 })();
