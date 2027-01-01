@@ -69,6 +69,83 @@ section{padding-top:2.4rem}
 .chk label{display:flex;gap:.6rem;padding:.45rem .2rem;border-bottom:1px solid var(--line)} .chk input{width:1.15rem;height:1.15rem;flex:0 0 auto;margin-top:.2rem} .chk input:checked+span{color:var(--muted);text-decoration:line-through}
 .src li{margin-bottom:.4rem;overflow-wrap:anywhere}
 #avisos{width:max-content;max-width:92vw;text-align:center;position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:.55rem 1.2rem;font-weight:600;box-shadow:var(--shadow-lg);z-index:2000;opacity:0;pointer-events:none;transition:opacity .2s} #avisos.on{opacity:1}
+/* ===== Animaciones que explican (v1.1.0) =====
+   Solo CSS y el código de esta página, sin librerías. Arrancan al verse, se pausan fuera de la pantalla
+   y, con «reducir movimiento», no se mueven solas: se avanza con los botones. */
+.demo{background:#fff;border-radius:16px;box-shadow:var(--shadow-sm);border:1px solid var(--line);padding:1rem}
+.demo-h{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.7rem}
+.demo-h>b{font-size:1.02rem;color:var(--ink)}
+.ctl{display:flex;gap:.35rem;margin-left:auto}
+.ctl button{border:1px solid var(--line);background:#fff;border-radius:999px;width:2.35rem;height:2.35rem;display:grid;place-items:center;color:var(--ink2);font-size:1.05rem}
+.ctl button:hover{background:var(--p2)}
+.pasos-d{display:flex;gap:.3rem;margin:.8rem 0 .4rem}
+.pasos-d i{flex:1;height:5px;border-radius:9px;background:var(--line);transition:background .3s}
+.pasos-d i.on{background:var(--c2)}
+.cap-d{min-height:3em;margin:0;font-weight:600;color:var(--ink2)}
+.cap-d small{display:block;font-weight:700;color:var(--muted)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.mini{border:1px solid var(--line);border-radius:12px;background:#f8fafc;padding:.6rem;min-width:0}
+.mini-t{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.5rem}
+.tg{font-size:.76rem;font-weight:700;border-radius:999px;padding:.1rem .6rem}
+.tg.no{background:var(--p1);color:#a61e1e} .tg.si{background:var(--p3);color:#1f6f32}
+.tg.st{background:#fff;border:1px solid var(--line);color:var(--muted);font-weight:600}
+/* 1. Se ven igual */
+.ws{display:flex;gap:.5rem;min-height:12rem}
+.navp{flex:0 0 0;overflow:hidden;opacity:0;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:.74rem;transition:flex-basis .6s,opacity .6s}
+.navp>div{padding:.4rem .5rem;min-width:6.5rem}
+.navp small{display:block;color:var(--muted);font-weight:700;margin-bottom:.25rem}
+.navp span{display:block;padding:.1rem .3rem;border-radius:5px;font-weight:600;color:var(--ink2)}
+.navp span+span{background:transparent} .navp .vacio{color:#a61e1e;margin:0}
+.demo.p1 .navp{flex-basis:38%;opacity:1}
+.pg{flex:1;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:.55rem .7rem;font-size:.76rem;min-width:0}
+.pg .tt{font-weight:800;font-size:1.05rem;color:#1f3a5f;margin:.35rem 0 .15rem;transition:color .8s}
+.demo.p3 .real .tt,.demo.p3 .falso .tt.t1{color:#7b1e3a}
+.tocb{max-height:0;opacity:0;overflow:hidden;transition:max-height .7s,opacity .7s;font-size:.72rem}
+.tocb.err{color:#a61e1e;font-weight:600}
+.tocb p{display:flex;gap:.3rem;margin:0} .tocb p i{flex:1;border-bottom:2px dotted #94a3b8;margin-bottom:.3em}
+.demo.p2 .tocb{max-height:4.5rem;opacity:1;margin-bottom:.3rem;border-bottom:1px solid var(--line);padding-bottom:.25rem}
+/* 2. Así se arma tu prompt */
+.ley{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.82rem;margin-bottom:.5rem}
+.ley span{display:inline-flex;align-items:center;gap:.3rem} .ley i{width:.8rem;height:.8rem;border-radius:3px;background:var(--k)}
+.arma{background:#0f172a;border-radius:12px;padding:.55rem;display:grid;gap:.3rem;font:.78rem/1.4 Consolas,'Courier New',monospace}
+.arma>div{border-left:4px solid var(--k);background:rgba(255,255,255,.05);color:#cbd5e1;border-radius:6px;padding:.25rem .55rem;opacity:.2;transition:opacity .5s,transform .5s,box-shadow .5s;overflow-wrap:anywhere}
+.arma>div b{color:#fff;display:block;font-weight:700}
+.arma>div.ya{opacity:1} .arma>div.ahora{box-shadow:0 0 0 2px var(--k);transform:translateX(5px)}
+/* Líneas nuevas en «Tu prompt» */
+#out{position:relative}
+#out .nuevo{animation:nuevo 2.4s ease-out}
+@keyframes nuevo{0%,35%{background:rgba(250,204,21,.45);box-shadow:0 0 0 2px rgba(250,204,21,.45)}100%{background:transparent;box-shadow:none}}
+/* 4. Anatomía */
+.hoja.armando .hs{transition:opacity .5s,transform .5s}
+.hoja.armando .hs:not(.ya){opacity:.07;transform:translateY(6px)}
+/* 5. Vago y preciso */
+.vs mark{background:var(--p4);color:inherit;border-radius:4px;padding:0 .15em;box-shadow:inset 0 -2px 0 var(--c4);transition:background .4s,box-shadow .4s}
+.anim .vsp .si{transition:opacity .6s .3s,transform .6s .3s}
+.anim .vsp mark{transition-delay:calc(1s + var(--i) * .5s)}
+.anim .vsp:not(.ver) .si{opacity:0;transform:translateX(18px)}
+.anim .vsp:not(.ver) mark{background:transparent;box-shadow:none}
+/* 7. Texto fijo contra campo */
+.hojitas{display:flex;gap:.35rem;margin-bottom:.8rem}
+.hj{flex:1 1 0;min-width:0;height:4.9rem;background:#fff;border:1px solid #cbd5e1;border-radius:4px;font-size:.64rem;line-height:1.15;padding:.25rem;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:flex-grow .7s,opacity .7s,padding .7s,border-width .7s}
+.hj b{overflow-wrap:anywhere;hyphens:auto} .hj small{align-self:center;color:var(--muted);font-size:.62rem;white-space:nowrap}
+.hj.nueva{flex-grow:0;opacity:0;padding:0;border-width:0;background:var(--p4)}
+.demo.p1 .hj.nueva{flex-grow:1;opacity:1;padding:.25rem;border-width:1px}
+.tocd p{display:flex;align-items:baseline;gap:.3rem;font-size:.84rem;margin:0;padding:.12rem 0}
+.tocd p i{flex:1;border-bottom:2px dotted #94a3b8}
+.tocd .n{font-weight:700;min-width:1.3rem;text-align:right;border-radius:4px;padding:0 .25rem;transition:background .4s,color .4s}
+.n .b,.hj .b{display:none}
+.demo.p1 .hj .a{display:none} .demo.p1 .hj .b{display:inline}
+.demo.p1 .tocd .n{background:var(--p1);color:#a61e1e}
+.demo.p2 .tocd.campo .n{background:var(--p3);color:#1f6f32}
+.demo.p2 .tocd.campo .n .a{display:none} .demo.p2 .tocd.campo .n .b{display:inline}
+.f9{display:inline-block;opacity:0;transform:scale(.7);transition:opacity .4s,transform .4s}
+.demo.p2 .f9{opacity:1;transform:none}
+kbd{background:var(--ink2);border-radius:5px;font-size:.75rem}
+.nota{font-size:.78rem;font-weight:600;margin:.4rem 0 0;opacity:0;transition:opacity .5s}
+.demo.p2 .nota{opacity:1}
+footer.autor{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding:.8rem 0;text-align:center;background:#fff}
+@media(max-width:575.98px){.dos{grid-template-columns:1fr} .ctl{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#out .nuevo{background:rgba(250,204,21,.3)}}
 @media(max-width:991.98px){.sticky-p{position:static} #out{height:22rem}}
 @media(max-width:575.98px){.vs{grid-template-columns:1fr} .lib dl{grid-template-columns:1fr} .lib dd{margin-bottom:.35rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -95,9 +172,42 @@ section{padding-top:2.4rem}
     <div class="col-md-4"><div class="panel h-100"><b>2. Marca la estructura</b><p class="mb-0 mt-1">Con el checklist eliges los elementos de Word; el prompt se escribe solo.</p></div></div>
     <div class="col-md-4"><div class="panel h-100"><b>3. Revisa en Word</b><p class="mb-0 mt-1">Actualiza los campos, comprueba la lista de revisión y pide las correcciones.</p></div></div>
   </div>
+  <div class="row g-3 mt-1">
+    <div class="col-xl-7"><div class="demo h-100" id="d-idea">
+      <div class="demo-h"><b><i class="bi bi-play-circle me-1"></i>Se ven igual, pero Word no los trata igual</b></div>
+      <div class="dos">
+        <div class="mini falso"><div class="mini-t"><span class="tg no">Formato a mano</span><span class="tg st">Normal + 16 pt + negrita</span></div>
+          <div class="ws"><div class="navp" aria-hidden="true"><div><small>Panel de navegación</small><p class="vacio">No hay títulos en el documento.</p></div></div>
+            <div class="pg"><div class="tocb err">No se encontraron entradas de tabla de contenido.</div>
+              <p class="tt t1">1. Introducción</p><span class="ln"></span><span class="ln" style="width:85%"></span>
+              <p class="tt">2. Resultados</p><span class="ln"></span><span class="ln" style="width:70%"></span></div></div></div>
+        <div class="mini real"><div class="mini-t"><span class="tg si">Estilo de Word</span><span class="tg st">Título 1</span></div>
+          <div class="ws"><div class="navp" aria-hidden="true"><div><small>Panel de navegación</small><span>1. Introducción</span><span>2. Resultados</span></div></div>
+            <div class="pg"><div class="tocb"><p>1. Introducción<i></i>1</p><p>2. Resultados<i></i>2</p></div>
+              <p class="tt">1. Introducción</p><span class="ln"></span><span class="ln" style="width:85%"></span>
+              <p class="tt">2. Resultados</p><span class="ln"></span><span class="ln" style="width:70%"></span></div></div></div>
+      </div>
+      <div class="pasos-d" aria-hidden="true"></div><p class="cap-d"></p>
+    </div></div>
+    <div class="col-xl-5"><div class="demo h-100" id="d-arma">
+      <div class="demo-h"><b><i class="bi bi-play-circle me-1"></i>Así se arma tu prompt</b></div>
+      <div class="ley"><span class="k2"><i></i>Lo que escribes</span><span class="k3"><i></i>Casillas del checklist</span><span class="k4"><i></i>Con qué se genera</span><span class="k5"><i></i>Reglas</span></div>
+      <div class="arma" aria-hidden="true">
+        <div class="k2"><b>### Objetivo</b>Crea un documento de Word (.docx): informe de laboratorio sobre…</div>
+        <div class="k2"><b>### Contexto</b>- Lectores: profesor de la asignatura.</div>
+        <div class="k2"><b>### Apartados</b>1. Objetivo 2. Resultados 3. Conclusiones</div>
+        <div class="k3"><b>### Formato en Word</b>- Usa los estilos integrados: Título 1, 2 y 3…</div>
+        <div class="k4"><b>### Herramienta y entrega</b>- Entrégamelo como archivo .docx descargable…</div>
+        <div class="k5"><b>### Reglas</b>- No inventes cifras… escribe «[POR COMPLETAR]».</div>
+        <div class="k2"><b>### Material</b>[PEGA AQUÍ TUS DATOS, NOTAS Y FUENTES]</div>
+        <div class="k5"><b>### Criterios de aceptación</b>- El índice se actualiza con «Actualizar campos»…</div>
+      </div>
+      <div class="pasos-d" aria-hidden="true"></div><p class="cap-d"></p>
+    </div></div>
+  </div>
 </section>
 
-<section id="constructor"><div class="sec-h"><span>2</span><div><h2>Constructor de prompt</h2><p>Llena lo que sepas y marca lo que necesitas. Tu avance se guarda en este navegador.</p></div></div>
+<section id="constructor"><div class="sec-h"><span>2</span><div><h2>Constructor de prompt</h2><p>Llena lo que sepas y marca lo que necesitas. Lo que cambias se resalta en amarillo en tu prompt, y tu avance se guarda en este navegador.</p></div></div>
   <div class="row g-4">
     <div class="col-lg-7">
       <div class="panel mb-3"><div class="row g-3" id="campos"></div></div>
@@ -130,7 +240,8 @@ section{padding-top:2.4rem}
 
 <section id="anatomia"><div class="sec-h"><span>4</span><div><h2>Anatomía de un documento</h2><p>Toca una parte de la hoja para saber cómo se llama en Word y cómo pedirla.</p></div></div>
   <div class="row g-4">
-    <div class="col-md-7 col-lg-6"><div class="hoja" id="hoja">
+    <div class="col-md-7 col-lg-6"><div id="d-hoja" class="mb-2"><div class="demo-h"><b><i class="bi bi-play-circle me-1"></i>Ver cómo se arma la hoja</b></div><div class="pasos-d" aria-hidden="true"></div><p class="cap-d small"></p></div>
+      <div class="hoja" id="hoja">
       <button class="hs" data-h="enc"><em>1</em><span style="display:flex;justify-content:space-between;color:#64748b"><span>Informe de resultados</span><span>Institución</span></span></button>
       <button class="hs" data-h="num"><em>2</em><b style="font-size:1.5em;color:#1f3a5f">2. Resultados</b></button>
       <button class="hs" data-h="enf"><em>3</em><span class="ln"></span><span class="ln" style="width:94%"></span>El <b>promedio</b> resume los datos, según <i>la muestra</i>.<span class="ln" style="width:70%"></span></button>
@@ -173,6 +284,26 @@ section{padding-top:2.4rem}
 </section>
 
 <section id="revisar"><div class="sec-h"><span>7</span><div><h2>Revisa y corrige</h2><p>Cinco minutos en Word bastan para saber si el documento quedó bien construido.</p></div></div>
+  <div class="demo mb-4" id="d-f9">
+    <div class="demo-h"><b><i class="bi bi-play-circle me-1"></i>Por qué la revisión empieza con <kbd>Ctrl</kbd> + <kbd>E</kbd> y <kbd>F9</kbd></b></div>
+    <div class="hojitas" aria-hidden="true">
+      <div class="hj"><b>Portada</b><small>p. 1</small></div>
+      <div class="hj nueva"><b>Página nueva</b><small>p. 2</small></div>
+      <div class="hj"><b>Introducción</b><small><span class="a">p. 2</span><span class="b">p. 3</span></small></div>
+      <div class="hj"><b>Marco teórico</b><small><span class="a">p. 3</span><span class="b">p. 4</span></small></div>
+      <div class="hj"><b>Resultados</b><small><span class="a">p. 4</span><span class="b">p. 5</span></small></div>
+      <div class="hj"><b>Conclusiones</b><small><span class="a">p. 5</span><span class="b">p. 6</span></small></div>
+    </div>
+    <div class="dos" aria-hidden="true">
+      <div class="mini"><div class="mini-t"><span class="tg no">Índice escrito a mano</span></div>
+        <div class="tocd"><p>Introducción<i></i><span class="n">2</span></p><p>Marco teórico<i></i><span class="n">3</span></p><p>Resultados<i></i><span class="n">4</span></p><p>Conclusiones<i></i><span class="n">5</span></p></div>
+        <p class="nota" style="color:#a61e1e">Sigue con los números viejos: hay que corregirlo a mano.</p></div>
+      <div class="mini"><div class="mini-t"><span class="tg si">Campo TOC</span><span class="f9"><kbd>F9</kbd></span></div>
+        <div class="tocd campo"><p>Introducción<i></i><span class="n"><span class="a">2</span><span class="b">3</span></span></p><p>Marco teórico<i></i><span class="n"><span class="a">3</span><span class="b">4</span></span></p><p>Resultados<i></i><span class="n"><span class="a">4</span><span class="b">5</span></span></p><p>Conclusiones<i></i><span class="n"><span class="a">5</span><span class="b">6</span></span></p></div>
+        <p class="nota" style="color:#1f6f32">Word volvió a contar las páginas.</p></div>
+    </div>
+    <div class="pasos-d" aria-hidden="true"></div><p class="cap-d"></p>
+  </div>
   <div class="row g-4"><div class="col-lg-6"><div class="panel chk"><b>Al recibir el archivo</b><div id="chk" class="mt-2"></div></div></div>
   <div class="col-lg-6"><div class="panel"><b>Si algo salió mal, copia la corrección</b><div id="corr" class="mt-2"></div></div></div></div>
 </section>
@@ -216,6 +347,7 @@ section{padding-top:2.4rem}
     <p class="small text-secondary mb-0">Las medidas de las plantillas son un punto de partida. Si tu escuela o institución tiene lineamientos, síguelos.</p></div></div></div>
 </section>
 </main>
+<footer class="autor">Autor: Pedro Nequiz · 2026</footer>
 
 <div class="modal fade" id="mT" tabindex="-1" aria-labelledby="mTt" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content" style="border:0;border-radius:16px">
   <div class="modal-header"><h2 class="modal-title h5 fw-bold" id="mTt"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
@@ -674,8 +806,19 @@ const CORR = [
     $$('[data-o]').forEach(o => { const i = ITEM[o.dataset.o]; o.value = i.o.includes(S.op[i.id]) ? S.op[i.id] : i.o[0]; });
     calcula();
   }
+  /* Muestra el prompt y resalta las líneas que no estaban antes, para ver qué agregó cada cambio */
+  let previo = null;
+  function muestra(t) {
+    const out = $('#out');
+    if (previo === null) { out.textContent = t; previo = t; return; }
+    const quedan = new Map(); previo.split('\n').forEach(l => quedan.set(l, (quedan.get(l) || 0) + 1));
+    out.innerHTML = t.split('\n').map(l => { const c = quedan.get(l); if (c) { quedan.set(l, c - 1); return esc(l); } return l.trim() ? `<span class="nuevo">${esc(l)}</span>` : ''; }).join('\n');
+    previo = t;
+    const u = out.querySelector('.nuevo');
+    if (u && (u.offsetTop < out.scrollTop || u.offsetTop > out.scrollTop + out.clientHeight - 30)) out.scrollTop = Math.max(0, u.offsetTop - out.clientHeight / 3);
+  }
   function calcula() {
-    const t = prompt(S); $('#out').textContent = t;
+    const t = prompt(S); muestra(t);
     $('#cuenta').textContent = `${t.trim().split(/\s+/).length} palabras`;
     GRUPOS.forEach(g => { $(`[data-g="${g.id}"] .ct`).textContent = `${g.items.filter(i => S.on.includes(i.id)).length} de ${g.items.length}`; });
     $$('[data-o]').forEach(o => { o.hidden = !S.on.includes(o.dataset.o); });
@@ -744,6 +887,9 @@ const CORR = [
   $('#det').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b && !S.on.includes(b.dataset.add)) { S.on.push(b.dataset.add); pinta(); detalle(b.dataset.add); aviso('Agregado a tu prompt'); } });
 
   /* ---------- Antes y después ---------- */
+  /* Palabras que vuelven preciso cada ejemplo; se marcan una tras otra al ver la tarjeta */
+  const CLAVE = [['Arial 11','interlineado 1.5','#1F3A5F','encabezado sombreado'],['Título 1, 2 y 3','campo TOC'],['viñetas nativas','formato de Word'],
+    ['Resumen (120 palabras)','tabla','tres hallazgos','responsable y fecha'],['###','<material>'],['porque lo leerá una persona con lector de pantalla'],['panel de navegación','ninguna tabla rebase el margen']];
   $('#vs').innerHTML = [
     ['Di el resultado, no el adjetivo','«Hazlo bonito y profesional».','«Arial 11, interlineado 1.5, títulos en azul #1F3A5F y tablas con encabezado sombreado».'],
     ['Nombra el elemento de Word','«Pon los títulos grandes y en negritas».','«Aplica los estilos Título 1, 2 y 3 y genera un índice automático con campo TOC».'],
@@ -752,7 +898,8 @@ const CORR = [
     ['Separa instrucciones y material','Pegar las notas revueltas con las órdenes.','Usar secciones ### o etiquetas <material> para que la IA distinga qué obedecer y qué usar.'],
     ['Explica el motivo','«Tablas sin celdas combinadas».','«Tablas sin celdas combinadas, porque lo leerá una persona con lector de pantalla».'],
     ['Cierra con criterios de aceptación','«Revísalo bien».','«Termina cuando el panel de navegación muestre todos los apartados y ninguna tabla rebase el margen».']
-  ].map(x => `<div class="panel"><h3 class="h6 fw-bold">${x[0]}</h3><div class="vs"><div class="no"><b>Vago</b>${esc(x[1])}</div><div class="si"><b>Preciso</b>${esc(x[2])}</div></div></div>`).join('');
+  ].map((x, n) => { let si = esc(x[2]); CLAVE[n].forEach((c, i) => { si = si.replace(esc(c), `<mark style="--i:${i}">${esc(c)}</mark>`); });
+    return `<div class="panel vsp"><h3 class="h6 fw-bold">${x[0]}</h3><div class="vs"><div class="no"><b>Vago</b>${esc(x[1])}</div><div class="si"><b>Preciso</b>${si}</div></div></div>`; }).join('');
 
   /* ---------- Bibliotecas ---------- */
   const LIBS = [
@@ -798,6 +945,103 @@ const CORR = [
   const nav = $$('.sec-nav a'), secs = nav.map(a => $(a.getAttribute('href')));
   const marca = () => { let n = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 180) n = i; }); nav.forEach((a, i) => { const on = i === n; if (on && !a.classList.contains('on')) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 60; a.classList.toggle('on', on); }); };
   addEventListener('scroll', marca, { passive:true });
+
+  /* ---------- Animaciones que explican ----------
+     Demo(raíz, pasos, opciones): cada paso pone las clases p1, p2… en la raíz (acumuladas) y escribe el texto
+     del paso. Se reproduce solo al verse (auto), se pausa fuera de pantalla o con la pestaña oculta,
+     y con «reducir movimiento» nunca arranca sola. */
+  const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!QUIETO) document.body.classList.add('anim');
+  const verAl = (el, fn, umbral) => {
+    if (!('IntersectionObserver' in window)) { fn(true); return; }
+    new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting)), { threshold:umbral || .35 }).observe(el);
+  };
+  function Demo(raiz, pasos, o) {
+    o = Object.assign({ ms:3800, auto:true, pinta:() => {}, fin:() => {} }, o);
+    const n = pasos.length, cap = raiz.querySelector('.cap-d'), bar = raiz.querySelector('.pasos-d');
+    let k = -1, t = 0, corre = false, visto = false, vis = false;
+    const h = raiz.querySelector('.demo-h') || raiz;
+    const ctl = document.createElement('div'); ctl.className = 'ctl'; ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', 'Controles de la animación');
+    ctl.innerHTML = '<button type="button" data-d="-1" aria-label="Paso anterior"><i class="bi bi-skip-start-fill"></i></button><button type="button" data-d="0" aria-label="Reproducir"><i class="bi bi-play-fill"></i></button><button type="button" data-d="1" aria-label="Paso siguiente"><i class="bi bi-skip-end-fill"></i></button>';
+    h.append(ctl);
+    const bPlay = ctl.children[1];
+    bar.innerHTML = '<i></i>'.repeat(n);
+    const boton = () => {
+      const fin = k === n - 1 && !corre;
+      bPlay.innerHTML = `<i class="bi ${corre ? 'bi-pause-fill' : fin ? 'bi-arrow-repeat' : 'bi-play-fill'}"></i>`;
+      bPlay.setAttribute('aria-label', corre ? 'Pausa' : fin ? 'Repetir' : 'Reproducir');
+    };
+    function ir(j) {
+      k = Math.max(0, Math.min(n - 1, j));
+      for (let i = 1; i < n; i++) raiz.classList.toggle('p' + i, i <= k);
+      [...bar.children].forEach((b, i) => b.classList.toggle('on', i <= k));
+      cap.innerHTML = `<small>Paso ${k + 1} de ${n}</small>${pasos[k]}`;
+      o.pinta(k); boton();
+    }
+    function tic() {
+      clearTimeout(t);
+      if (!corre || !vis || document.hidden) return;
+      t = setTimeout(() => { if (k >= n - 1) { pausa(); o.fin(); return; } ir(k + 1); tic(); }, o.ms);
+    }
+    function juega() { if (k >= n - 1) ir(0); corre = true; boton(); tic(); }
+    function pausa() { corre = false; clearTimeout(t); boton(); }
+    ctl.addEventListener('click', e => {
+      const b = e.target.closest('[data-d]'); if (!b) return;
+      cap.setAttribute('aria-live', 'polite');
+      const d = +b.dataset.d;
+      if (d) { pausa(); ir(k + d); } else if (corre) pausa(); else { vis = true; juega(); }
+    });
+    document.addEventListener('visibilitychange', tic);
+    verAl(raiz, v => { vis = v; if (v && !visto) { visto = true; if (o.auto && !QUIETO) { juega(); return; } } tic(); });
+    ir(0);
+    return { ir, juega, pausa, get paso() { return k; }, get corre() { return corre; } };
+  }
+
+  /* 1. Se ven igual */
+  Demo($('#d-idea'), [
+    'En pantalla los dos títulos se ven igual: grandes, azules y en negritas.',
+    'Abres Vista › Panel de navegación: solo los títulos con estilo Título 1 aparecen como mapa del documento.',
+    'Insertas el índice automático: Word lo arma con los estilos. Al texto en negritas no lo encuentra.',
+    'Cambias el color del estilo Título 1 y todos los títulos cambian a la vez. Con formato a mano hay que cambiarlos uno por uno.'
+  ]);
+
+  /* 2. Así se arma tu prompt */
+  const bloques = $$('#d-arma .arma>div');
+  Demo($('#d-arma'), [
+    '<b>Objetivo</b>: sale de «Tipo de documento» y «Tema».',
+    '<b>Contexto</b>: lectores, propósito, extensión y tono.',
+    '<b>Apartados</b>: cada línea que escribes se vuelve un punto numerado, en ese orden.',
+    '<b>Formato en Word</b>: cada casilla marcada agrega su frase, agrupada por tema.',
+    '<b>Herramienta y entrega</b>: cambia según «¿Con qué se va a generar?».',
+    '<b>Reglas</b>: las casillas de «Reglas de contenido y verificación».',
+    '<b>Material</b>: tus datos van al final, separados de las órdenes, para que la IA no los confunda.',
+    '<b>Criterios de aceptación</b>: con «Autorrevisión final» marcada, la IA sabe cuándo terminó.'
+  ], { ms:2800, pinta:k => bloques.forEach((b, i) => { b.classList.toggle('ya', i <= k); b.classList.toggle('ahora', i === k); }) });
+
+  /* 4. Anatomía: la hoja se arma parte por parte */
+  const partes = $$('#hoja .hs'), hoja = $('#hoja'); let armando = false;
+  const dHoja = Demo($('#d-hoja'), partes.map((p, n) => `<b>${ITEM[p.dataset.h].t}</b>: a la derecha ves cómo se llama en Word y cómo pedirlo.`), {
+    auto:false, ms:2900,
+    pinta:k => { if (!armando) return; partes.forEach((p, i) => p.classList.toggle('ya', i <= k)); detalle(partes[k].dataset.h); },
+    fin:() => { hoja.classList.remove('armando'); armando = false; }
+  });
+  $('#d-hoja .cap-d').textContent = 'Toca Reproducir y la hoja se arma parte por parte; también puedes tocar cualquier parte.';
+  $('#d-hoja').addEventListener('click', e => {
+    const b = e.target.closest('.ctl [data-d]'); if (!b || armando) return;
+    armando = true; hoja.classList.add('armando');
+    if (b.dataset.d !== '0') { e.stopPropagation(); dHoja.ir(0); } else dHoja.ir(dHoja.paso);
+  }, true);
+  hoja.addEventListener('click', () => { if (armando) { dHoja.pausa(); armando = false; hoja.classList.remove('armando'); } }, true);
+
+  /* 5. Vago → preciso: el preciso entra al verse y se marcan las palabras que hacen la diferencia */
+  $$('.vsp').forEach(p => verAl(p, v => { if (v) p.classList.add('ver'); }, .5));
+
+  /* 7. Texto fijo contra campo */
+  Demo($('#d-f9'), [
+    'Los dos índices coinciden con el documento: la Introducción empieza en la página 2.',
+    'Agregas una página antes de la Introducción. El número del pie se corrige solo, pero los dos índices quedan atrasados.',
+    'Con Ctrl + E (seleccionar todo) y F9 (actualizar campos), el campo TOC vuelve a contar las páginas. El índice escrito a mano se queda igual.'
+  ], { ms:4200 });
 
   pinta(); cards(); detalle('num'); dic(); marca();
   window.PromptWord = { prompt, cfg };

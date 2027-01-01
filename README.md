@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.5.0` (el inicio muestra las direcciones directas de las 10 páginas de Extras)  
+> **Versión General:** `v2.6.0` (Prompts para Word con animaciones que explican)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -116,7 +116,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 40 | `Extras/estilos_pagina_web.html` | Extras | 125.1 KB | v1.1.0 | No (Autónomo) | - | - | Estable |
 | 41 | `Extras/prompts_lab.html` | Extras | 73.8 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 42 | `Extras/proyecto_siladin_estres.html` | Extras | 179.5 KB | v1.0.0 | Sí | - | - | Estable |
-| 43 | `Extras/prompts_word.html` | Extras | 93.0 KB | v1.0.0 | Sí | - | - | Estable |
+| 43 | `Extras/prompts_word.html` | Extras | 111.9 KB | v1.1.0 | Sí | - | - | Estable |
 | 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
@@ -691,14 +691,15 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/prompts_word.html`
 - **Título en Navegador:** Prompts para documentos Word · Aula Digital
 - **Encabezado Principal (`<h1>`):** Prompts para documentos Word
-- **Versión:** `v1.0.0` | **Última Modificación:** `2026-12-31` | **Peso:** `93.0 KB`
+- **Versión:** `v1.1.0` | **Última Modificación:** `2027-01-01` | **Peso:** `111.9 KB`
 - **Objetivo Pedagógico:** Enseñar a pedir a una IA documentos de Word con estructura real (estilos, índice, campos, tablas y ecuaciones nativas).
 - **Funcionalidades e Interactividad:** Constructor de prompt con checklist de 52 elementos, 17 plantillas que se copian o se cargan en el constructor, hoja interactiva, bibliotecas con código de ejemplo, lista de revisión, mensajes de corrección y diccionario con buscador.
+- **Animaciones (v1.1.0):** cinco animaciones con botones de anterior, reproducir/pausa y siguiente: «Se ven igual» (formato a mano contra Título 1: panel de navegación, índice y cambio de estilo), «Así se arma tu prompt» (los 8 bloques del prompt y de dónde sale cada uno), «Ver cómo se arma la hoja» en Anatomía (las 11 partes una por una, con su explicación a la derecha), «Cómo pedirlo bien» (el ejemplo preciso entra al verse y se marcan sus palabras clave) y «Ctrl + E y F9» en Revisar (índice escrito a mano contra campo TOC). En el constructor, las líneas que agrega cada cambio se resaltan en amarillo. Solo CSS y código propio, sin librerías: arrancan al verse, se pausan fuera de pantalla y con «reducir movimiento» no se mueven solas.
 - **Persistencia de Estado:** El prompt en curso se guarda en localStorage (`aula-prompt-word`).
 - **Seguridad / Control de Acceso:** Integrado con aula-header.js.
 - **Funciones Clave en Código:** `prompt()`, `extra()`, `calcula()`, `pinta()`, `cfg()`, `cards()`, `detalle()`, `dic()`
 - **Estructura de Secciones (`<h2>`):** La idea, Constructor, Plantillas, Anatomía, Cómo pedirlo, Bibliotecas, Revisa y corrige, Qué IA usar, Diccionario, Fuentes
-- **Diagnóstico de Auditoría / Notas de Control:** Para agregar elementos edita `GRUPOS`; para agregar plantillas, `PLANT`. Las versiones de bibliotecas y la tabla de IA se consultaron el 2026-12-31 y conviene revisarlas.
+- **Diagnóstico de Auditoría / Notas de Control:** Para agregar elementos edita `GRUPOS`; para agregar plantillas, `PLANT`; para otra animación usa `Demo(raíz, pasos, opciones)` y para las palabras marcadas de «Cómo pedirlo bien», `CLAVE`. Las versiones de bibliotecas y la tabla de IA se consultaron el 2026-12-31 y conviene revisarlas.
 
 #### `Extras/proyecto_siladin_estres.html`
 - **Título en Navegador:** Proyectos SILADIN · CCH Oriente
@@ -802,6 +803,11 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.6.0 (01-Ene-2027):**
+  - `Extras/prompts_word.html` v1.1.0: animaciones que explican. «Se ven igual, pero Word no los trata igual» y «Así se arma tu prompt» en La idea; resaltado amarillo de las líneas nuevas en Tu prompt; «Ver cómo se arma la hoja» en Anatomía; el ejemplo preciso con sus palabras clave marcadas en Cómo pedirlo bien; «Por qué la revisión empieza con Ctrl + E y F9» en Revisar.
+  - Sin librerías ni peticiones nuevas: +5.4 KB comprimido. Cada animación arranca al verse, se pausa fuera de pantalla o con la pestaña oculta, y con «reducir movimiento» se avanza solo con los botones.
+  - Pie «Autor: Pedro Nequiz · 2026» agregado.
 
 - **v2.5.0 (01-Ene-2027):**
   - `index.html` v1.1.0: nueva sección «Extras: direcciones directas», visible sin desbloquear, con el enlace y la dirección completa de las 10 páginas de Extras (Videos con IA, Tipos de modelos de IA, Taller de prompts 3D, Prompts para Word, Estilos de página web, Laboratorio de Prompts, Tacur IA para el PIA, Tacur LibreOffice, Guía CONAMAT y Proyecto SILADIN). Al agregar una página a Extras, se agrega ahí y en `js/aula-header.js`.
