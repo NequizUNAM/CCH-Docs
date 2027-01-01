@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.8.0` (Taller de prompts 3D con plantillas, modo estudio y Ejemplos docencia)  
+> **Versión General:** `v2.9.0` (Taller de prompts 3D: efectos realistas, como el vapor del café)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -117,7 +117,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 41 | `Extras/prompts_lab.html` | Extras | 73.8 KB | v1.0.0 | No (Autónomo) | - | - | Estable |
 | 42 | `Extras/proyecto_siladin_estres.html` | Extras | 179.5 KB | v1.0.0 | Sí | - | - | Estable |
 | 43 | `Extras/prompts_word.html` | Extras | 111.9 KB | v1.1.0 | Sí | - | - | Estable |
-| 44 | `Extras/prompts_3d.html` | Extras | 165.4 KB | v1.2.0 | Sí | - | Three.js | Estable |
+| 44 | `Extras/prompts_3d.html` | Extras | 170.3 KB | v1.3.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
 | 47 | `Extras/videos_ia.html` | Extras | 52.1 KB | v1.1.0 | Sí | - | - | Nueva |
@@ -620,10 +620,11 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/prompts_3d.html`
 - **Título en Navegador:** Taller de prompts 3D
 - **Encabezado Principal (`<h1>`):** Taller de prompts 3D: del cuadro al hiperrealismo
-- **Versión:** `v1.2.0` | **Última Modificación:** `2027-01-01` | **Peso:** `165.4 KB` (58 KB comprimido) + `js/3d/estudio-prompts.js` `41.7 KB` y `js/3d/docencia-3d.js` `13.6 KB`, los dos solo con Three.js
+- **Versión:** `v1.3.0` | **Última Modificación:** `2027-01-01` | **Peso:** `170.3 KB` (60 KB comprimido) + `js/3d/estudio-prompts.js` `45.4 KB` y `js/3d/docencia-3d.js` `13.6 KB`, los dos solo con Three.js
 - **Objetivo Pedagógico:** Aprender a pedir objetos 3D a una IA, de un dibujo plano a un objeto realista, y entender cuánto pesa cada mejora.
 - **Funcionalidades e Interactividad:** 38 ejemplos con vista previa, checklist que arma el prompt, medidor de peso, 12 sonidos, 28 librerías con su licencia, 18 tipos de diseño 3D, 16 páginas open source para analizar y glosario de 60 términos.
-  - **Plantillas (v1.2.0):** 12 escenas armadas (foto de producto, maqueta para la clase, diorama isométrico, juguete de plastilina, vitrina de vidrio y metal, simulación con física, escena espacial, presentar tu página, ligera para celular, plano de alambre, historia con scroll y mundo de bloques). «Usar» carga objeto, capas (con sus requisitos), estilo 3D, sonidos y forma de entrega en el constructor. «Mis plantillas» guarda lo que armaste, y se exporta e importa en JSON. «Escena base» descarga un HTML con Three.js 0.188 listo para cambiar la pieza.
+  - **Efectos realistas (v1.3.0):** grupo nuevo del checklist con 13 capas: humo o vapor, fuego, gotas de condensación, desgaste de uso, tela o terciopelo (sheen), metal cepillado (anisotropía), mate de verdad (diffuseRoughness), arcoíris en el vidrio (dispersion), piso que refleja, luz de una foto real (HDRI de Poly Haven, 1.5 MB en el medidor), rayos de luz, acabado de foto y aire caliente que ondula. Con vista previa: humo (shader con dos capas de ruido hecho por código, sin archivos; sale de la taza o de la chimenea), tela, metal cepillado, mate y arcoíris en el vidrio. En «Por etapas» van en su propio mensaje.
+  - **Plantillas (v1.2.0):** 13 escenas armadas (café recién hecho, foto de producto, maqueta para la clase, diorama isométrico, juguete de plastilina, vitrina de vidrio y metal, simulación con física, escena espacial, presentar tu página, ligera para celular, plano de alambre, historia con scroll y mundo de bloques). «Usar» carga objeto, capas (con sus requisitos), estilo 3D, sonidos y forma de entrega en el constructor. «Mis plantillas» guarda lo que armaste, y se exporta e importa en JSON. «Escena base» descarga un HTML con Three.js 0.188 listo para cambiar la pieza.
   - **Modo estudio (v1.2.0):** botón «Modo estudio» o `#estudio` en la dirección. Capas a la izquierda, vista al centro y prompt a la derecha; «Capas» y «Prompt» muestran u ocultan cada panel. En celular, vista arriba y una pestaña abajo. Esc o Atrás lo cierran. Mueve los mismos elementos del constructor (no los copia), así que todo sigue sincronizado.
   - **Ejemplos docencia (v1.2.0):** 17 elementos sencillos de CCH-Programas en pestañas por asignatura (Estadística I y II, Cibernética I y II, Matemáticas), ordenados de básico a avanzado. Cada uno trae su aprendizaje del Programa 2024, su diseño, lo que se puede tocar, ideas para la clase y su prompt en tres niveles que siguen la escalera del constructor. «Ver en 3D» lo abre en el modo estudio; es cuando se descarga Three.js. Usa los colores de CCH-Programas (f azul `#1565C0`, resultados rojo `#e03131`, a, b y c azul, verde y ocre, fila verde y columna morada en Karnaugh).
 - **Persistencia de Estado:** localStorage `aula-prompt-3d` (constructor), `aula-prompt-3d-plantillas` (Mis plantillas, hasta 40) y `aula-prompt-3d-estudio` (paneles del modo estudio en computadora).
@@ -807,6 +808,10 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.9.0 (01-Ene-2027):**
+  - `Extras/prompts_3d.html` v1.3.0: grupo «Efectos realistas» en el constructor (13 capas, 5 con vista previa), plantilla «Café recién hecho» con vapor, y fuentes de la técnica de humo y de MeshPhysicalMaterial.
+  - `js/3d/estudio-prompts.js`: vapor con ShaderMaterial y textura de ruido periódica generada una sola vez (128 × 256); sheen, anisotropía, diffuseRoughness y dispersion en los materiales.
 
 - **v2.8.0 (01-Ene-2027):**
   - `Extras/prompts_3d.html` v1.2.0: plantillas (12 escenas, Mis plantillas con exportar e importar, y escena base en HTML), modo estudio a pantalla completa (`#estudio`) y sección «Ejemplos docencia» con 17 elementos de CCH-Programas en pestañas, de básico a avanzado, con su prompt por nivel. Se agregó el pie de autor y se renumeraron las secciones (ahora 13).

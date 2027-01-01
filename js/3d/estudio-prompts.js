@@ -55,11 +55,30 @@ export const OBJ = {
 
 const ROL = { plastico: [.42, 0], ceramica: [.28, 0], metal: [.24, 1], madera: [.6, 0], goma: [.88, 0], papel: [.92, 0], cuero: [.62, 0], roca: [.86, 0], muro: [.9, 0], teja: [.75, 0], hoja: [.8, 0], pintura: [.32, .35], cristal: [.08, .2], liquido: [.12, 0], agua: [.1, 0], vidrio: [.04, 0] };
 
+/* Humo: el ruido sube (uT), las orillas se desvanecen y cada altura gira alrededor del eje vertical.
+   Técnica de plano con textura de ruido (ver Fuentes en la página). */
+const HUMO = [`uniform float uT; uniform sampler2D uN; varying vec2 vUv;
+vec2 gira(vec2 v, float a) { float s = sin(a), c = cos(a); return mat2(c, s, -s, c) * v; }
+void main() { vec3 p = position; float h = uv.y;
+  float tw = texture2D(uN, vec2(.5, h * .25 - uT * .02)).r; p.xz = gira(p.xz, tw * 8.);
+  vec2 v = vec2(texture2D(uN, vec2(.25, uT * .015)).r - .5, texture2D(uN, vec2(.75, uT * .015)).r - .5) * h * h * 2.;
+  p.xz += v * .45; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+`uniform float uT; uniform sampler2D uN; uniform vec3 uC; uniform float uA; varying vec2 vUv;
+void main() { float n = smoothstep(.5, 1., texture2D(uN, vec2(vUv.x * .35, vUv.y * .22 - uT * .045)).r);
+  float w = .1 + .22 * vUv.y, d = (vUv.x - .5) / w; // columna que se abre al subir
+  n *= exp(-d * d) * smoothstep(0., .08, vUv.y) * (1. - smoothstep(.5, 1., vUv.y)) * 1.5;
+  n *= smoothstep(.25, .85, texture2D(uN, vec2(vUv.x * .9 + .3, vUv.y * .5 - uT * .07)).r) * 1.4; // hilos
+  gl_FragColor = vec4(uC, clamp(n, 0., 1.) * uA); }`];
+
 export async function crearEstudio(host) {
   const T = await import(LIB), renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }), K = herramientas(T, renderer), cv = renderer.domElement;
   let pr = Math.min(devicePixelRatio || 1, 2); renderer.setPixelRatio(pr); renderer.shadowMap.type = T.PCFShadowMap; host.prepend(cv); cv.tabIndex = 0; cv.setAttribute('role', 'img'); cv.style.cssText = 'width:100%;height:100%;display:block;touch-action:pan-y';
   const esc = new T.Scene(), cam = new T.PerspectiveCamera(33, 1, .1, 120), env = reflejos(T, renderer), ctl = new T.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.enablePan = ctl.enableZoom = false; ctl.maxPolarAngle = PI * .49;
   const quieto = K.quieto, ray = new T.Raycaster(), pt = new T.Vector2(9, 9); let act = null, est = null, t = 0, prev = 0, vis = true, ms = 0, lentos = 0, sobre = 0, vy = 0, caida = 0, alClic = null, prende = 0;
+  let rui = null; const ruido = () => rui || (rui = (() => { const W = 128, H = 256, d = new Uint8Array(W * H * 4), az = [...Array(64 * 64)].map(() => K.azar()), v = (x, y, p) => az[((y % p + p) % p) * 64 + ((x % p + p) % p)], f = (x, y, p) => { const X = Math.floor(x), Y = Math.floor(y), u = x - X, w = y - Y, s = t => t * t * (3 - 2 * t); return (v(X, Y, p) * (1 - s(u)) + v(X + 1, Y, p) * s(u)) * (1 - s(w)) + (v(X, Y + 1, p) * (1 - s(u)) + v(X + 1, Y + 1, p) * s(u)) * s(w); };
+    const N = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let n = 0, a = .5; for (const p of [4, 8, 16, 32]) { n += f(x / W * p, y / H * p, p) * a; a /= 2; } N[y * W + x] = n; }
+    let lo = Infinity, hi = -Infinity; N.forEach(n => { lo = Math.min(lo, n); hi = Math.max(hi, n); }); N.forEach((n, j) => { const i = j * 4; d[i] = d[i + 1] = d[i + 2] = (n - lo) / (hi - lo) * 255 | 0; d[i + 3] = 255; });
+    const t = new T.DataTexture(d, W, H); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; })());
   const degrade = K.textura(16, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [[0, '#1b2435'], [.42, '#4a5b78'], [.52, '#2a3446'], [1, '#141b28']].forEach(c => g.addColorStop(...c)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
 
   function armar(E) {
@@ -74,7 +93,11 @@ export async function crearEstudio(host) {
       if (!on('pbr')) return new T.MeshLambertMaterial({ ...o, flatShading: !on('det') });
       Object.assign(o, { roughness: r, metalness: me, flatShading: !on('det') }); if (on('relieve') && !vid) { o.bumpMap = rol === 'metal' ? K.cepillado() : K.grano([2, 2], 90); o.bumpScale = rol === 'metal' ? .25 : r < .5 ? .14 : .8; }
       if (on('relieve') && rol === 'metal') o.roughnessMap = o.bumpMap; if (on('barniz') || rol === 'pintura') { o.clearcoat = 1; o.clearcoatRoughness = .06; } if (pr1 && on('irid')) { o.iridescence = 1; o.iridescenceIOR = 1.7; o.iridescenceThicknessMinimum = 180; o.iridescenceThicknessMaximum = 620; if (rol !== 'metal' && !vid) o.metalness = .5; }
-      if (vid && on('refrac')) Object.assign(o, { transmission: 1, thickness: 1.1, ior: 1.5, opacity: 1, transparent: false, depthWrite: true, side: T.FrontSide, attenuationColor: new T.Color(c), attenuationDistance: 2.2 });
+      if (vid && on('refrac')) Object.assign(o, { transmission: 1, thickness: 1.1, ior: 1.5, opacity: 1, transparent: false, depthWrite: true, side: T.FrontSide, attenuationColor: new T.Color(c), attenuationDistance: 2.2 }, on('disper') ? { dispersion: .35 } : {});
+      // Efectos realistas de material (v1.2): tela con sheen, metal cepillado con anisotropía y superficies mate con rugosidad difusa.
+      if (pr1 && on('tela') && !vid && rol !== 'metal') Object.assign(o, { sheen: 1, sheenColor: new T.Color(c).lerp(new T.Color('#ffffff'), .55), sheenRoughness: .5, roughness: Math.max(r, .8) });
+      if (rol === 'metal' && on('cepillado')) Object.assign(o, { anisotropy: .75, anisotropyRotation: PI / 2, roughness: Math.max(o.roughness, .3) });
+      if (on('mate') && rol !== 'metal' && !vid && o.roughness > .5) o.diffuseRoughness = .85;
       return new T.MeshPhysicalMaterial(o);
     };
     const q = { on, s, c: E.color, m, caja: (w, h, d, mt, r = .05, x = 0, y = 0, z = 0) => on('bisel') ? K.caja(w, h, d, mt, r, x, y, z) : K.malla(new T.BoxGeometry(w, h, d), mt, x, y, z), cil: (a, b, h, mt, x = 0, y = 0, z = 0) => K.cil(a, b, h, mt, x, y, z, s), esf: (r, mt, x = 0, y = 0, z = 0) => K.esfera(r, mt, x, y, z, s), tor: (p, mt) => { const n = on('det') ? p : p; return K.torno(n, mt, 0, 0, 0, s); } };
@@ -86,10 +109,12 @@ export async function crearEstudio(host) {
     const osc = on('fondo') || R.noche; if (on('sombra') || on('contacto') || on('fondo')) { const b = K.textura(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, w * .12, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }, { dato: 1 }), p = new T.Mesh(new T.CircleGeometry(7, 48), on('luz') ? new T.MeshStandardMaterial({ color: on('fondo') ? 0x5a6880 : 0xdde4ee, roughness: on('reflejos') ? .35 : .9, alphaMap: b, transparent: true }) : new T.MeshBasicMaterial({ color: 0xdde4ee, alphaMap: b, transparent: true })); p.rotation.x = -PI / 2; p.receiveShadow = true; todo.add(p); }
     let ctc = null; if (on('contacto')) { const tx = K.textura(128, 128, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#999'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, { dato: 1 }), kk = R.fijo ? .82 : k; ctc = new T.Mesh(new T.PlaneGeometry(Math.max(.8, sz.x * kk * 1.25), Math.max(.8, sz.z * kk * 1.35)), new T.MeshBasicMaterial({ color: 0, alphaMap: tx, transparent: true, opacity: .6, depthWrite: false })); ctc.rotation.x = -PI / 2; ctc.position.y = .008; todo.add(ctc); }
     let par = null; if (on('particulas')) { const n = 420, P = []; for (let i = 0; i < n; i++) P.push(K.azar(-3.4, 3.4), K.azar(0, 4), K.azar(-3.4, 3.4)); const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(P, 3)); par = new T.Points(e, new T.PointsMaterial({ color: osc ? 0xffe8b0 : 0xf08c00, size: .035, transparent: true, opacity: .75, depthWrite: false })); todo.add(par); }
-    let hum = null; if (R.hum && on('particulas')) { const tx = K.textura(64, 64, x => { const g = x.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }); hum = [...Array(9)].map((_, i) => { const p = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false })); p.userData.i = i; R.g.add(p); return p; }); }
+    let hum = null; if (R.hum && on('particulas') && !on('humo')) { const tx = K.textura(64, 64, x => { const g = x.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }); hum = [...Array(9)].map((_, i) => { const p = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false })); p.userData.i = i; R.g.add(p); return p; }); }
     if (on('halo')) { const tx = K.textura(128, 128, x => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.3, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }); const A = []; R.g.traverse(o => { if (o.isMesh && o.material.emissiveIntensity > 1.4 && !o.material.emissiveMap) A.push(o); }); A.forEach(o => { o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere, h = new T.Sprite(new T.SpriteMaterial({ map: tx, color: o.material.emissive, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false })); h.position.copy(b.center); h.scale.setScalar(b.radius * 5.5); o.add(h); }); }
     if (on('etiquetas')) { const n = E.nombre || E.obj, w = 512, tx = K.textura(w, 112, (x, a, h) => { x.fillStyle = 'rgba(15,23,42,.9)'; x.beginPath(); x.roundRect(4, 4, a - 8, h - 8, 52); x.fill(); x.fillStyle = '#fff'; x.font = '700 50px "Segoe UI",Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, a / 2, h / 2 + 3, a - 50); }), p = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, toneMapped: false })); p.scale.set(1.7, .372, 1); p.position.set(0, alto + .42, 0); p.renderOrder = 9; raiz.add(p); }
-    return Object.assign(nuevo, { todo, raiz, R, par, hum, alto, osc, ctc });
+    // Humo o vapor (v1.2): plano con ruido que sube, se tuerce y se desvanece; sale de R.hum o de lo más alto del objeto.
+    let humo = null; if (on('humo')) { const b = R.hum || [c.x, caja.max.y, c.z], h = Math.min(sz.y * 1.1, 2.2), m = new T.ShaderMaterial({ vertexShader: HUMO[0], fragmentShader: HUMO[1], uniforms: { uT: { value: 0 }, uN: { value: ruido() }, uC: { value: new T.Color(osc ? '#f1f5f9' : '#8d99a8') }, uA: { value: osc ? .5 : .62 } }, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false }), g = new T.PlaneGeometry(h * .5, h, 16, 64); g.translate(0, h / 2, 0); humo = new T.Mesh(g, m); humo.position.set(b[0], b[1], b[2]); humo.renderOrder = 2; humo.castShadow = humo.receiveShadow = false; R.g.add(humo); }
+    return Object.assign(nuevo, { todo, raiz, R, par, hum, alto, osc, ctc, humo });
   }
   const soltar = o => o.traverse(n => { n.geometry && n.geometry.dispose(); [].concat(n.material || []).forEach(m => { Object.values(m).forEach(v => v && v.isTexture && v !== env && v.dispose()); m.dispose(); }); n.isInstancedMesh && n.dispose(); n.shadow && n.shadow.map && n.shadow.map.dispose(); });
   function ambiente(E, a) {
@@ -107,6 +132,7 @@ export async function crearEstudio(host) {
     if (on('hover')) { ray.setFromCamera(pt, cam); const k = pt.x < 2 && ray.intersectObject(act.R.g, true).length ? 1 : 0; sobre += (k - sobre) * Math.min(1, dt * 9); } else sobre = 0; act.raiz.scale.setScalar(1 + sobre * .12);
     if (on('puntero') && pt.x < 2) { act.raiz.rotation.x += (-pt.y * .3 - act.raiz.rotation.x) * Math.min(1, dt * 5); act.raiz.rotation.z += (-pt.x * .16 - act.raiz.rotation.z) * Math.min(1, dt * 5); } else { act.raiz.rotation.x *= .92; act.raiz.rotation.z *= .92; }
     if (act.par) { act.par.rotation.y += dt * .06; act.par.position.y = Math.sin(t * .5) * .12; } if (act.hum) act.hum.forEach(p => { const u = (t * .28 + p.userData.i / 9) % 1, h = act.R.hum; p.position.set(h[0] + Math.sin(u * 5 + p.userData.i) * .13, h[1] + u * 1.3, h[2]); p.scale.setScalar(.3 + u * .6); p.material.opacity = (1 - u) * .75; });
+    if (act.humo) act.humo.material.uniforms.uT.value = t;
     if (ctl.enabled) ctl.update(dt); else cam.lookAt(ctl.target); renderer.render(esc, cam);
   }
   function cuadro(n) { const crudo = (n - prev) / 1000, dt = Math.min(.05, Math.max(.001, crudo)); prev = n; pintar(quieto ? dt * .35 : dt); if (crudo < .5) { lentos = crudo > .045 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 26 && pr > .8) { lentos = 0; pr = Math.max(.8, pr * .75); talla(); } } prende++; }
