@@ -120,7 +120,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 44 | `Extras/prompts_3d.html` | Extras | 120.3 KB | v1.1.0 | Sí | - | Three.js | Estable |
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
-| 47 | `Extras/videos_ia.html` | Extras | 54.5 KB | v1.0.0 | Sí | - | - | Nueva |
+| 47 | `Extras/videos_ia.html` | Extras | 54.6 KB | v1.0.0 | Sí | - | - | Nueva |
 | 48 | `index.html` | Principal | 16.9 KB | v1.0.0 | Sí | - | - | Estable |
 
 ---
@@ -603,9 +603,9 @@ Los PDF oficiales, cómo se obtiene cada texto y cómo actualizarlo están en [`
 #### `Extras/videos_ia.html`
 - **Título en Navegador:** Creación de videos con IA: tipos de prompt y estudio · Aula Digital CCH
 - **Encabezado Principal (`<h1>`):** Creación de videos con IA: tipos de prompt y estudio
-- **Versión:** `v1.0.0` | **Última Modificación:** `2027-01-01` | **Peso:** `54.5 KB` + `js/videos-ia.js` `56.8 KB`
+- **Versión:** `v1.0.0` | **Última Modificación:** `2027-01-01` | **Peso:** `54.6 KB` + `js/videos-ia.js` `56.9 KB`
 - **Objetivo Pedagógico:** Enseñar a crear videos educativos con IA: cómo se arma un video por escenas, qué tipos de prompt hay, qué funciona y qué falla, qué herramientas existen y cómo diseñar un video que enseñe en bachillerato.
-- **Funcionalidades e Interactividad:** Siete secciones en nav-pills: (1) la idea, con el flujo guion → escenas → prompts → tomas → edición; (2) 12 tipos de prompt con estructura y ejemplo para copiar, y anatomía interactiva de un prompt; (3) estudio: datos del video, 6 diseños narrativos, estilo, formato, paleta editable, personaje, voz, texto en pantalla y escenas editables (tiempo, plano, cámara, acción, narración, texto); arma los prompts para 8 herramientas (Veo 3.1 con marcas de tiempo, Sora 2, Runway, Kling, NotebookLM, avatar, Manim y prompt maestro para chatbot), parte las escenas en clips según la duración máxima de cada herramienta, línea de tiempo con vista previa, medidor de avance, avisos antes de generar, texto para grabar la voz, subtítulos .srt y descarga de todo en .md con su versión; 10 ejemplos de CCH-Programas; (4) tabla de qué falla y qué hacer; (5) herramientas al 1 de enero de 2027; (6) principios de Mayer y Guo aplicados, y sugerencias para los videos de CCH-Programas; (7) referencias.
+- **Funcionalidades e Interactividad:** Siete secciones en nav-pills: (1) la idea, con el flujo guion → escenas → prompts → tomas → edición; (2) 12 tipos de prompt con estructura y ejemplo para copiar, y anatomía interactiva de un prompt; (3) estudio: datos del video, 6 diseños narrativos, estilo, formato (vertical 9:16 para celular por defecto, u horizontal 16:9), paleta editable, personaje, voz, texto en pantalla y escenas editables (tiempo, plano, cámara, acción, narración, texto); arma los prompts para 8 herramientas (Veo 3.1 con marcas de tiempo, Sora 2, Runway, Kling, NotebookLM, avatar, Manim y prompt maestro para chatbot), parte las escenas en clips según la duración máxima de cada herramienta, línea de tiempo con vista previa, medidor de avance, avisos antes de generar, texto para grabar la voz, subtítulos .srt y descarga de todo en .md con su versión; 10 ejemplos de CCH-Programas; (4) tabla de qué falla y qué hacer; (5) herramientas al 1 de enero de 2027; (6) principios de Mayer y Guo aplicados, y sugerencias para los videos de CCH-Programas; (7) referencias.
 - **Cómo agregar ejemplos:** en `js/videos-ia.js`, copiar un objeto de `EJEMPLOS` y cambiar sus campos; para otra herramienta, agregarla en `HERRAMIENTAS` (con `max` y `ops` si hace clips).
 - **Carga:** recortes `libs/bootstrap-5.3.3-aula/` y `libs/bootstrap-icons-1.11.3-aula/` (todas sus clases e íconos ya estaban), sin librerías extra ni Google Fonts; animaciones solo con CSS en la sección abierta, respeta «reducir movimiento». Scripts con `defer` y `js/sw-registro.js`. Comprimido: página 16 KB y script 19 KB.
 - **Persistencia de Estado:** localStorage `aula-video-estudio`.

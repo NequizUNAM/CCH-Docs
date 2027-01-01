@@ -1,4 +1,4 @@
-/* ===== Estudio de videos con IA · v1.0.0 · 01-ene-2027 =====
+/* ===== Estudio de videos con IA · v1.0.0 · 01-ene-2027 (vertical 9:16 por defecto) =====
    Página: Extras/videos_ia.html. Arma, a partir de un guion por escenas, los prompts
    para cada herramienta de video (Veo, Sora, Runway, Kling, NotebookLM, avatares,
    Manim o un chatbot), el texto para grabar la voz, los subtítulos .srt y un
@@ -82,7 +82,7 @@ const E = (titulo, duracion, plano, mov, accion, narracion, texto) => ({ titulo,
 const EJEMPLOS = [
   { id: 'karnaugh', nombre: 'Cib I · Mapas de Karnaugh paso a paso', materia: 'Cibernética y Computación I', tema: 'Mapas de Karnaugh de tres variables',
     aprendizaje: 'Simplifica una función booleana de tres variables agrupando unos en el mapa de Karnaugh.',
-    tipo: 'pizarra', estilo: 'plano2d', paleta: 'compuertas', formato: '16:9',
+    tipo: 'pizarra', estilo: 'plano2d', paleta: 'compuertas', formato: '9:16',
     escenas: [
       E('Gancho', 8, 'general', 'fija', 'Una tabla de verdad larga aparece sobre fondo blanco y se sacude un poco, como si pesara mucho.', '¿Esta función de ocho renglones se puede escribir con una fórmula corta? Hoy lo hacemos con un mapa.', '¿Se puede escribir más corta?'),
       E('La tabla de verdad', 12, 'medio', 'acerca', 'Tabla de verdad de A, B y C con la columna F; los unos de los renglones 0, 4, 5, 6 y 7 se iluminan uno por uno.', 'Esta es la función F. Vale uno en los renglones cero, cuatro, cinco, seis y siete.', 'F = Σm(0, 4, 5, 6, 7)'),
@@ -94,7 +94,7 @@ const EJEMPLOS = [
       E('Pregunta para ti', 6, 'general', 'aleja', 'El mapa queda quieto con un signo de interrogación grande a un lado.', 'Ahora tú: si el renglón dos también valiera uno, ¿qué grupo nuevo harías?', '¿Y si m2 también vale 1?')
     ] },
   { id: 'compuertas', nombre: 'Cib I · Compuertas AND, OR y NOT', materia: 'Cibernética y Computación I', tema: 'Compuertas lógicas AND, OR y NOT con su tabla de verdad',
-    aprendizaje: 'Relaciona cada compuerta lógica con su tabla de verdad.', tipo: 'concepto', estilo: 'plano2d', paleta: 'compuertas', formato: '16:9',
+    aprendizaje: 'Relaciona cada compuerta lógica con su tabla de verdad.', tipo: 'concepto', estilo: 'plano2d', paleta: 'compuertas', formato: '9:16',
     escenas: [
       E('La idea en una frase', 8, 'general', 'fija', 'Dos interruptores y un foco sobre fondo blanco; el foco parpadea.', 'Una compuerta decide si el foco prende según cómo estén los interruptores.'),
       E('AND: interruptores en serie', 14, 'medio', 'acerca', 'Dos interruptores en fila; el foco solo prende cuando los dos se suben.', 'En la compuerta AND el foco prende solo si A y B están en uno.', 'AND: 1 solo si A = 1 y B = 1'),
@@ -103,7 +103,7 @@ const EJEMPLOS = [
       E('Resumen con tablas', 10, 'general', 'aleja', 'Las tres compuertas quedan en fila, cada una con su color y su tabla pequeña debajo.', 'Tres compuertas, tres reglas, cada una con su color. ¿Qué compuerta usarías para que el foco prenda con cualquiera de dos botones?')
     ] },
   { id: 'bases', nombre: 'Cib I · Binario, decimal y hexadecimal', materia: 'Cibernética y Computación I', tema: 'Conversión entre binario, decimal y hexadecimal',
-    aprendizaje: 'Convierte un número entre los sistemas binario, decimal y hexadecimal.', tipo: 'reto', estilo: 'plano2d', paleta: 'bases', formato: '16:9',
+    aprendizaje: 'Convierte un número entre los sistemas binario, decimal y hexadecimal.', tipo: 'reto', estilo: 'plano2d', paleta: 'bases', formato: '9:16',
     escenas: [
       E('El misterio', 8, 'general', 'fija', 'Tres tarjetas de colores boca abajo; se voltea la primera y muestra el número 45.', 'Estas tres tarjetas dicen lo mismo en tres idiomas. Ya vimos el 45. ¿Qué dirán las otras dos?', '45 = ? = ?'),
       E('Pausa: inténtalo tú', 6, 'medio', 'fija', 'Un reloj de arena pequeño se vacía junto a las tarjetas.', 'Pausa el video y trata de escribirlo en binario.'),
@@ -112,7 +112,7 @@ const EJEMPLOS = [
       E('Nuevo reto', 6, 'general', 'aleja', 'Las tres tarjetas quedan volteadas; aparece una cuarta tarjeta boca abajo.', '¿Te atreves con el 100? Escríbelo en los tres sistemas.', '¿Y el 100?')
     ] },
   { id: 'flujo', nombre: 'Cib I · Diagramas de flujo', materia: 'Cibernética y Computación I', tema: 'Diagramas de flujo: del problema al algoritmo',
-    aprendizaje: 'Construye el diagrama de flujo de un problema sencillo.', tipo: 'historia', estilo: 'papel', paleta: 'java', formato: '16:9',
+    aprendizaje: 'Construye el diagrama de flujo de un problema sencillo.', tipo: 'historia', estilo: 'papel', paleta: 'java', formato: '9:16',
     escenas: [
       E('El personaje y su problema', 8, 'medio', 'fija', 'Una alumna de papel recortado mira una app del clima que marca 25 grados Celsius y un amigo que solo entiende Fahrenheit.', 'Sofía quiere decirle a su amigo qué tan caluroso está, pero él solo entiende grados Fahrenheit.'),
       E('Intenta sin el método', 8, 'primer', 'fija', 'Sofía llena una hoja de cuentas desordenadas y se rasca la cabeza.', 'Hacer la cuenta cada vez es cansado. Mejor escribimos los pasos una sola vez.'),
@@ -122,7 +122,7 @@ const EJEMPLOS = [
       E('Pregunta para ti', 6, 'general', 'aleja', 'El diagrama completo queda en pantalla con una casilla vacía de entrada.', '¿Qué cambiarías en el diagrama para convertir de Fahrenheit a Celsius?')
     ] },
   { id: 'clases', nombre: 'Cib II · Clases y objetos en Java', materia: 'Cibernética y Computación II', tema: 'Clases y objetos en Java con un ejemplo cotidiano',
-    aprendizaje: 'Distingue entre una clase y sus objetos, con atributos y métodos.', tipo: 'concepto', estilo: 'plano2d', paleta: 'java', formato: '16:9',
+    aprendizaje: 'Distingue entre una clase y sus objetos, con atributos y métodos.', tipo: 'concepto', estilo: 'plano2d', paleta: 'java', formato: '9:16',
     escenas: [
       E('La idea en una frase', 8, 'general', 'fija', 'Un molde de galletas y varias galletas de colores distintos sobre una mesa blanca.', 'Una clase es el molde; los objetos son las galletas que salen de él.'),
       E('La metáfora visual', 12, 'medio', 'acerca', 'El molde se vuelve una ficha de alumno con tres espacios: nombre, grupo y promedio.', 'La clase Alumno dice qué datos tiene todo alumno: nombre, grupo y promedio.'),
@@ -131,7 +131,7 @@ const EJEMPLOS = [
       E('Resumen', 6, 'general', 'aleja', 'El molde y las dos fichas quedan juntos.', 'Un molde, muchos objetos. ¿Qué otro atributo le pondrías a Alumno?')
     ] },
   { id: 'swing', nombre: 'Cib II · Ventana con Swing', materia: 'Cibernética y Computación II', tema: 'Armar una ventana con Swing, un botón y un evento',
-    aprendizaje: 'Crea una interfaz gráfica con JFrame, JButton y un ActionListener.', tipo: 'laboratorio', estilo: 'pantalla', paleta: 'java', formato: '16:9',
+    aprendizaje: 'Crea una interfaz gráfica con JFrame, JButton y un ActionListener.', tipo: 'laboratorio', estilo: 'pantalla', paleta: 'java', formato: '9:16',
     escenas: [
       E('Qué vamos a construir', 6, 'general', 'fija', 'Una ventanita con un botón cambia de color de fondo cada vez que se presiona.', 'Vamos a construir esta ventana: un botón que cambia el color.'),
       E('Pantalla inicial', 8, 'pov', 'fija', 'Editor de código con tema claro y un archivo CambiaColor.java vacío.', 'Empezamos con un archivo vacío llamado CambiaColor.'),
@@ -141,7 +141,7 @@ const EJEMPLOS = [
       E('Qué cambiarías tú', 6, 'general', 'aleja', 'La ventana queda quieta junto al código completo.', 'Reto: ¿puedes agregar un segundo botón que regrese al blanco?')
     ] },
   { id: 'frecuencias', nombre: 'Est I · Tabla de frecuencias', materia: 'Estadística y Probabilidad I', tema: 'Tabla de distribución de frecuencias paso a paso',
-    aprendizaje: 'Construye una tabla de frecuencias absoluta, relativa y acumulada.', tipo: 'pizarra', estilo: 'pizarra', paleta: 'estadistica', formato: '16:9',
+    aprendizaje: 'Construye una tabla de frecuencias absoluta, relativa y acumulada.', tipo: 'pizarra', estilo: 'pizarra', paleta: 'estadistica', formato: '9:16',
     escenas: [
       E('Gancho', 8, 'general', 'fija', 'Una lista desordenada de veinte números del 0 al 4 llena la pizarra blanca.', 'Preguntamos a veinte alumnos cuántos hermanos tienen. ¿Cómo leemos esto rápido?'),
       E('Conteo', 14, 'medio', 'acerca', 'Se dibujan palitos de conteo junto a cada valor 0, 1, 2, 3 y 4.', 'Contamos cuántas veces sale cada valor: tres, ocho, seis, dos y uno.', 'f: 3, 8, 6, 2, 1'),
@@ -150,7 +150,7 @@ const EJEMPLOS = [
       E('Pregunta para ti', 6, 'general', 'aleja', 'La tabla completa queda en la pizarra con un renglón resaltado.', '¿Qué fracción de los alumnos tiene dos hermanos o menos?')
     ] },
   { id: 'enfoques', nombre: 'Est I · Enfoques de la probabilidad', materia: 'Estadística y Probabilidad I', tema: 'Enfoques de la probabilidad: clásico, frecuencial y subjetivo',
-    aprendizaje: 'Distingue los enfoques clásico, frecuencial y subjetivo de la probabilidad.', tipo: 'historia', estilo: 'papel', paleta: 'estadistica', formato: '16:9',
+    aprendizaje: 'Distingue los enfoques clásico, frecuencial y subjetivo de la probabilidad.', tipo: 'historia', estilo: 'papel', paleta: 'estadistica', formato: '9:16',
     escenas: [
       E('El personaje y su problema', 8, 'medio', 'fija', 'Un alumno de papel recortado sostiene un dado y duda antes de apostar en un juego de mesa.', 'Diego quiere saber qué tan probable es sacar un tres. Hay tres maneras de pensarlo.'),
       E('Enfoque clásico', 12, 'primer', 'acerca', 'El dado muestra sus seis caras en fila y una se resalta.', 'Si todas las caras valen lo mismo, es una de seis: un sexto.', 'P = 1/6'),
@@ -159,7 +159,7 @@ const EJEMPLOS = [
       E('Pregunta para ti', 6, 'general', 'aleja', 'Los tres enfoques quedan en tres tarjetas de colores.', '¿Qué enfoque usarías para la probabilidad de que llueva mañana?')
     ] },
   { id: 'esperanza', nombre: 'Est II · Esperanza de una variable discreta', materia: 'Estadística y Probabilidad II', tema: 'Esperanza de una variable aleatoria discreta',
-    aprendizaje: 'Calcula la esperanza de una variable aleatoria discreta.', tipo: 'pizarra', estilo: 'pizarra', paleta: 'estadistica', formato: '16:9',
+    aprendizaje: 'Calcula la esperanza de una variable aleatoria discreta.', tipo: 'pizarra', estilo: 'pizarra', paleta: 'estadistica', formato: '9:16',
     escenas: [
       E('Gancho', 8, 'general', 'fija', 'Tres monedas giran en el aire sobre la pizarra blanca.', 'Si lanzas tres monedas, ¿cuántas águilas esperas en promedio?'),
       E('Los valores posibles', 12, 'medio', 'acerca', 'Una tabla con X = 0, 1, 2, 3 y sus probabilidades 1/8, 3/8, 3/8, 1/8.', 'X cuenta las águilas. Puede valer cero, uno, dos o tres, con estas probabilidades.', 'P(X): 1/8, 3/8, 3/8, 1/8'),
@@ -168,7 +168,7 @@ const EJEMPLOS = [
       E('Pregunta para ti', 6, 'general', 'aleja', 'Las tres monedas quedan quietas junto al resultado.', '¿Y con cuatro monedas? Haz la tabla y compara.')
     ] },
   { id: 'binomial', nombre: 'Est II · Distribución binomial', materia: 'Estadística y Probabilidad II', tema: 'Distribución binomial con un ejemplo del salón',
-    aprendizaje: 'Calcula probabilidades con la distribución binomial.', tipo: 'reto', estilo: 'plano2d', paleta: 'estadistica', formato: '16:9',
+    aprendizaje: 'Calcula probabilidades con la distribución binomial.', tipo: 'reto', estilo: 'plano2d', paleta: 'estadistica', formato: '9:16',
     escenas: [
       E('El misterio', 8, 'general', 'fija', 'Un examen de cuatro preguntas con cuatro opciones cada una; un alumno contesta al azar.', 'Si contestas al azar cuatro preguntas de cuatro opciones, ¿qué tan probable es atinarle a dos exactas?'),
       E('Pausa: inténtalo tú', 6, 'medio', 'fija', 'Un reloj de arena se vacía junto al examen.', 'Pausa y piensa: ¿cuánto vale la probabilidad de atinar una sola pregunta?'),
@@ -225,7 +225,7 @@ function fichaEstilo(st) {
   if (st.fondoBlanco) L.push('Fondo blanco limpio y luminoso, con buen contraste.');
   L.push('Paleta fija (usar siempre estos colores para los mismos conceptos): ' + paletaTexto(st) + '.');
   if (st.personaje) L.push('Personaje (igual en todas las tomas): ' + st.personaje + '.');
-  L.push('Formato ' + (st.formato === '9:16' ? 'vertical 9:16' : 'horizontal 16:9') + '.');
+  L.push('Formato ' + (st.formato === '9:16' ? 'vertical 9:16 para celular: lo importante al centro, con margen arriba y abajo' : 'horizontal 16:9') + '.');
   return L.join('\n');
 }
 function audioLinea(st, narr) {
@@ -396,7 +396,7 @@ function salida(st) {
 
 function estadoDesde(ej) {
   return { version: '1.0', materia: ej.materia, tema: ej.tema, aprendizaje: ej.aprendizaje, tipo: ej.tipo, estilo: ej.estilo, paleta: ej.paleta,
-    colores: PALETAS[ej.paleta].colores.map(c => c.slice()), fondoBlanco: true, formato: ej.formato || '16:9', herramienta: 'veo', ingles: true,
+    colores: PALETAS[ej.paleta].colores.map(c => c.slice()), fondoBlanco: true, formato: ej.formato || '9:16', herramienta: 'veo', ingles: true,
     voz: 'propia', tono: 'cercano', musica: 'suave', textoModo: 'edicion', personaje: ej.personaje || '', escenas: ej.escenas.map(e => Object.assign({}, e)) };
 }
 function escenasDeTipo(tipo, tema) {
@@ -482,6 +482,7 @@ function pintaSalida() {
   // línea de tiempo
   $('#ve-linea').innerHTML = st.escenas.map((e, i) => '<button type="button" class="ve-seg" data-s="' + i + '" style="flex:' + T[i].d + ';background:' + colorEsc(i) + '" title="' + esc((i + 1) + '. ' + e.titulo + ' · ' + mmss(T[i].t0) + '–' + mmss(T[i].t1)) + '"><span>' + (i + 1) + '</span></button>').join('');
   $('#ve-total').textContent = mmss(tot) + ' · ' + st.escenas.length + ' escenas';
+  $('#ve-pant').classList.toggle('vert', st.formato === '9:16');
   const h = HERRAMIENTAS[st.herramienta] || HERRAMIENTAS.veo;
   $('#ve-herr-nota').textContent = h.nota;
   // avisos
