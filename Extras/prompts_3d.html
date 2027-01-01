@@ -85,6 +85,29 @@ section{padding-top:2.4rem}
 .lic{border-radius:999px;padding:.1rem .6rem;font-weight:700;font-size:.78rem;white-space:nowrap} .l-ok{background:var(--p3);color:#1b5e2b} .l-ojo{background:var(--p4);color:#7c3a00} .l-no{background:var(--p1);color:#a61e1e}
 .src li{margin-bottom:.4rem;overflow-wrap:anywhere}
 #avisos{width:max-content;max-width:92vw;text-align:center;position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:.55rem 1.2rem;font-weight:600;box-shadow:var(--shadow-lg);z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s} #avisos.on{opacity:1}
+/* Ejemplos docencia */
+.doc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:1rem}
+.doc .gv{aspect-ratio:16/8} .doc .gv svg{width:auto;height:78%} .doc ul{margin:0;padding-left:1.1rem} .doc .ap{font-size:.76rem;font-weight:700;color:#475569} .doc h4{font-size:.82rem;font-weight:800;margin:.35rem 0 .1rem;color:var(--ink2)}
+.doc details{border-top:1px solid var(--line);margin-top:.4rem;padding-top:.4rem} .doc summary{font-weight:700;cursor:pointer} .doc .pr{max-height:260px;margin-top:.4rem}
+/* Plantillas */
+.gb .pbt{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.35rem} .gb .tg{display:flex;flex-wrap:wrap;gap:.25rem} .tg span{font-size:.72rem;font-weight:700;background:var(--kp);color:#1e293b;border-radius:999px;padding:.08rem .5rem}
+.vacio{border:2px dashed var(--line);border-radius:16px;padding:1rem;color:var(--muted);text-align:center}
+.pie{font-size:.78rem;color:var(--muted);text-align:center;padding:1rem 0 1.4rem}
+/* Modo estudio: el constructor llena la ventana (sirve también en iPhone, sin pantalla completa) */
+#est{position:fixed;inset:0;z-index:1060;background:#fff;display:flex;flex-direction:column}
+.estudio{overflow:hidden}
+#est .bar{display:flex;gap:.45rem;align-items:center;padding:.45rem .7rem;border-bottom:3px solid #e8590c;overflow-x:auto;scrollbar-width:none;background:#fff}
+#est .bar>*{flex:none;white-space:nowrap} #est .bar .tit{font-weight:800;color:var(--ink2)} #est .bar [aria-pressed=true]{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+#est .cu{--ci:340px;--cd:380px;flex:1;min-height:0;display:grid;grid-template-columns:var(--ci) minmax(0,1fr) var(--cd);grid-template-rows:minmax(0,1fr)}
+#est.sin-izq .cu{--ci:0px} #est.sin-der .cu{--cd:0px} #est.sin-izq #est-izq,#est.sin-der #est-der{display:none}
+#est-izq{grid-column:1;grid-row:1;overflow:auto;padding:.8rem;background:#f8fafc;border-right:1px solid var(--line)}
+#est-cen{grid-column:2;grid-row:1;min-height:0;display:flex;padding:.8rem}
+#est-der{grid-column:3;grid-row:1;overflow:auto;padding:.8rem;background:#f8fafc;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.estudio .prev{flex:1;display:flex;position:static!important} .estudio #visor{flex:1;height:auto;min-height:0}
+.estudio .esc{grid-template-columns:repeat(4,minmax(0,1fr))} .estudio .esc button{height:auto;border-radius:12px;font-size:.76rem}
+.estudio #est-izq [class*="col-sm"]{flex:0 0 100%;max-width:100%}
+.estudio #c-der{display:flex;flex-direction:column;flex:1;min-height:0} .estudio #c-der #out{height:auto;flex:1;min-height:11rem} .estudio #c-der>*:first-child{margin-top:0!important}
+@media(max-width:767.98px){#est .cu{grid-template-columns:minmax(0,1fr);grid-template-rows:40dvh minmax(0,1fr)} #est-cen{grid-column:1;grid-row:1;padding:.5rem} #est-izq,#est-der{grid-column:1;grid-row:2;border:0;border-top:1px solid var(--line)} #est .bar .tx{display:none}}
 @media(max-width:991.98px){.sticky-p{position:static} .prev{position:sticky;top:104px;z-index:5} #visor{height:250px} .esc{grid-template-columns:repeat(4,minmax(0,1fr))} .esc button{height:auto;border-radius:12px} .cubo{--l:120px;margin:1.6rem auto .4rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.cubo{transform:rotateX(-24deg) rotateY(35deg)}}
 @media print{#app-header,.sec-nav,.btn,#avisos,#visor{display:none!important}}
@@ -96,11 +119,12 @@ section{padding-top:2.4rem}
   <div class="col-lg-8"><h1><i class="bi bi-badge-3d-fill me-2"></i>Taller de prompts 3D: del cuadro al hiperrealismo</h1>
   <p class="lead mb-3">Marca una casilla y mira qué cambia: el dibujo plano se vuelve cubo, recibe luz, proyecta sombra y termina pareciendo real. El prompt se escribe solo.</p>
   <a class="btn btn-warning fw-bold rounded-pill px-4 me-2 mb-2" href="#constructor">Armar mi prompt</a>
-  <a class="btn btn-outline-light fw-bold rounded-pill px-4 mb-2" href="#ejemplos">Ver los ejemplos</a></div>
+  <a class="btn btn-outline-light fw-bold rounded-pill px-4 me-2 mb-2" href="#plantillas">Plantillas</a>
+  <button type="button" class="btn btn-outline-light fw-bold rounded-pill px-4 mb-2" data-estudio><i class="bi bi-arrows-fullscreen me-1"></i>Modo estudio</button></div>
   <div class="col-lg-4" aria-hidden="true"><div class="cubo"><i>2D</i><i>3D</i><i>luz</i><i>sombra</i><i>color</i><i>real</i></div></div>
 </div></div></header>
 <nav class="sec-nav" aria-label="Secciones"><div class="container in">
-  <a href="#idea">La idea</a><a href="#constructor">Constructor</a><a href="#ejemplos">Ejemplos</a><a href="#tipos">Tipos</a><a href="#paginas">Páginas</a><a href="#sonidos">Sonidos</a><a href="#librerias">Librerías</a><a href="#rendimiento">Rendimiento</a><a href="#correcciones">Correcciones</a><a href="#nomenclatura">Nomenclatura</a><a href="#fuentes">Fuentes</a>
+  <a href="#idea">La idea</a><a href="#constructor">Constructor</a><a href="#plantillas">Plantillas</a><a href="#docencia">Docencia</a><a href="#ejemplos">Ejemplos</a><a href="#tipos">Tipos</a><a href="#paginas">Páginas</a><a href="#sonidos">Sonidos</a><a href="#librerias">Librerías</a><a href="#rendimiento">Rendimiento</a><a href="#correcciones">Correcciones</a><a href="#nomenclatura">Nomenclatura</a><a href="#fuentes">Fuentes</a>
 </div></nav>
 
 <main class="container pb-5">
@@ -113,11 +137,11 @@ section{padding-top:2.4rem}
   </div>
 </section>
 
-<section id="constructor"><div class="sec-h"><span>2</span><div><h2>Constructor de prompt</h2><p>Sube la escalera o marca casillas sueltas. Tu avance se guarda en este navegador.</p></div></div>
+<section id="constructor"><div class="sec-h"><span>2</span><div><h2>Constructor de prompt</h2><p>Sube la escalera, marca casillas sueltas o empieza con una plantilla. Tu avance se guarda en este navegador.</p></div><button type="button" class="btn btn-dark fw-bold rounded-pill ms-auto" data-estudio title="Trabajar con el constructor en toda la ventana"><i class="bi bi-arrows-fullscreen me-1"></i>Modo estudio</button></div>
   <div class="esc mb-3" id="escalera" role="group" aria-label="Niveles de realismo"></div>
   <div class="row g-4">
     <div class="col-lg-6 order-2 order-lg-1">
-      <div class="panel mb-3"><div class="row g-3">
+      <div class="panel mb-3" id="c-ctl"><div class="row g-3">
         <div class="col-sm-8"><label class="form-label fw-bold" for="obj">Objeto</label><select class="form-select" id="obj"></select></div>
         <div class="col-sm-4"><label class="form-label fw-bold" for="color">Color</label><input type="color" class="form-control form-control-color w-100" id="color" value="#1c7ed6"></div>
         <div class="col-12"><label class="form-label fw-bold" for="uso">¿Para qué lo quieres?</label><input class="form-control" id="uso" maxlength="200" placeholder="Ej.: explicar el volumen a alumnos de bachillerato"></div>
@@ -127,8 +151,8 @@ section{padding-top:2.4rem}
       <div id="lista"></div>
     </div>
     <div class="col-lg-6 order-1 order-lg-2"><div class="sticky-p"><div class="panel">
-      <div class="prev bg-white"><div id="visor"><div class="plano"></div><div id="estado" role="status">Dibujo 2D · 0 KB</div></div></div>
-      <div class="d-flex justify-content-between small fw-bold mt-3 mb-1"><span>Peso de lo que pides</span><span id="pesoT"></span></div>
+      <div class="prev bg-white" id="c-prev"><div id="visor"><div class="plano"></div><div id="estado" role="status">Dibujo 2D · 0 KB</div></div></div>
+      <div id="c-der"><div class="d-flex justify-content-between small fw-bold mt-3 mb-1"><span>Peso de lo que pides</span><span id="pesoT"></span></div>
       <div class="meter" role="progressbar" aria-label="Peso de lo que pides" aria-valuemin="0" aria-valuemax="100" id="met"><i></i></div>
       <p class="small mt-1 mb-2" id="nota"></p>
       <div class="row g-2 mb-3" id="datos"></div>
@@ -138,27 +162,49 @@ section{padding-top:2.4rem}
         <button class="btn btn-primary fw-bold rounded-pill px-4" id="copiar"><i class="bi bi-clipboard me-1"></i>Copiar</button>
         <button class="btn btn-outline-primary fw-bold rounded-pill" id="bajar"><i class="bi bi-download me-1"></i>Descargar .txt</button>
         <button class="btn btn-outline-primary fw-bold rounded-pill" id="foto"><i class="bi bi-image me-1"></i>Guardar imagen</button>
+        <button class="btn btn-outline-primary fw-bold rounded-pill" id="guarPl"><i class="bi bi-bookmark-plus me-1"></i>Guardar como plantilla</button>
         <button class="btn btn-outline-secondary fw-bold rounded-pill" id="limpiar">Empezar de nuevo</button>
       </div>
-      <p class="small text-secondary mb-0 mt-2">Tip: adjunta la imagen a la IA junto con el prompt. Una referencia visual aclara más que diez adjetivos.</p>
+      <p class="small text-secondary mb-0 mt-2">Tip: adjunta la imagen a la IA junto con el prompt. Una referencia visual aclara más que diez adjetivos.</p></div>
     </div></div></div>
   </div>
 </section>
 
-<section id="ejemplos"><div class="sec-h"><span>3</span><div><h2><span class="nobj"></span> ejemplos con su prompt</h2><p>Cambia el nivel para ver a todos en 2D, con volumen o realistas. Copia el prompt o ábrelo en el constructor.</p></div></div>
+<section id="plantillas"><div class="sec-h"><span>3</span><div><h2>Plantillas</h2><p>Cada una carga en el constructor un objeto, sus capas y su estilo 3D. Después la cambias a tu gusto.</p></div></div>
+  <div class="gal gal-t" id="pl"></div>
+  <h3 class="h5 fw-bold mt-4 mb-1">Mis plantillas</h3>
+  <p class="small text-secondary mb-2">Con «Guardar como plantilla» conservas lo que armaste. Se quedan en este navegador; con «Exportar» las pasas a otro equipo.</p>
+  <div class="gal gal-t" id="plMias"></div>
+  <div class="d-flex flex-wrap gap-2 mt-2"><button class="btn btn-sm btn-outline-dark fw-bold rounded-pill" id="plExp"><i class="bi bi-box-arrow-up me-1"></i>Exportar mis plantillas</button><label class="btn btn-sm btn-outline-dark fw-bold rounded-pill mb-0" for="plImp"><i class="bi bi-box-arrow-in-down me-1"></i>Importar</label><input type="file" id="plImp" accept=".json,application/json" hidden></div>
+  <div class="tip-box mt-4 d-flex flex-wrap gap-3 align-items-center"><div class="flex-grow-1" style="flex-basis:20rem"><b>Plantilla de código: escena base.</b> Un HTML que ya funciona, con escena, cámara, luz con sombra, piso, giro con el dedo, pausa fuera de pantalla, respeto a «menos movimiento» y aviso si el equipo no puede con 3D. Ábrelo con un servidor local y cambia la pieza marcada, o pégalo a la IA junto con tu prompt.</div><button class="btn btn-outline-dark fw-bold rounded-pill" id="plBase"><i class="bi bi-filetype-html me-1"></i>Descargar escena base</button></div>
+</section>
+
+<section id="docencia"><div class="sec-h"><span>4</span><div><h2>Ejemplos docencia</h2><p>Elementos sencillos de CCH-Programas, cada uno con su diseño, lo que se puede tocar, ideas para la clase y su prompt en tres niveles.</p></div></div>
+  <details class="intro-box mb-3"><summary class="fw-bold" style="cursor:pointer">Seis formas de usarlos en tus cursos</summary><ol class="mb-0 mt-2">
+    <li><b>Demostración de arranque:</b> abre el ejemplo en el modo estudio y proyéctalo los primeros cinco minutos, antes de la fórmula.</li>
+    <li><b>Predicción:</b> congela la escena, pide que escriban qué pasará al mover un control y luego compruébenlo.</li>
+    <li><b>Sube la escalera:</b> cada equipo copia el prompt básico, lo pide a una IA y lo mejora hasta el avanzado; comparan qué agregó cada capa.</li>
+    <li><b>Evaluación rápida:</b> muestra el objeto sin rótulos y que nombren sus partes (cuartiles, literales, componentes de Swing).</li>
+    <li><b>Proyecto del parcial:</b> cada equipo elige un aprendizaje del programa y entrega su elemento 3D con su prompt y una explicación de un minuto.</li>
+    <li><b>Anexo en CCH-Programas:</b> el que funcione en clase pasa como anexo de la temática, con los mismos colores del sitio.</li></ol></details>
+  <div class="chips mb-3" id="fDoc" role="tablist" aria-label="Asignatura"></div>
+  <div id="doc" role="tabpanel"></div>
+</section>
+
+<section id="ejemplos"><div class="sec-h"><span>5</span><div><h2><span class="nobj"></span> ejemplos con su prompt</h2><p>Cambia el nivel para ver a todos en 2D, con volumen o realistas. Copia el prompt o ábrelo en el constructor.</p></div></div>
   <div class="d-flex flex-wrap gap-2 mb-2 align-items-center"><b>Nivel:</b><div class="chips" id="nivelG" role="group" aria-label="Nivel de la galería"></div></div>
   <div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><b>Tema:</b><div class="chips" id="filtros" role="group" aria-label="Tema"></div><input type="search" class="form-control" style="max-width:15rem" id="busca" placeholder="Buscar ejemplo" aria-label="Buscar ejemplo"></div>
   <div class="gal" id="gal"></div>
 </section>
 
-<section id="tipos"><div class="sec-h"><span>4</span><div><h2>Tipos de diseño 3D</h2><p>Un estilo no es una sola decisión: combinas una cámara, una construcción y un acabado.</p></div></div>
+<section id="tipos"><div class="sec-h"><span>6</span><div><h2>Tipos de diseño 3D</h2><p>Un estilo no es una sola decisión: combinas una cámara, una construcción y un acabado.</p></div></div>
   <div class="intro-box mb-3"><b>Por ejemplo: isométrico + low poly + caricatura.</b> Isométrico dice desde dónde se mira, low poly dice cómo está hecho el modelo y caricatura dice cómo se pinta. Elige uno de cada grupo y se suma a tu prompt. Los de construcción y acabado muestran casi siempre la misma esfera, para que los compares.</div>
   <div class="chips mb-3" id="fTip" role="group" aria-label="Grupo de estilos"></div>
   <div class="gal gal-t" id="tip"></div>
   <p class="small text-secondary mt-2 mb-0">Los dibujos son esquemas hechos por código. El estilo se agrega al texto del prompt; la vista previa del constructor no cambia de estilo.</p>
 </section>
 
-<section id="paginas"><div class="sec-h"><span>5</span><div><h2>Páginas 3D open source para analizar</h2><p>Ábrelas, úsalas y luego lee cómo están hechas. Enlaces y licencias revisados el 31 de diciembre de 2026.</p></div></div>
+<section id="paginas"><div class="sec-h"><span>7</span><div><h2>Páginas 3D open source para analizar</h2><p>Ábrelas, úsalas y luego lee cómo están hechas. Enlaces y licencias revisados el 31 de diciembre de 2026.</p></div></div>
   <div class="row g-3" id="pags"></div>
   <div class="tip-box mt-3"><b>Que el código sea abierto no siempre incluye los modelos.</b> Antes de copiar algo, abre el archivo LICENSE del repositorio y revisa también de dónde salen los modelos, las imágenes y la música. Para aprender, vuelve a construirlo con tus propias piezas.</div>
   <h3 class="h5 fw-bold mt-4">Cómo analizar una página en 6 pasos</h3>
@@ -166,21 +212,21 @@ section{padding-top:2.4rem}
   <button type="button" class="btn btn-outline-primary fw-bold rounded-pill" id="copiaAn"><i class="bi bi-clipboard me-1"></i>Copiar prompt para analizar una página</button>
 </section>
 
-<section id="sonidos"><div class="sec-h"><span>6</span><div><h2>Sonidos</h2><p>Se generan aquí mismo con la Web Audio API: no descargan ningún archivo. Marca los que quieras en tu prompt.</p></div></div>
+<section id="sonidos"><div class="sec-h"><span>8</span><div><h2>Sonidos</h2><p>Se generan aquí mismo con la Web Audio API: no descargan ningún archivo. Marca los que quieras en tu prompt.</p></div></div>
   <canvas id="onda" class="mb-3" width="1200" height="168" role="img" aria-label="Forma de la onda del sonido que suena"></canvas>
   <div class="d-flex align-items-center gap-2 mb-3 flex-wrap"><label for="vol" class="fw-bold">Volumen</label><input type="range" class="form-range" style="max-width:220px" id="vol" min="0" max="100" value="50"></div>
   <div class="son mb-3" id="son"></div>
   <div class="tip-box"><b>El navegador no deja sonar una página hasta que la persona toca algo.</b> Pide siempre que el audio arranque con un clic, que haya un botón de silencio y que nada importante dependa solo del sonido.</div>
 </section>
 
-<section id="librerias"><div class="sec-h"><span>7</span><div><h2>Librerías para 3D, sonido y animación</h2><p>Marca las que quieras sumar al prompt. El peso es el archivo comprimido (gzip) que medí el 31 de diciembre de 2026.</p></div></div>
+<section id="librerias"><div class="sec-h"><span>9</span><div><h2>Librerías para 3D, sonido y animación</h2><p>Marca las que quieras sumar al prompt. El peso es el archivo comprimido (gzip) que medí el 31 de diciembre de 2026.</p></div></div>
   <div class="chips mb-3" id="fLib" role="group" aria-label="Tipo de librería"></div>
   <div class="tb"><table class="table align-middle"><thead><tr><th>Usar</th><th>Librería</th><th>Para qué</th><th>Licencia</th><th class="text-end">Peso</th><th>Ten en cuenta</th></tr></thead><tbody id="libs"></tbody></table></div>
   <h3 class="h5 fw-bold mt-4">Modelos, texturas y sonidos ya hechos</h3>
   <div class="row g-3" id="recursos"></div>
 </section>
 
-<section id="rendimiento"><div class="sec-h"><span>8</span><div><h2>¿Por qué tarda en cargar?</h2><p>Hay dos costos distintos: lo que se descarga y lo que la tarjeta gráfica dibuja en cada cuadro.</p></div></div>
+<section id="rendimiento"><div class="sec-h"><span>10</span><div><h2>¿Por qué tarda en cargar?</h2><p>Hay dos costos distintos: lo que se descarga y lo que la tarjeta gráfica dibuja en cada cuadro.</p></div></div>
   <div class="tb mb-3"><table class="table"><thead><tr><th>Lo que pides</th><th>Qué cuesta</th><th>Cómo pedirlo mejor</th></tr></thead><tbody>
     <tr><td>Más librerías</td><td>Descarga</td><td>Usa una sola librería 3D y cárgala solo cuando el elemento se vea en pantalla.</td></tr>
     <tr><td>Texturas grandes</td><td>Descarga y memoria</td><td>1024 px bastan para casi todo. Pide formato WebP o KTX2, o texturas dibujadas por código.</td></tr>
@@ -193,7 +239,7 @@ section{padding-top:2.4rem}
   <div class="tip-box"><b>Regla práctica:</b> si el medidor pasa a rojo, usa el modo «Por etapas». La IA se equivoca menos cuando construye una capa, la revisas y luego pides la siguiente.</div>
 </section>
 
-<section id="correcciones"><div class="sec-h"><span>9</span><div><h2>Pídelo bien: correcciones frecuentes</h2></div></div>
+<section id="correcciones"><div class="sec-h"><span>11</span><div><h2>Pídelo bien: correcciones frecuentes</h2></div></div>
   <div class="tb mb-3"><table class="table"><thead><tr><th>Se suele decir</th><th>Conviene decir</th><th>Por qué</th></tr></thead><tbody>
     <tr><td>«Hazlo hiperrealista»</td><td>«Material PBR con rugosidad 0.3, mapa de entorno, sombra suave y mapeo de tonos»</td><td>El realismo no es un botón: son capas con nombre y valor.</td></tr>
     <tr><td>«Con sombras»</td><td>«Una luz direccional que proyecte sombra y un piso que la reciba»</td><td>Sin un piso que la reciba, la sombra no se ve.</td></tr>
@@ -206,7 +252,7 @@ section{padding-top:2.4rem}
   <ul class="mb-0"><li><b>Pide un dato que cambie la forma.</b> Un cubo que crece con el volumen enseña más que un cubo que solo gira.</li><li><b>Pide un modo «¿qué pasa si…?».</b> Quitar la gravedad, invertir la polaridad o detener un engrane.</li><li><b>Pide una medida real.</b> «Taza de 9.5 cm de alto» da mejores proporciones que «una taza bonita».</li><li><b>Pide que se pueda usar sin ratón.</b> Flechas para girar, botones con nombre y una descripción en texto.</li><li><b>Corrige con una foto y una sola queja a la vez.</b> «El asa está muy delgada» funciona mejor que «no me gusta».</li></ul>
 </section>
 
-<section id="nomenclatura"><div class="sec-h"><span>10</span><div><h2>Nomenclatura: cómo se llama cada cosa</h2><p><span id="nglos"></span> términos con su nombre en inglés, que es el que verás en el código y en los programas.</p></div></div>
+<section id="nomenclatura"><div class="sec-h"><span>12</span><div><h2>Nomenclatura: cómo se llama cada cosa</h2><p><span id="nglos"></span> términos con su nombre en inglés, que es el que verás en el código y en los programas.</p></div></div>
   <div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><div class="chips" id="fGlo" role="group" aria-label="Tema del glosario"></div><input type="search" class="form-control" style="max-width:15rem" id="bGlo" placeholder="Buscar término" aria-label="Buscar término"></div>
   <dl class="glo" id="glo"></dl><p class="mb-0" id="gloNo" role="status" hidden>No hay términos con esa búsqueda.</p>
   <h3 class="h5 fw-bold mt-4">Cómo nombrar piezas y archivos</h3>
@@ -224,7 +270,7 @@ section{padding-top:2.4rem}
   <div class="tip-box mt-3"><b>Ejes y medidas:</b> en Three.js y en glTF, <b>X</b> es a lo ancho, <b>Y</b> es hacia arriba y <b>Z</b> es la profundidad. glTF mide en metros. En Blender, en cambio, el eje que apunta hacia arriba es <b>Z</b>; su exportador a glTF hace la conversión.</div>
 </section>
 
-<section id="fuentes"><div class="sec-h"><span>11</span><div><h2>Fuentes</h2></div></div>
+<section id="fuentes"><div class="sec-h"><span>13</span><div><h2>Fuentes</h2></div></div>
   <ul class="src">
     <li>Licencias y versiones: registro de npm (<a href="https://www.npmjs.com/" target="_blank" rel="noopener">npmjs.com</a>). Los pesos se midieron comprimiendo el archivo que sirve <a href="https://www.jsdelivr.com/" target="_blank" rel="noopener">jsDelivr</a>. Consulta: 31 de diciembre de 2026.</li>
     <li>Documentación de <a href="https://threejs.org/docs/" target="_blank" rel="noopener">Three.js</a> y foro oficial: <a href="https://discourse.threejs.org/t/what-are-your-best-practices-for-keeping-three-js-scenes-performant-on-mobile-devices/95775" target="_blank" rel="noopener">buenas prácticas en celulares</a> y <a href="https://discourse.threejs.org/t/how-to-optimize-shadow-rendering-in-three-js-for-better-performance/64681" target="_blank" rel="noopener">cómo optimizar sombras</a>.</li>
@@ -236,6 +282,20 @@ section{padding-top:2.4rem}
   </ul>
 </section>
 </main>
+<footer class="pie">Autor: Pedro Nequiz · 2026</footer>
+<div id="est" role="dialog" aria-modal="true" aria-label="Modo estudio del taller 3D" hidden>
+  <div class="bar">
+    <span class="tit"><i class="bi bi-badge-3d-fill me-1"></i>Estudio 3D</span>
+    <select class="form-select form-select-sm" id="est-pl" aria-label="Cargar una plantilla" style="width:12.5rem"></select>
+    <span class="flex-grow-1"></span>
+    <button type="button" class="btn btn-sm btn-outline-dark rounded-pill fw-bold" id="e-izq" aria-pressed="true" title="Mostrar u ocultar las capas"><i class="bi bi-layout-sidebar me-1"></i>Capas</button>
+    <button type="button" class="btn btn-sm btn-outline-dark rounded-pill fw-bold" id="e-der" aria-pressed="true" title="Mostrar u ocultar el prompt"><i class="bi bi-layout-sidebar-reverse me-1"></i>Prompt</button>
+    <button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold" id="e-cop"><i class="bi bi-clipboard"></i><span class="tx ms-1">Copiar</span></button>
+    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" id="e-guar" title="Guardar como plantilla"><i class="bi bi-bookmark-plus"></i><span class="tx ms-1">Guardar</span></button>
+    <button type="button" class="btn btn-sm btn-dark rounded-pill fw-bold" id="e-sal" title="Volver a la página (Esc)"><i class="bi bi-x-lg me-1"></i>Salir</button>
+  </div>
+  <div class="cu"><div id="est-izq" role="region" aria-label="Capas"></div><div id="est-cen" role="region" aria-label="Vista previa"></div><div id="est-der" role="region" aria-label="Prompt"></div></div>
+</div>
 <div id="avisos" role="status" aria-live="polite"></div>
 <script src="../libs/bootstrap-5.3.3/bootstrap.bundle.min.js"></script>
 <script src="../js/auth-config.js"></script><script src="../js/apps-gs.js"></script><script src="../js/aula-header.js"></script>
@@ -547,6 +607,35 @@ const GLO = [
 ['Grafo de escena', 'Scene graph', 'arch', 'El árbol de padres e hijos: si mueves la mesa, se mueve lo que está encima.']
 ];
 
+const conReq = ops => { const r = []; const f = k => { if (OP[k] && !r.includes(k)) { r.push(k); OP[k].req.forEach(f); } }; ops.forEach(f); return r; };
+/* ---------------- Ejemplos docencia ----------------
+   Elementos sencillos de CCH-Programas (Programa 2024), del básico al avanzado. La forma 3D está en js/3d/docencia-3d.js.
+   [id, materia, nivel 0-2, aprendizaje, nombre, color, qué construir (con su interacción), cómo se ve, para interactuar, en clase, capas extra por nivel, estilo avanzado, dibujo 2D] */
+const MAT = { est1: ['Estadística I', 'k3'], est2: ['Estadística II', 'k3'], cib1: ['Cibernética I', 'k5'], cib2: ['Cibernética II', 'k5'], mat: ['Matemáticas', 'k2'] }, NVL = [['Básico', 'l-ok'], ['Intermedio', 'l-ojo'], ['Avanzado', 'l-no']];
+const DOCE = [
+['e_dado', 'est1', 0, 'Unidad 3 · Enfoques de la probabilidad', 'Dado para el enfoque frecuencial', '#1565C0', 'un dado de seis caras que se lanza con un botón (1, 10 o 100 veces) y una tabla que cuenta cada cara; junto a cada frecuencia relativa aparece 1/6 para compararla', 'El dado rueda y cae; la tabla se llena y sus barras se acercan a la misma altura.', ['Botones Lanzar 1, 10 y 100', 'Tabla de frecuencias que se actualiza', 'Reiniciar el conteo'], ['Pide a cada equipo 30 lanzamientos y junta los resultados del grupo.', 'Pregunta antes de lanzar: ¿con cuántos lanzamientos se parecerá a 1/6?'], [[], ['fisica'], []], { aca: 'pbr' }, `<rect x="22" y="22" width="56" height="56" rx="9" fill="#fff" stroke="#1565C0" stroke-width="4"/>${[[36, 36], [64, 36], [50, 50], [36, 64], [64, 64]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#1565C0"/>`).join('')}`],
+['e_histo', 'est1', 1, 'Unidad 1 · Representación gráfica', 'Histograma en bloques', '#1565C0', 'un histograma 3D de 6 barras sobre una base, con la frecuencia escrita sobre cada barra; un deslizador cambia el número de clases y las barras se reacomodan', 'Prismas azules (el color de f en CCH-Programas) de distinta altura.', ['Editar las frecuencias de cada clase', 'Deslizador de número de clases', 'Tocar una barra para ver su intervalo'], ['Proyéctalo y pide que lean la clase modal sin la tabla.', 'Compara 4, 6 y 8 clases: ¿cuál cuenta mejor la historia?'], [[], [], []], { aca: 'pbr' }, `<g fill="#1565C0">${[18, 36, 58, 44, 24, 10].map((h, i) => `<rect x="${12 + i * 13}" y="${84 - h}" width="11" height="${h}"/>`).join('')}</g><path d="M8 86h84" stroke="#0f172a" stroke-width="3"/>`],
+['e_caja', 'est1', 2, 'Unidad 1 · Medidas estadísticas', 'Diagrama de caja y bigotes', '#1B7A3E', 'un diagrama de caja horizontal: caja de Q1 a Q3, placa roja en la mediana, bigotes hasta el mínimo y el máximo, un atípico como esfera naranja y rótulos Mín, Q1, Me, Q3 y Máx', 'Caja verde sobre una regla gris; el atípico brinca para llamar la atención.', ['Editar los cinco números', 'Mover un dato y ver si se vuelve atípico (1.5 × RIC)', 'Botón para mostrar el RIC medido'], ['Da dos grupos con la misma media y diferente caja: ¿cuál es más parejo?', 'Usa los datos reales del grupo (horas de sueño) y discútanlo.'], [[], [], ['particulas']], { aca: 'clay' }, `<path d="M10 50h20M70 50h20M10 40v20M90 40v20" stroke="#64748b" stroke-width="4"/><rect x="30" y="34" width="40" height="32" fill="#1B7A3E"/><path d="M46 32v36" stroke="#e03131" stroke-width="5"/><circle cx="96" cy="50" r="4" fill="#f08c00"/>`],
+['e_moneda', 'est2', 0, 'Unidad 1 · Distribución binomial', 'Moneda: éxito o fracaso', '#d0a348', 'una moneda que gira en el aire y cae en águila o sol; un contador de éxitos en n lanzamientos y la probabilidad binomial de ese número', 'Metal dorado con rótulos Águila y Sol; gira y rebota.', ['Botón Lanzar n veces', 'Elegir qué cuenta como éxito', 'Ver P(X = k) junto al conteo'], ['Antes de la fórmula, que adivinen: ¿qué es más probable en 10 volados, 5 águilas o 10?', 'Reto: cambia p a 0.3 (moneda cargada) y explica qué cambia.'], [[], ['fisica'], []], { aca: 'pbr' }, `<circle cx="50" cy="50" r="36" fill="#d0a348" stroke="#8a6a1c" stroke-width="4"/><circle cx="50" cy="50" r="27" fill="none" stroke="#f5dfa0" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="#5c3d0a">$</text>`],
+['e_galton', 'est2', 1, 'Unidad 1 · Distribución binomial y normal', 'Tablero de Galton', '#1565C0', 'un tablero de Galton con 8 filas de clavos en triángulo y 9 columnas abajo; las canicas rebotan a la izquierda o a la derecha y las columnas forman una campana', 'Tablero de madera, clavos metálicos y canicas azules.', ['Soltar 1 o 100 canicas', 'Deslizador de probabilidad de ir a la derecha', 'Dibujar encima la curva binomial'], ['Une binomial y normal: 8 filas son 8 ensayos y cada columna es un valor de X.', 'Con p = 0.7, que predigan hacia dónde se carga la campana.'], [[], ['particulas'], []], { con: 'high' }, `<path d="M20 10h60v80H20z" fill="#f3e3c3"/>${[...Array(6)].flatMap((_, f) => [...Array(f + 1)].map((_, i) => `<circle cx="${50 + (i - f / 2) * 9}" cy="${18 + f * 9}" r="2" fill="#64748b"/>`)).join('')}${[2, 5, 10, 14, 10, 5, 2].map((h, i) => `<rect x="${23 + i * 8}" y="${88 - h * 1.6}" width="6" height="${h * 1.6}" fill="#1565C0"/>`).join('')}`],
+['e_campana', 'est2', 2, 'Unidad 1 · Distribución normal', 'Campana de Gauss con área', '#1565C0', 'la curva normal como una pieza gruesa, con el área entre −1σ y +1σ en rojo y su porcentaje escrito; dos deslizadores mueven a y b y el área se recalcula', 'Perfil azul de la campana y una franja roja al centro que dice 68.27 %.', ['Deslizadores para a y b', 'Cambiar μ y σ', 'Mostrar el valor de z de cada extremo'], ['Regla empírica: que descubran 68, 95 y 99.7 % moviendo los extremos.', 'Problema del salón: ¿qué porcentaje mide más de 1.70 m?'], [[], [], []], { aca: 'pbr' }, `<path d="M6 84h88" stroke="#475569" stroke-width="3"/><path d="M6 84C30 84 34 18 50 18s20 66 44 66" fill="#1565C0"/><path d="M38 84c4-34 7-58 12-58s8 24 12 58z" fill="#e03131"/>`],
+['c_bits', 'cib1', 0, 'Unidad 2 · Sistemas de numeración y conversiones', 'Byte de focos', '#ffd43b', 'una fila de 8 focos que son un byte, con el peso de cada bit debajo (128 a 1); tocar un foco lo cambia entre 0 y 1 y se muestran el número en decimal y en hexadecimal', 'Focos amarillos encendidos y grises apagados, con sus pesos abajo.', ['Tocar cada foco', 'Escribir un decimal y ver qué focos prenden', 'Botón Contar que suma 1'], ['Dicta números y que los prendan en equipos; gana quien lo hace sin calculadora.', 'Reto: ¿cuál es el número más grande con 8 focos? ¿Y con 4?'], [[], [], ['halo']], { aca: 'pbr' }, `${[...Array(8)].map((_, i) => `<circle cx="${9 + i * 11.7}" cy="42" r="5" fill="${[1, 0, 1, 1, 0, 0, 1, 0][i] ? '#ffd43b' : '#e2e8f0'}" stroke="#64748b"/><text x="${9 + i * 11.7}" y="62" text-anchor="middle" font-size="6" fill="#0f172a">${2 ** (7 - i)}</text>`).join('')}`],
+['c_and', 'cib1', 1, 'Unidad 2 · Operaciones básicas del álgebra de Boole', 'Compuerta AND con interruptores', '#7B3FA0', 'una compuerta AND de dos entradas con el rótulo AND, dos interruptores A y B (azules en 1, grises en 0) y un LED de salida que solo se enciende si A y B están en 1; al lado, su tabla de verdad con la fila actual resaltada en amarillo', 'Cuerpo morado en forma de D, alambres de cobre y LED verde.', ['Tocar A y B', 'Tabla de verdad que resalta la fila', 'Cambiar a OR o NOT con un selector'], ['Que llenen la tabla de verdad con la compuerta antes de verla escrita.', 'Puente con la vida diaria: la alarma suena si la puerta está abierta AND es de noche.'], [[], [], []], { aca: 'pbr' }, `<path d="M18 30h30a20 20 0 0 1 0 40H18z" fill="#7B3FA0"/><path d="M4 40h14M4 60h14M68 50h14" stroke="#b87333" stroke-width="3"/><circle cx="88" cy="50" r="6" fill="#2f9e44"/><text x="38" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">AND</text>`],
+['c_flujo', 'cib1', 1, 'Unidad 3 · Algoritmo, diagrama de flujo y pseudocódigo', 'Diagrama de flujo con recorrido', '#1c7ed6', 'cuatro símbolos de diagrama de flujo en columna (Inicio, Proceso, Decisión y Fin) unidos por conectores, y una luz que los recorre en orden; en la decisión pregunta «¿x > 0?» y toma el camino según la respuesta', 'Óvalos verdes, rectángulo azul y rombo naranja, como en Flujo Vivo.', ['Botón Ejecutar paso a paso', 'Escribir el valor de x', 'Ver el pseudocódigo del símbolo activo'], ['Enlaza con Flujo Vivo: primero lo ven en 3D y luego lo arman ellos.', 'Prueba de escritorio: que anoten x en cada paso mientras la luz avanza.'], [[], [], []], { cam: 'iso' }, `<rect x="30" y="4" width="40" height="16" rx="8" fill="#2f9e44"/><rect x="30" y="28" width="40" height="16" fill="#1c7ed6"/><path d="M50 52l18 10-18 10-18-10z" fill="#f08c00"/><rect x="30" y="80" width="40" height="16" rx="8" fill="#2f9e44"/><path d="M50 20v8M50 44v8M50 72v8" stroke="#64748b" stroke-width="3"/>`],
+['c_kmap', 'cib1', 2, 'Unidad 2 · Mapas de Karnaugh', 'Mapa de Karnaugh en relieve', '#7048e8', 'un mapa de Karnaugh de 3 variables (2 × 4, columnas en código Gray 00, 01, 11, 10) para F = Σm(0, 4, 5, 6, 7): las celdas con 1 se levantan y cada grupo es una caja translúcida, verde si es fila y morada si es columna; abajo se arma F = A + B̅C̅ letra por letra', 'Celdas amarillas levantadas y dos grupos de vidrio de color.', ['Tocar celdas para poner 1 o 0', 'Botón Agrupar paso a paso', 'Ver de qué encabezado sale cada literal'], ['Mismo color que tu laboratorio de Karnaugh: fila verde, columna morada, negadas en rojo.', 'Reto: quita el 1 de m0 y que digan cómo cambia la fórmula.'], [[], [], []], { cam: 'iso' }, `<g stroke="#fff" stroke-width="2">${[...Array(8)].map((_, i) => `<rect x="${10 + i % 4 * 20}" y="${30 + (i / 4 | 0) * 20}" width="20" height="20" fill="${[1, 0, 0, 0, 1, 1, 1, 1][i] ? '#fff3bf' : '#f1f5f9'}"/>`).join('')}</g><rect x="9" y="49" width="82" height="22" rx="4" fill="none" stroke="#2f9e44" stroke-width="3"/><rect x="8" y="28" width="24" height="44" rx="4" fill="none" stroke="#7048e8" stroke-width="3"/>`],
+['c_objeto', 'cib2', 0, 'Unidad 1 · Conceptos básicos de la programación orientada a objetos', 'Clase y objetos: el molde', '#e8590c', 'un molde metálico rotulado Clase y tres galletas rotuladas obj1, obj2 y obj3, cada una de un color (sus atributos); al tocar una galleta se muestran sus atributos y el código new que la creó', 'Molde plateado y galletas de colores que saltan por turnos.', ['Tocar cada objeto', 'Cambiar el color (atributo) de un objeto', 'Botón new que crea otro objeto'], ['Primera clase de POO: «la clase no es la galleta, es el molde».', 'Que cada alumno escriba los atributos de su propia galleta en Java.'], [[], [], []], { aca: 'clay' }, `<rect x="6" y="30" width="34" height="34" rx="8" fill="none" stroke="#adb5bd" stroke-width="6"/>${['#e8590c', '#1c7ed6', '#2f9e44'].map((c, i) => `<rect x="${48 + i * 16}" y="40" width="14" height="14" rx="4" fill="${c}"/>`).join('')}`],
+['c_arreglo', 'cib2', 1, 'Unidad 2 · Arreglos unidimensionales', 'Arreglo con su recorrido for', '#e03131', 'un arreglo de 6 cajones con su índice [0] a [5] y su valor, y una flecha que los recorre como un for, de uno en uno; junto, el código for con la línea actual resaltada y el valor de i', 'Cajones grises con números, índices abajo y una flecha roja que avanza.', ['Botón Paso', 'Editar los valores', 'Cambiar for por for-each'], ['Pide que digan el valor de i antes de que la flecha avance.', 'Reto: encuentra el mayor del arreglo siguiendo la flecha.'], [[], [], []], {}, `${[7, 3, 9, 1, 5, 8].map((v, i) => `<rect x="${4 + i * 16}" y="40" width="14" height="18" fill="#f1f5f9" stroke="#64748b"/><text x="${11 + i * 16}" y="53" text-anchor="middle" font-size="9" fill="#0f172a">${v}</text>`).join('')}<path d="M27 22l-6 10h12z" transform="rotate(180 27 27)" fill="#e03131"/>`],
+['c_herencia', 'cib2', 2, 'Unidad 3 · Herencia y jerarquía de objetos', 'Jerarquía de clases', '#7B3FA0', 'un diagrama de clases 3D: el bloque Figura arriba y Círculo y Rectángulo abajo, unidos con la flecha de herencia de UML, y el método area() que cambia de fórmula en cada hija (polimorfismo)', 'Bloques de color con su nombre y una flecha hueca hacia la clase padre.', ['Tocar una clase para ver su código', 'Botón area() que calcula en cada hija', 'Agregar una clase Triángulo'], ['Puente de UML a Java: primero el diagrama en 3D y luego el extends.', 'Pregunta: ¿qué hereda Círculo de Figura y qué sobrescribe?'], [[], [], []], { cam: 'iso' }, `<rect x="30" y="8" width="40" height="18" rx="3" fill="#7B3FA0"/><rect x="6" y="70" width="40" height="18" rx="3" fill="#1c7ed6"/><rect x="54" y="70" width="40" height="18" rx="3" fill="#2f9e44"/><path d="M26 70V50h48v20M50 50V34" fill="none" stroke="#64748b" stroke-width="3"/><path d="M44 36l6-9 6 9z" fill="#fff" stroke="#64748b" stroke-width="2"/>`],
+['c_ventana', 'cib2', 2, 'Unidad 4 · Jerarquía de clases de Swing', 'Ventana Swing en capas', '#1c7ed6', 'una ventana de Swing separada en capas como despiece: JFrame, JPanel, JLabel y JButton, cada capa con su nombre; al pulsar el JButton se ve el evento que llega al código', 'Placas delgadas que se separan y se juntan; el botón es azul.', ['Control para separar las capas', 'Pulsar el JButton', 'Ver qué contenedor guarda a cada componente'], ['Explica qué contiene a qué antes de escribir add().', 'Que dibujen en papel las capas de su propia ventana.'], [[], ['despiece'], []], { aca: 'pbr' }, `<rect x="10" y="12" width="80" height="70" rx="4" fill="#dee2e6"/><rect x="16" y="24" width="68" height="52" fill="#fff"/><rect x="26" y="32" width="48" height="10" fill="#fff3bf"/><rect x="34" y="52" width="32" height="12" rx="6" fill="#1c7ed6"/>`],
+['m_fraccion', 'mat', 0, 'Matemáticas I · Unidad 1 · Representaciones de un número racional', 'Pastel de fracciones', '#e8590c', 'un pastel cortado en 8 rebanadas iguales, con 3 rebanadas de color que salen un poco del centro, y el rótulo 3/8; al tocar una rebanada entra o sale y la fracción se actualiza', 'Rebanadas beige y naranjas, rótulo con la fracción.', ['Tocar rebanadas', 'Cambiar el número de partes', 'Ver la fracción como decimal y porcentaje'], ['Fracciones equivalentes: 2/4 y 4/8 con el mismo pastel.', 'Con fracciones propias primero, como en tus cuadernos.'], [[], [], []], { aca: 'clay' }, `<circle cx="50" cy="50" r="38" fill="#f3e3c3"/><path d="M50 50V12A38 38 0 0 1 88 50z" fill="#e8590c"/><path d="M50 50 88 50A38 38 0 0 1 77 77z" fill="#e8590c"/><g stroke="#fff" stroke-width="2">${[...Array(8)].map((_, i) => `<path d="M50 50l${(38 * Math.sin(i * Math.PI / 4)).toFixed(1)} ${(-38 * Math.cos(i * Math.PI / 4)).toFixed(1)}"/>`).join('')}</g>`],
+['m_pitagoras', 'mat', 1, 'Matemáticas II · Unidad 4 · Teorema de Pitágoras y su recíproco', 'Pitágoras con cuadrados', '#1565C0', 'un triángulo rectángulo de catetos 3 y 4 con un cuadrado sobre cada lado, de área 9, 16 y 25 escrita en cada uno; un deslizador cambia los catetos y las áreas se recalculan', 'Cuadrados azul (a), verde (b) y ocre (c), los colores de a, b y c en CCH-Programas.', ['Deslizadores para los catetos', 'Mostrar la suma 9 + 16 = 25', 'Cuadrícula para contar unidades'], ['Demostración visual antes de la fórmula.', 'Recíproco: que prueben con 5, 6 y 7 y digan si es rectángulo.'], [[], [], []], {}, `<path d="M30 70h40V40z" fill="#f8f9fa" stroke="#0f172a" stroke-width="2"/><rect x="30" y="70" width="40" height="22" fill="#2E7D32"/><rect x="70" y="40" width="22" height="30" fill="#1565C0"/><path d="M30 70 70 40 50 14 10 44z" fill="#B45309"/>`],
+['m_circulo', 'mat', 2, 'Matemáticas IV · Unidad 4 · Círculo unitario, funciones seno y coseno', 'Círculo unitario vivo', '#e03131', 'un círculo unitario con sus ejes y un punto que gira; desde el punto bajan una barra roja (seno) y una azul (coseno) que cambian de tamaño; a un lado se dibuja la onda del seno mientras gira', 'Anillo gris, punto rojo y dos barras de color que crecen y se encogen.', ['Arrastrar el punto', 'Mostrar el ángulo en grados y radianes', 'Dibujar la gráfica de sen y cos'], ['Que identifiquen en qué cuadrante el seno es negativo.', 'Une con fenómenos periódicos: la rueda de la fortuna.'], [[], [], []], {}, `<circle cx="50" cy="50" r="34" fill="none" stroke="#475569" stroke-width="3"/><path d="M8 50h84M50 8v84" stroke="#94a3b8" stroke-width="2"/><path d="M72 24v26" stroke="#e03131" stroke-width="4"/><path d="M50 50h22" stroke="#1565C0" stroke-width="4"/><circle cx="72" cy="24" r="5" fill="#e03131"/>`]
+].map(a => ({ id: a[0], m: a[1], nv: a[2], ap: a[3], n: a[4], color: a[5], d: a[6], v: a[7], int: a[8], cl: a[9], x: a[10], est: a[11], s: a[12], t: 'docencia', lib: 'three' }));
+DOCE.forEach(d => O[d.id] = d);
+/** Capas de cada nivel, siguiendo la escalera del constructor: básico (forma, luz y giro), intermedio (sombra, detalle, animación y controles), avanzado (material realista y cuidado del rendimiento). */
+const NVC = [['vol', 'luz', 'orbitar', 'etiquetas', 'texto', 'respaldo'], ['sombra', 'contacto', 'det', 'bisel', 'anim', 'panel', 'diferida', 'pausa'], ['suaves', 'tres', 'pbr', 'textura', 'reflejos', 'tono', 'hover', 'adapta', 'calma']];
+const estadoDoc = (d, n) => ({ obj: d.id, color: d.color, uso: `enseñar «${d.ap}» de ${MAT[d.m][0]} (CCH-UNAM, Programa 2024) a alumnos de bachillerato; que se entienda en el proyector y en el celular`, motor: 'auto', modo: n === 2 ? 'etapas' : 'uno', ops: conReq(NVC.slice(0, n + 1).flat().concat(...d.x.slice(0, n + 1))), libs: [], son: [], est: n === 2 ? { ...d.est } : {} });
+
 const CL = 'aula-prompt-3d'; let E = { obj: 'taza', color: '#1c7ed6', uso: '', motor: 'auto', modo: 'uno', ops: [], libs: [], son: [], est: {} };
 try { const g = JSON.parse(localStorage.getItem(CL) || 'null'); if (g && O[g.obj]) E = { ...E, ...g, ops: (g.ops || []).filter(i => OP[i]), libs: (g.libs || []).filter(i => L[i] && !L[i].motor), son: (g.son || []).filter(i => SON.some(s => s.id === i)), est: Object.fromEntries(Object.entries(g.est || {}).filter(([k, i]) => TP[i] && TP[i].g === k && k !== 'ui')) }; } catch (e) {}
 const guarda = () => { try { localStorage.setItem(CL, JSON.stringify(E)); } catch (e) {} };
@@ -588,7 +677,7 @@ let fps = 0, fA = 0; setInterval(() => { if (!estudio || !on('vol')) return; con
 
 /* ---------------- Vista previa ---------------- */
 let estudio = null, carga = null; const COL = ['#1c7ed6', '#2f9e44', '#e8590c', '#7048e8', '#d6336c'];
-const abre = () => carga = carga || import('../js/3d/estudio-prompts.js').then(m => m.crearEstudio($('#visor'))).then(e => { estudio = e; e.alTocar(() => { if (on('clic')) { E.color = COL[(COL.indexOf(E.color) + 1) % COL.length]; $('#color').value = E.color; pinta(); } if (E.son.length) sonar(E.son[0]); }); return e; }).catch(e => { console.warn('[prompts 3D]', e); carga = null; $('#estado').textContent = 'Este equipo no pudo mostrar el 3D; el prompt sí funciona.'; return null; });
+const abre = () => carga = carga || Promise.all([import('../js/3d/estudio-prompts.js'), import('../js/3d/docencia-3d.js')]).then(([m, d]) => { d.registra(m.OBJ); return m.crearEstudio($('#visor')); }).then(e => { estudio = e; setTimeout(minPl, 80); e.alTocar(() => { if (on('clic')) { E.color = COL[(COL.indexOf(E.color) + 1) % COL.length]; $('#color').value = E.color; pinta(); } if (E.son.length) sonar(E.son[0]); }); return e; }).catch(e => { console.warn('[prompts 3D]', e); carga = null; $('#estado').textContent = 'Este equipo no pudo mostrar el 3D; el prompt sí funciona.'; return null; });
 async function vista() {
   const o = O[E.obj]; $('#visor .plano').innerHTML = svg(o, E.color); if (!on('vol')) { $('#visor').classList.remove('tresd'); $('#estado').textContent = `${o.n} · dibujo 2D · 0 KB de librerías`; datos(); return; }
   if (!estudio) $('#estado').textContent = 'Descargando la librería 3D…'; const e = await abre(); if (!e || !on('vol')) return; e.aplicar({ obj: E.obj, nombre: o.n, color: E.color, ops: new Set(E.ops) }); $('#visor').classList.add('tresd'); const n = E.ops.filter(i => OP[i].ve).length; $('#estado').textContent = `${o.n} · ${n} ${n === 1 ? 'capa visible' : 'capas visibles'}${on('orbitar') ? ' · arrastra para girar' : ''}`; datos();
@@ -596,7 +685,7 @@ async function vista() {
 
 /* ---------------- Interfaz ---------------- */
 $$('.nobj').forEach(x => x.textContent = OBJ.length);
-$('#obj').innerHTML = Object.entries(TEMAS).map(([k, t]) => `<optgroup label="${t[0]}">${OBJ.filter(o => o.t === k).map(o => `<option value="${o.id}">${o.n}</option>`).join('')}</optgroup>`).join('');
+$('#obj').innerHTML = Object.entries(TEMAS).map(([k, t]) => `<optgroup label="${t[0]}">${OBJ.filter(o => o.t === k).map(o => `<option value="${o.id}">${o.n}</option>`).join('')}</optgroup>`).join('') + Object.entries(MAT).map(([k, t]) => `<optgroup label="Docencia · ${t[0]}">${DOCE.filter(d => d.m === k).map(d => `<option value="${d.id}">${d.n}</option>`).join('')}</optgroup>`).join('');
 $('#motor').innerHTML = '<option value="auto">Automática (según el objeto)</option>' + LB.filter(l => l.motor).map(l => `<option value="${l.id}">${l.n} · ${kb(l.kb)}</option>`).join('');
 $('#escalera').innerHTML = NIV.map((n, i) => `<button type="button" class="${['k2', 'k2', 'k4', 'k4', 'k5', 'k5', 'k1', 'k3'][i]}" style="--n:${i}" data-n="${i}" aria-pressed="false"><i class="bi ${n[1]}"></i>${n[0]}</button>`).join('');
 $('#lista').innerHTML = GR.map((g, i) => `<details class="grp ${g[2]}" ${i < 3 ? 'open' : ''}><summary><i class="bi ${g[1]}"></i>${g[0]}<span class="ct" data-ct="${i}"></span><i class="bi bi-chevron-down ar"></i></summary>${g[4].map(a => `<div class="it" data-it="${a[0]}"><input type="checkbox" class="form-check-input" id="o-${a[0]}" data-op="${a[0]}"><label for="o-${a[0]}">${a[1]}${a[7] ? '' : '<span class="solo">solo en el prompt</span>'}<span class="w">${a[2]}</span></label><span class="co">${a[4] < 0 ? '<span style="color:#1b5e2b">aligera</span>' : a[4] >= 3 ? '<span style="color:#a61e1e">pesa mucho</span>' : a[4] === 2 ? 'pesa' : ''}</span></div>`).join('')}</details>`).join('');
@@ -647,9 +736,178 @@ $('#tip').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 $('#estilos').onclick = e => { const b = e.target.closest('[data-quita]'); if (b) { delete E.est[b.dataset.quita]; pinta(); } };
 $('#copiaAn').onclick = () => copia(`Actúa como desarrollador front-end especialista en gráficos 3D para la web y explica en español sencillo.\nVoy a pegarte el código o el enlace del repositorio de una página 3D: [PEGA AQUÍ].\n\n1. Di qué cámara, construcción y acabado usa (por ejemplo: isométrica, low poly, caricatura).\n2. Haz una tabla con sus librerías, versión, licencia y para qué usa cada una.\n3. Explica la escena en orden: cámara, luces, objetos, materiales y animación. Cita el archivo donde está cada parte.\n4. Di qué hace para cargar rápido y qué le falta.\n5. Dime qué licencia tienen el código y, por separado, los modelos, texturas y sonidos. Si no lo sabes, dilo.\n6. Propón un ejercicio pequeño para rehacer una sola pieza con objetos propios.\n\nNo inventes archivos ni funciones: si no puedes ver algo, pídemelo.`);
 
+/* ---------------- Plantillas ----------------
+   [id, nombre, ícono, color, para qué sirve, objeto, color del objeto, capas (sus requisitos se marcan solos), estilos 3D, sonidos, entrega, uso] */
+const PL = [
+['producto', 'Foto de producto', 'bi-camera-fill', 'k4', 'Como en un catálogo: luz de estudio, sombra suave y reflejos.', 'taza', '#e8590c', ['det', 'bisel', 'sombra', 'suaves', 'contacto', 'tres', 'pbr', 'textura', 'reflejos', 'tono', 'giro', 'orbitar', 'diferida', 'respaldo'], { cam: 'persp', aca: 'pbr' }, [], 'uno', 'mostrar el objeto como en la foto de un catálogo'],
+['maqueta', 'Maqueta para la clase', 'bi-easel-fill', 'k3', 'Piezas con nombre, controles y descripción para explicar.', 'molecula', '#e03131', ['det', 'sombra', 'contacto', 'etiquetas', 'orbitar', 'panel', 'texto', 'respaldo'], { cam: 'persp', aca: 'clay' }, [], 'uno', 'explicar sus partes a alumnos de bachillerato'],
+['diorama', 'Diorama isométrico', 'bi-grid-3x3-gap-fill', 'k5', 'Un mundo pequeño de pocos polígonos, visto desde arriba.', 'casa', '#2f9e44', ['sombra', 'contacto', 'giro', 'particulas', 'calma'], { cam: 'iso', con: 'low', aca: 'toon' }, [], 'uno', 'una escena pequeña y amable para la portada'],
+['juguete', 'Juguete de plastilina', 'bi-emoji-smile-fill', 'k1', 'Formas suaves y mate que reaccionan al tocarlas.', 'robot', '#f08c00', ['bisel', 'sombra', 'suaves', 'contacto', 'pbr', 'relieve', 'anim', 'hover', 'clic'], { cam: 'persp', aca: 'clay' }, ['burbuja'], 'uno', ''],
+['vitrina', 'Vitrina de vidrio y metal', 'bi-gem', 'k2', 'Brillos, refracción y fondo oscuro de estudio.', 'gema', '#7048e8', ['det', 'sombra', 'suaves', 'tres', 'pbr', 'reflejos', 'vidrio', 'refrac', 'tono', 'fondo', 'giro', 'adapta'], { cam: 'persp', con: 'high', aca: 'pbr' }, [], 'etapas', ''],
+['fisica', 'Simulación con física', 'bi-arrow-down-circle-fill', 'k3', 'Cae, rebota y se lanza otra vez al tocarla.', 'pelota', '#1c7ed6', ['sombra', 'contacto', 'fisica', 'orbitar', 'panel', 'pausa'], { cam: 'persp' }, ['clic'], 'uno', 'mostrar la gravedad y el rebote'],
+['espacio', 'Escena espacial', 'bi-stars', 'k5', 'Fondo oscuro, resplandor, partículas y nombres.', 'solar', '#ffb020', ['fondo', 'particulas', 'halo', 'anim', 'orbitar', 'etiquetas', 'pausa', 'calma'], { cam: 'persp' }, ['espacial'], 'etapas', ''],
+['pantalla', 'Presentar tu página', 'bi-phone-fill', 'k1', 'Un teléfono que flota y se inclina hacia el puntero.', 'telefono', '#1c7ed6', ['sombra', 'suaves', 'contacto', 'pbr', 'reflejos', 'barniz', 'tono', 'flotar', 'puntero'], { cam: 'persp', aca: 'pbr' }, [], 'uno', 'presentar una página web en un teléfono'],
+['ligera', 'Ligera para celular', 'bi-speedometer2', 'k3', 'Lo mínimo para que se vea bien y cargue rápido.', 'dado', '#1c7ed6', ['sombra', 'contacto', 'giro', 'diferida', 'pausa', 'adapta', 'calma', 'texto', 'respaldo'], { cam: 'persp' }, [], 'uno', ''],
+['plano', 'Plano de alambre', 'bi-rulers', 'k2', 'Se ven las aristas para explicar cómo está hecho.', 'engranes', '#1c7ed6', ['det', 'anim', 'orbitar', 'etiquetas', 'panel', 'texto'], { cam: 'iso', con: 'high', aca: 'alam' }, [], 'uno', 'explicar cómo embonan los engranes'],
+['historia', 'Historia con scroll', 'bi-mouse', 'k4', 'La escena avanza mientras bajas la página.', 'cohete', '#e03131', ['sombra', 'contacto', 'anim', 'particulas', 'scroll', 'diferida', 'calma'], { cam: 'persp' }, ['aire'], 'etapas', ''],
+['bloques', 'Mundo de bloques', 'bi-bricks', 'k5', 'Todo hecho de cubitos, como en un videojuego.', 'letras', '#2f9e44', ['sombra', 'contacto', 'giro', 'orbitar'], { cam: 'iso', con: 'voxel' }, [], 'uno', '']
+].map(a => ({ id: a[0], n: a[1], i: a[2], k: a[3], v: a[4], obj: a[5], color: a[6], ops: ['vol', 'luz', ...a[7]], est: a[8], son: a[9], modo: a[10], uso: a[11] }));
+const CP = 'aula-prompt-3d-plantillas', colorOk = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#1c7ed6';
+/** Limpia una plantilla guardada o importada: solo quedan objetos, capas, estilos y sonidos que existen. */
+const limpiaPl = p => p && O[p.obj] && typeof p.n === 'string' && p.n.trim() ? { id: String(p.id || 'm' + Math.random().toString(36).slice(2, 9)).replace(/[^\w-]/g, '').slice(0, 20), n: p.n.trim().slice(0, 60), mia: 1, i: 'bi-bookmark-star-fill', k: 'k2', obj: p.obj, color: colorOk(p.color), uso: String(p.uso || '').slice(0, 200), motor: L[p.motor] && L[p.motor].motor ? p.motor : 'auto', modo: p.modo === 'etapas' ? 'etapas' : 'uno', ops: (p.ops || []).filter(i => OP[i]), libs: (p.libs || []).filter(i => L[i] && !L[i].motor), son: (p.son || []).filter(i => SON.some(s => s.id === i)), est: Object.fromEntries(Object.entries(p.est || {}).filter(([g, i]) => TP[i] && TP[i].g === g)) } : null;
+let MIAS = []; try { const g = JSON.parse(localStorage.getItem(CP) || '[]'); if (Array.isArray(g)) MIAS = g.map(limpiaPl).filter(Boolean).slice(0, 40); } catch (e) {}
+const guardaMias = () => { try { localStorage.setItem(CP, JSON.stringify(MIAS.map(({ mia, i, k, ...p }) => p))); } catch (e) { avisa('No se pudo guardar en este navegador'); } };
+const plDe = id => PL.find(p => p.id === id) || MIAS.find(p => p.id === id);
+/** Carga la plantilla en el constructor; las capas piden sus requisitos. */
+function usaPl(p, ir = true) {
+  E = { ...E, obj: p.obj, color: colorOk(p.color), uso: p.uso || '', motor: p.motor || 'auto', modo: p.modo || 'uno', ops: conReq(p.ops), libs: [...(p.libs || [])], son: [...(p.son || [])], est: { ...(p.est || {}) } };
+  antes = null; pinta(); avisa(`Plantilla «${p.n}» cargada`); if (ir && !enE()) $('#constructor').scrollIntoView();
+}
+const capasPl = p => conReq(p.ops).length, estPl = p => Object.values(p.est || {}).map(i => TP[i].n);
+const tarjPl = p => `<article class="gc ${p.k}" data-plc="${p.id}"><div class="gv">${svg(O[p.obj], colorOk(p.color))}</div><div class="gb"><b><i class="bi ${p.i} me-1"></i>${esc(p.n)}</b>${p.v ? `<span>${esc(p.v)}</span>` : ''}<span class="li"><i class="bi bi-box-seam me-1"></i>${esc(O[p.obj].n)} · ${capasPl(p)} capas${p.modo === 'etapas' ? ' · por etapas' : ''}</span>${estPl(p).length ? `<div class="tg">${estPl(p).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<div class="pbt"><button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold" data-pl="${p.id}">Usar</button><button type="button" class="btn btn-sm btn-outline-dark rounded-pill fw-bold" data-ple="${p.id}"><i class="bi bi-arrows-fullscreen me-1"></i>En estudio</button>${p.mia ? `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill ms-auto" data-plb="${p.id}" aria-label="Borrar la plantilla ${esc(p.n)}"><i class="bi bi-trash"></i></button>` : ''}</div></div></article>`;
+function pintaPl() {
+  $('#pl').innerHTML = PL.map(tarjPl).join('');
+  $('#plMias').innerHTML = MIAS.length ? MIAS.map(tarjPl).join('') : '<div class="vacio">Aún no guardas ninguna. Arma algo en el constructor y pulsa «Guardar como plantilla».</div>';
+  $('#plExp').disabled = !MIAS.length;
+  $('#est-pl').innerHTML = '<option value="">Cargar una plantilla…</option><optgroup label="Plantillas">' + PL.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('') + '</optgroup>' + (MIAS.length ? '<optgroup label="Mis plantillas">' + MIAS.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('') + '</optgroup>' : '');
+  minPl();
+}
+const mini = {};
+/** Si la librería 3D ya se descargó, las tarjetas muestran la plantilla en 3D; si no, queda el dibujo 2D. */
+function minPl() {
+  if (!estudio) return; [...PL, ...MIAS].forEach(p => { const v = $(`[data-plc="${p.id}"] .gv`); if (!v) return; const ops = conReq(p.ops), k = p.obj + p.color + ops.join(); if (!ops.includes('vol')) return; try { mini[k] = mini[k] || estudio.miniatura({ obj: p.obj, nombre: O[p.obj].n, color: colorOk(p.color), ops: new Set(ops) }); v.innerHTML = `<img src="${mini[k]}" alt="${esc(p.n)} en 3D">`; } catch (e) {} });
+}
+function guardaPl() {
+  const n = (prompt('Nombre de tu plantilla', `${O[E.obj].n} · mía`) || '').trim().slice(0, 60); if (!n) return;
+  const p = limpiaPl({ ...E, id: 'm' + Date.now().toString(36), n, v: '' }); MIAS = [p, ...MIAS.filter(x => x.n !== n)].slice(0, 40); guardaMias(); pintaPl(); avisa(`«${n}» quedó en Mis plantillas`);
+}
+const clicPl = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, p = plDe(d.pl || d.ple || d.plb); if (!p) return; if (d.pl) usaPl(p); else if (d.ple) { usaPl(p, false); modoEst(true); } else if (d.plb && confirm(`¿Borrar la plantilla «${p.n}»?`)) { MIAS = MIAS.filter(x => x !== p); guardaMias(); pintaPl(); avisa('Plantilla borrada'); } };
+$('#pl').onclick = clicPl; $('#plMias').onclick = clicPl; $('#guarPl').onclick = guardaPl; $('#e-guar').onclick = guardaPl;
+$('#est-pl').onchange = e => { const p = plDe(e.target.value); e.target.value = ''; if (p) usaPl(p, false); };
+$('#plExp').onclick = () => { const u = URL.createObjectURL(new Blob([JSON.stringify({ tipo: 'aula-prompt-3d-plantillas', version: 1, plantillas: MIAS.map(({ mia, i, k, ...p }) => p) }, null, 2)], { type: 'application/json' })); baja('mis-plantillas-3d.json', u); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+$('#plImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { if (f.size > 200000) throw 0; const j = JSON.parse(await f.text()), nv = (Array.isArray(j) ? j : j.plantillas || []).map(limpiaPl).filter(Boolean); if (!nv.length) throw 0; const ya = new Set(MIAS.map(p => p.n)); nv.forEach(p => { if (ya.has(p.n)) p.n = (p.n + ' (2)').slice(0, 60); p.id = 'm' + Math.random().toString(36).slice(2, 9); }); MIAS = [...nv, ...MIAS].slice(0, 40); guardaMias(); pintaPl(); avisa(`Importé ${nv.length} plantilla${nv.length > 1 ? 's' : ''}`); } catch (x) { avisa('Ese archivo no tiene plantillas de este taller'); } };
+/* Plantilla de código: un HTML que ya funciona, con Three.js desde jsDelivr */
+const FS = '</' + 'script>', BASE = `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escena 3D base</title>
+<!-- Plantilla del Taller de prompts 3D (Aula Digital CCH). Ábrela con un servidor local, por ejemplo la extensión Live Server. -->
+<style>
+  html, body { margin: 0; background: #fff; color: #1e293b; font-family: system-ui, 'Segoe UI', Arial, sans-serif; }
+  #escena { position: relative; height: min(80vh, 560px); margin: 1rem; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
+  #escena canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  #aviso { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; }
+  footer { font-size: .78rem; color: #56637a; text-align: center; padding: .4rem 0 1rem; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }${FS}
+</head>
+<body>
+<div id="escena" role="img" aria-label="Escena 3D: escribe aquí lo que se ve"><div id="aviso">Cargando la escena 3D…</div></div>
+<footer>Autor: tu nombre · 2026</footer>
+<script>setTimeout(() => { const a = document.getElementById('aviso'); if (a) a.textContent = 'No se pudo descargar Three.js. Revisa tu conexión.'; }, 9000);${FS}
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const caja = document.getElementById('escena'), aviso = document.getElementById('aviso');
+const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 1. Dibujante (renderer). Si el equipo no tiene WebGL, se queda el mensaje.
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { aviso.textContent = 'Este equipo no puede mostrar 3D.'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));   // nunca más de 2
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;          // los brillos no se queman
+caja.prepend(renderer.domElement); aviso.remove();
+
+// 2. Escena y cámara. Y es hacia arriba y se mide en metros.
+const escena = new THREE.Scene(); escena.background = new THREE.Color('#ffffff');
+const camara = new THREE.PerspectiveCamera(40, 1, 0.1, 100); camara.position.set(3, 2.2, 5);
+
+// 3. Luces: una ambiental suave y una principal con sombra.
+escena.add(new THREE.HemisphereLight('#ffffff', '#cbd5e1', 1.2));
+const sol = new THREE.DirectionalLight('#fff3e0', 2.4);
+sol.position.set(-3, 6, 4); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+escena.add(sol);
+
+// 4. Piso que solo muestra la sombra.
+const piso = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.ShadowMaterial({ opacity: 0.18 }));
+piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; escena.add(piso);
+
+// 5. TU OBJETO: cambia esta pieza (o pide a la IA que la cambie con tu prompt).
+const objeto = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: '#1c7ed6', roughness: 0.4 }));
+objeto.position.y = 0.7; objeto.castShadow = true; escena.add(objeto);
+
+// 6. Girar con el dedo o el ratón, sin atravesar el piso.
+const control = new OrbitControls(camara, renderer.domElement);
+control.enableDamping = true; control.target.set(0, 0.7, 0); control.maxPolarAngle = Math.PI * 0.49;
+
+// 7. El tamaño sigue a la caja.
+new ResizeObserver(() => { const w = caja.clientWidth, h = caja.clientHeight; renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); }).observe(caja);
+
+// 8. Animación con el tiempo real; se pausa fuera de pantalla o con la pestaña oculta.
+let antes = performance.now(), visible = true;
+function cuadro(ahora) {
+  const dt = Math.min((ahora - antes) / 1000, 0.05); antes = ahora;
+  if (!calma) objeto.rotation.y += dt * 0.5;
+  control.update(); renderer.render(escena, camara);
+}
+const marcha = () => { antes = performance.now(); renderer.setAnimationLoop(visible && !document.hidden ? cuadro : null); };
+new IntersectionObserver(e => { visible = e[0].isIntersecting; marcha(); }).observe(caja);
+document.addEventListener('visibilitychange', marcha);
+${FS}
+</body>
+</html>
+`;
+$('#plBase').onclick = () => { const u = URL.createObjectURL(new Blob([BASE], { type: 'text/html;charset=utf-8' })); baja('escena-3d-base.html', u); setTimeout(() => URL.revokeObjectURL(u), 1000); avisa('Descargué escena-3d-base.html'); };
+
+/* ---------------- Modo estudio ----------------
+   El constructor llena la ventana: capas a la izquierda, vista al centro y prompt a la derecha. En celular, vista arriba y una pestaña abajo.
+   Vive en la dirección como #estudio: se puede compartir y el botón Atrás lo cierra. Three.js se descarga igual que fuera: solo con Volumen marcado. */
+const cE = document.body.classList, enE = () => cE.contains('estudio'), CEs = 'aula-prompt-3d-estudio', movil = () => innerWidth < 768; let dentro = false, marcas = [], foco = null;
+const fondo = () => $$('#app-header,.hero-header,.sec-nav,main,.pie');
+const mueve = (el, a) => { const c = document.createComment('estudio'); el.before(c); marcas.push([c, el]); a.append(el); };
+const hay = k => !$('#est').classList.contains('sin-' + k);
+function paneles(i, d) { if (movil() && i === d) { i = true; d = false; } $('#est').classList.toggle('sin-izq', !i); $('#est').classList.toggle('sin-der', !d); $('#e-izq').setAttribute('aria-pressed', i); $('#e-der').setAttribute('aria-pressed', d); if (!movil()) try { localStorage.setItem(CEs, JSON.stringify([i, d])); } catch (e) {} }
+function sincroniza() {
+  const v = location.hash === '#estudio'; if (v === enE()) return;
+  cE.toggle('estudio', v); $('#est').hidden = !v; fondo().forEach(x => x.inert = v);
+  if (v) { foco = document.activeElement; mueve($('#escalera'), $('#est-izq')); mueve($('#c-ctl'), $('#est-izq')); mueve($('#lista'), $('#est-izq')); mueve($('#c-prev'), $('#est-cen')); mueve($('#c-der'), $('#est-der')); let g; try { g = JSON.parse(localStorage.getItem(CEs)); } catch (e) {} paneles(...(movil() ? [true, false] : Array.isArray(g) ? [!!g[0], !!g[1]] : [true, true])); $('#e-sal').focus(); }
+  else { marcas.forEach(([c, el]) => c.replaceWith(el)); marcas = []; $('#constructor').scrollIntoView({ behavior: 'instant' }); if (foco && foco.isConnected && !foco.closest('[inert]')) foco.focus({ preventScroll: true }); }
+}
+function modoEst(v) { if (v === enE()) return; if (v) { history.pushState(null, '', '#estudio'); dentro = true; sincroniza(); } else if (dentro) { dentro = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); sincroniza(); } }
+addEventListener('popstate', () => { if (location.hash !== '#estudio') dentro = false; sincroniza(); });
+$$('[data-estudio]').forEach(b => b.onclick = () => modoEst(true)); $('#e-sal').onclick = () => modoEst(false); $('#e-cop').onclick = () => copia(texto());
+$('#e-izq').onclick = () => movil() ? paneles(true, false) : paneles(!hay('izq'), hay('der'));
+$('#e-der').onclick = () => movil() ? paneles(false, true) : paneles(hay('izq'), !hay('der'));
+addEventListener('resize', () => { if (enE() && movil() && hay('izq') === hay('der')) paneles(true, false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && enE() && !e.defaultPrevented) { if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') document.activeElement.blur(); else modoEst(false); } });
+pintaPl();
+
+/* ---------------- Ejemplos docencia: pestañas por asignatura ---------------- */
+let mDoc = 'est1', nDoc = {};
+const tarjDoc = d => { const n = nDoc[d.id] ?? d.nv; return `<article class="gc ${MAT[d.m][1]}" data-doc="${d.id}"><div class="gv"><svg viewBox="0 0 100 100" role="img" aria-label="${esc(d.n)} en 2D">${d.s}</svg></div><div class="gb"><span class="ap">${esc(d.ap)}</span><b>${esc(d.n)} <span class="lic ${NVL[d.nv][1]} ms-1">${NVL[d.nv][0]}</span></b><span>${esc(d.v)}</span><h4>Para interactuar</h4><ul>${d.int.map(t => `<li>${esc(t)}</li>`).join('')}</ul><h4>En clase</h4><ul>${d.cl.map(t => `<li>${esc(t)}</li>`).join('')}</ul><details data-pd="${d.id}"><summary>Prompt</summary><div class="chips my-2" role="group" aria-label="Nivel del prompt">${NVL.map((x, i) => `<button type="button" class="chip${i === n ? ' on' : ''}" data-dn="${i}" aria-pressed="${i === n}">${x[0]}</button>`).join('')}</div><pre class="pr" tabindex="0"></pre><button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold mt-2" data-dcop><i class="bi bi-clipboard me-1"></i>Copiar</button></details><div class="pbt"><button type="button" class="btn btn-sm btn-dark rounded-pill fw-bold" data-dver><i class="bi bi-badge-3d me-1"></i>Ver en 3D</button><button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-dcon>Al constructor</button></div></div></article>`; };
+const nivDoc = d => nDoc[d.id] ?? d.nv, promptDoc = d => texto(estadoDoc(d, nivDoc(d)));
+function pintaDoc() {
+  $('#fDoc').innerHTML = Object.entries(MAT).map(([k, t]) => `<button type="button" class="chip" role="tab" id="td-${k}" aria-controls="doc" aria-selected="${k === mDoc}" data-md="${k}">${t[0]}</button>`).join('');
+  $$('#fDoc .chip').forEach(b => b.classList.toggle('on', b.dataset.md === mDoc)); $('#doc').setAttribute('aria-labelledby', 'td-' + mDoc);
+  $('#doc').innerHTML = `<div class="doc">${DOCE.filter(d => d.m === mDoc).sort((a, b) => a.nv - b.nv).map(tarjDoc).join('')}</div>`;
+}
+$('#fDoc').onclick = e => { const b = e.target.closest('[data-md]'); if (b) { mDoc = b.dataset.md; pintaDoc(); } };
+$('#fDoc').onkeydown = e => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; const k = Object.keys(MAT), i = (k.indexOf(mDoc) + (e.key === 'ArrowRight' ? 1 : k.length - 1)) % k.length; mDoc = k[i]; pintaDoc(); $('#td-' + mDoc).focus(); };
+$('#doc').addEventListener('toggle', e => { const t = e.target; if (t.matches && t.matches('details[data-pd]') && t.open) $('pre', t).textContent = promptDoc(O[t.dataset.pd]); }, true);
+$('#doc').onclick = e => { const b = e.target.closest('button'), c = e.target.closest('[data-doc]'); if (!b || !c) return; const d = O[c.dataset.doc];
+  if (b.dataset.dn) { nDoc[d.id] = +b.dataset.dn; $$('[data-dn]', c).forEach(x => { const s = x === b; x.classList.toggle('on', s); x.setAttribute('aria-pressed', s); }); $('pre', c).textContent = promptDoc(d); }
+  else if ('dcop' in b.dataset) copia(promptDoc(d));
+  else if ('dver' in b.dataset || 'dcon' in b.dataset) { usaPl({ ...estadoDoc(d, nivDoc(d)), n: d.n }, !('dver' in b.dataset)); if ('dver' in b.dataset) modoEst(true); } };
+pintaDoc();
+
 const enl = $$('.sec-nav a'), secs = enl.map(a => $(a.getAttribute('href'))); const donde = () => { let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 180) k = i; }); enl.forEach((a, i) => a.classList.toggle('on', i === k)); }; addEventListener('scroll', donde, { passive: true }); donde();
-pinta();
-window._p3 = { texto, E: () => E, OBJ, estudio: () => estudio };
+pinta(); sincroniza();
+window._p3 = { texto, E: () => E, OBJ, estudio: () => estudio, PL, MIAS: () => MIAS, usaPl, modoEst };
 })();
 </script>
 <script src="../js/sw-registro.js" defer></script>
