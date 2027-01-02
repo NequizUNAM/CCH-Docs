@@ -141,6 +141,9 @@
     if (document.getElementById('aula-header-style')) return;
     const st = document.createElement('style'); st.id = 'aula-header-style';
     st.textContent = `
+      /* Fondo oscuro por defecto del header (v2.10.2). Especificidad 0: la regla propia de cada página manda. Videos con IA y
+         Tipos de modelos no traían ninguna y su header quedaba transparente (letras blancas sobre el contenido). */
+      :where(.app-navbar){background:linear-gradient(90deg,#0f172a,#1e293b);box-shadow:0 4px 14px rgba(0,0,0,.25)}
       .app-navbar .aula-dd{max-height:75vh;overflow-y:auto}
       .app-navbar .aula-dd li{display:flex;align-items:center;gap:.25rem}
       .app-navbar .aula-dd li > .dropdown-item{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0}

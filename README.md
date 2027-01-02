@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.10.1` (Sin hueco sobre las pestañas en escritorio en Videos con IA, Tipos de modelos y Proyectos finales)  
+> **Versión General:** `v2.10.2` (Header de Aula Digital con fondo oscuro también en Videos con IA y Tipos de modelos)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -811,6 +811,9 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.10.2 (01-Ene-2027):**
+  - `js/aula-header.js`: el header compartido trae su fondo oscuro por defecto (`:where(.app-navbar)`, sin especificidad, así que la regla de cada página sigue mandando). Videos con IA, Tipos de modelos y el administrador de Apps GS no definían fondo, y el header se veía transparente: «Aula Digital» en blanco sobre fondo blanco y, ya fijo, el contenido se veía detrás al bajar.
 
 - **v2.10.1 (01-Ene-2027):**
   - `js/aula-header.js`: en escritorio, Videos con IA, Tipos de modelos y Proyectos finales dejaban un hueco de 56 px sobre sus pestañas pegajosas, porque el header se iba con el scroll. Ahora el header se queda fijo en esas páginas en todos los tamaños, como en las que tienen `.sec-nav`. Celular y las demás páginas sin cambios.
