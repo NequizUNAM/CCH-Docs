@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.10.1` (Sin hueco sobre las pestañas en escritorio en Videos con IA, Tipos de modelos y Proyectos finales)  
+> **Versión General:** `v2.11.0` (Inicio reordenado por secciones y subgrupos; se quitó «Extras: direcciones directas»)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -124,7 +124,7 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 | 45 | `Cibernetica/diagramas_flujo.html` | Cibernética | 27.4 KB | v1.0.0 | Sí | - | - | Estable |
 | 46 | `Extras/tipos_modelos_ia.html` | Extras | 73.3 KB | v1.0.0 | Sí | - | - | Nueva |
 | 47 | `Extras/videos_ia.html` | Extras | 52.1 KB | v1.1.0 | Sí | - | - | Nueva |
-| 48 | `index.html` | Principal | 23.8 KB | v1.1.0 | Sí | - | - | Estable |
+| 48 | `index.html` | Principal | 26.6 KB | v2.0.0 | Sí | - | - | Estable |
 
 ---
 
@@ -135,14 +135,20 @@ El repositorio está construido bajo un enfoque **JAMstack / Single Page Applica
 #### `index.html`
 - **Título en Navegador:** Aula Digital - Inicio
 - **Encabezado Principal (`<h1>`):** Aula Digital By Nequiz
-- **Versión:** `v1.0.0` | **Última Modificación:** `2026-11-09 14:58` | **Peso:** `16.9 KB`
-- **Objetivo Pedagógico:** Página de aterrizaje (Landing & Hub) que centraliza el acceso a todos los recursos didácticos del Aula Digital mediante tarjetas interactivas clasificadas por disciplina, buscador en tiempo real y métricas de contenido.
-- **Funcionalidades e Interactividad:** Buscador reactivo con resaltado de términos coincidentes, filtrado dinámico mediante chips de categorías, integración con la barra de navegación compartida (aula-header.js), visualización condicional de tarjetas con control de desbloqueo, popovers para contraseñas de páginas protegidas.
+- **Versión:** `v2.0.0` | **Última Modificación:** `2027-01-01` | **Peso:** `26.6 KB` (9.0 KB comprimido)
+- **Objetivo Pedagógico:** Página de aterrizaje que centraliza el acceso a todos los recursos del Aula Digital, ordenados por secciones y subgrupos, con buscador en tiempo real y métricas de contenido.
+- **Orden del inicio (v2.0.0):** la constante `ORDEN` acomoda lo que ya está en `MENU` de `aula-header.js` (no duplica páginas, solo las busca por su `href`):
+  1. **Materias:** Matemáticas (Los números → Fracciones → Exponentes y radicales → Variación proporcional → Ángulos → Pitágoras); Cibernética (Cibernética I: Precursores, Conversiones, Operaciones binarias, Compuertas, Circuitos, Protoboard, Flujo Vivo · Taller de Cómputo · Paquete y examen); Estadística (Estadística I: Amplitudes, Dispersión, Cuartiles, Correlación, Probabilidad · Estadística II: FDP, Binomial, Normal, Muestral · Proyectos y examen).
+  2. **Programas y cuadernillos:** Programas 2024 (Matemáticas 1-4, Cálculo, Estadística 1 y 2, Cibernética 1 y 2, Taller de Cómputo, TLRIID) y Cuadernillos.
+  3. **Extras:** Inteligencia artificial y prompts · Cursos TACUR · Proyectos y guías · Otros sitios (CCH-Page), con una descripción corta por página.
+  4. **Páginas (Google Apps Script):** igual que antes, en el orden de `js/apps-gs.js`, con llaves y «Administrar proyectos».
+  - Cada grupo es una tarjeta a todo lo ancho; adentro, las páginas van en columnas (1 en celular, hasta 4 en escritorio). Los chips siguen el mismo orden.
+  - Una página nueva de `MENU` que no esté en `ORDEN` aparece igual, al final de su tarjeta («Otras páginas»); un grupo nuevo aparece en «Más contenido». Para ubicarla en su subgrupo, agrégala a `ORDEN`.
+- **Funcionalidades e Interactividad:** Buscador con resaltado (también busca por nombre de subgrupo, p. ej. «estadística ii»), filtro por chips, administrador de Apps GS en `#admin`, popovers de contraseñas de las páginas con llave.
 - **Persistencia de Estado:** Lee el estado de desbloqueo desde sessionStorage (aula-unlocked) administrado por aula-header.js.
-- **Seguridad / Control de Acceso:** Protegido por contraseña global configurable en auth-config.js. Las tarjetas se muestran en modo restringido hasta ingresar la credencial correcta.
-- **Funciones Clave en Código:** `renderHome()`, `renderTools()`
-- **Estructura de Secciones (`<h2>`):** Contenido bloqueado, Contenido del Aula, ${esc(x.g.label)}, Sin resultados
-- **Diagnóstico de Auditoría / Notas de Control:** Núcleo distribuidor del portal. Todo nuevo recurso debe registrarse en la constante MENU de aula-header.js para reflejarse automáticamente aquí.
+- **Seguridad / Control de Acceso:** Todo el contenido se muestra hasta ingresar la contraseña global (auth-config.js). Desde v2.0.0 ya no hay enlaces visibles sin desbloquear.
+- **Funciones Clave en Código:** `ORDEN`, `SECCIONES`, `tarjeta()`, `renderHome()`, `renderTools()`
+- **Estilo:** siempre tema claro (`color-scheme: light`); pie con «Autor: Pedro Nequiz · 2026».
 
 ### Módulo: PROGRAMAS DE ESTUDIO 2024 (8 Páginas)
 
@@ -811,6 +817,10 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.11.0 (01-Ene-2027):**
+  - `index.html` v2.0.0: se quitó la sección «Extras: direcciones directas» (las 10 páginas siguen en la tarjeta Extras y en el menú Extras). El inicio se reordenó en Materias → Programas y cuadernillos → Extras → Apps GS, con subgrupos (Cibernética I, Estadística I y II, IA y prompts, Cursos TACUR…) y páginas en el orden del programa. Tarjetas a todo lo ancho con columnas. Chips en el mismo orden. Se agregó el pie «Autor: Pedro Nequiz · 2026» y `color-scheme: light`.
+  - Sin cambios en `js/aula-header.js`, en las contraseñas ni en `sw.js` (las páginas .html ya se piden primero a la red). +1.2 KB comprimido, sin peticiones nuevas.
 
 - **v2.10.1 (01-Ene-2027):**
   - `js/aula-header.js`: en escritorio, Videos con IA, Tipos de modelos y Proyectos finales dejaban un hueco de 56 px sobre sus pestañas pegajosas, porque el header se iba con el scroll. Ahora el header se queda fijo en esas páginas en todos los tamaños, como en las que tienen `.sec-nav`. Celular y las demás páginas sin cambios.

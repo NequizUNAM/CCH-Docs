@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
   <title>Aula Digital - Inicio</title>
   <!-- Bootstrap e íconos servidos desde este mismo sitio (antes desde cdn.jsdelivr.net): la página ya no espera a otro servidor para pintarse -->
   <link href="libs/bootstrap-5.3.3-aula/bootstrap.min.css" rel="stylesheet">
@@ -74,8 +75,11 @@
     .row-link .tx small{display:block;color:var(--muted);font-size:.78rem;line-height:1.25}
     .row-link .go{color:#cbd5e1;font-size:.85rem;flex:0 0 auto}
     .row-link:hover .go{color:var(--gc)}
-    .ext-url{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.1rem .6rem;padding-top:.8rem}
-    .row-link .tx small.url{color:#0c8599;font-family:Consolas,"Courier New",monospace;font-size:.72rem;word-break:break-all}
+    /* Subgrupos dentro de cada tarjeta (v2.0.0): las páginas van en columnas que se acomodan al ancho */
+    .g-sub{padding:0 .6rem .6rem}
+    .g-sub+.g-sub{border-top:1px dashed var(--line);padding-top:.5rem}
+    .g-sub h4{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gc);margin:.35rem .55rem .2rem}
+    .g-sub .g-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 .6rem;padding:0 0 .2rem}
     .pill-ext{font-size:.68rem;font-weight:700;background:var(--gp);color:var(--gc);border-radius:999px;padding:.1rem .45rem;white-space:nowrap}
     mark{background:#ffe8cc;padding:0 .1rem;border-radius:3px}
     .aula-key{border:0;background:#fff4e0;color:#b45309;border-radius:9px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -134,25 +138,9 @@ html.hdr-min .chip .n{font-size:.66rem}
 
     <div class="container pb-5" id="home"></div>
 
-    <!-- Direcciones directas de Extras (v2.5.0): visibles siempre, sin desbloquear. Al agregar una página a Extras, agrégala aquí y en js/aula-header.js -->
-    <section class="container pb-5" aria-labelledby="h-extras-url">
-      <div class="sec-h"><span class="badge-n"><i class="bi bi-stars"></i></span><div><h2 id="h-extras-url">Extras: direcciones directas</h2><p>Páginas de Extras con su dirección, para abrirlas o compartirlas.</p></div></div>
-      <div class="g-card c-ext"><ul class="g-list ext-url">
-            <li><a class="row-link" href="Extras/videos_ia.html"><span class="ri"><i class="bi bi-film"></i></span><span class="tx"><b>Videos con IA</b><small>Tipos de prompt y editor de video que escribe los prompts</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/videos_ia.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/tipos_modelos_ia.html"><span class="ri"><i class="bi bi-cpu-fill"></i></span><span class="tx"><b>Tipos de modelos de IA</b><small>Modelos rápidos y de razonamiento, con analogías animadas</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/tipos_modelos_ia.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/prompts_3d.html"><span class="ri"><i class="bi bi-badge-3d-fill"></i></span><span class="tx"><b>Taller de prompts 3D</b><small>Del dibujo plano al 3D realista, con plantillas, modo estudio y ejemplos para clase</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/prompts_3d.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/prompts_word.html"><span class="ri"><i class="bi bi-file-earmark-word-fill"></i></span><span class="tx"><b>Prompts para Word</b><small>Documentos de Word con estilos, índice y ecuaciones</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/prompts_word.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/estilos_pagina_web.html"><span class="ri"><i class="bi bi-file-earmark-richtext-fill"></i></span><span class="tx"><b>Estilos de página web</b><small>Galería de estilos y armador de páginas</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/estilos_pagina_web.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/prompts_lab.html"><span class="ri"><i class="bi bi-chat-square-text-fill"></i></span><span class="tx"><b>Laboratorio de Prompts</b><small>Analiza y mejora tus prompts</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/prompts_lab.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/tacur_ia-pia.html"><span class="ri"><i class="bi bi-chat-square-text-fill"></i></span><span class="tx"><b>Tacur IA para el PIA</b><small>Convierte una actividad en un recurso interactivo</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/tacur_ia-pia.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/libre_office.html"><span class="ri"><i class="bi bi-file-earmark-richtext-fill"></i></span><span class="tx"><b>Tacur LibreOffice</b><small>Curso de LibreOffice para docentes</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/libre_office.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/guia_conamat.html"><span class="ri"><i class="bi bi-trophy-fill"></i></span><span class="tx"><b>Guía CONAMAT</b><small>Guía para el examen de ingreso a licenciatura</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/guia_conamat.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-            <li><a class="row-link" href="Extras/proyecto_siladin_estres.html"><span class="ri"><i class="bi bi-heart-pulse-fill"></i></span><span class="tx"><b>Proyecto SILADIN: estrés</b><small>Estrés académico, funciones cognitivas y desempeño</small><small class="url">https://nequizunam.github.io/CCH-Docs/Extras/proyecto_siladin_estres.html</small></span><i class="bi bi-chevron-right go" aria-hidden="true"></i></a></li>
-      </ul></div>
-    </section>
   </main>
 
-  <footer class="text-center py-3 text-muted bg-white border-top"><small><i class="bi bi-mortarboard-fill me-1"></i>Aula Digital • CCH-UNAM • <a href="mailto:pedro.nequizmedina@cch.unam.mx">pedro.nequizmedina@cch.unam.mx</a></small></footer>
+  <footer class="text-center py-3 text-muted bg-white border-top"><small><i class="bi bi-mortarboard-fill me-1"></i>Aula Digital • CCH-UNAM • <a href="mailto:pedro.nequizmedina@cch.unam.mx">pedro.nequizmedina@cch.unam.mx</a><br>Autor: Pedro Nequiz · 2026</small></footer>
 
   <script src="libs/bootstrap-5.3.3/bootstrap.bundle.min.js"></script>
   <script src="js/auth-config.js"></script><script src="js/apps-gs.js"></script>
@@ -164,29 +152,94 @@ html.hdr-min .chip .n{font-size:.66rem}
     const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const state = { q: '', g: 'all' };
 
+    /* ===== Orden del inicio (v2.0.0) =====
+       Solo acomoda lo que ya está en MENU (js/aula-header.js): secciones, el orden de las tarjetas y subgrupos dentro de cada una.
+       Cada página se busca por su dirección (href). Una página de MENU que no esté aquí se muestra igual, al final de su tarjeta,
+       y un grupo nuevo de MENU aparece al final de «Contenido»: nada se pierde. [href, nombre en el inicio, descripción] */
+    const ORDEN = [
+      { id: 'materias', titulo: 'Materias', texto: 'Temas y simuladores, en el orden del programa.', icon: 'bi-book-half', grupos: [
+        { id: 'matematicas', subs: [{ t: '', p: [
+          ['Matematicas/los_numeros.html'], ['Matematicas/fracciones.html'], ['Matematicas/exponentes_radicales.html'],
+          ['Matematicas/variacion_proporcional.html'], ['Matematicas/angulos.html'], ['Matematicas/pitagoras.html']] }] },
+        { id: 'cibernetica', subs: [
+          { t: 'Cibernética I', p: [['Cibernetica/precursores.html'], ['Cibernetica/conversiones.html'], ['Cibernetica/operaciones_basicas_binarios.html'],
+            ['Cibernetica/compuertas_logicas.html'], ['Cibernetica/circuitos.html'], ['Cibernetica/protoboard.html'], ['Cibernetica/diagramas_flujo.html']] },
+          { t: 'Taller de Cómputo', p: [['Cibernetica/taller_computo.html']] },
+          { t: 'Paquete y examen', p: [['Paquete/cibernetica-computacion2.html'], ['Cibernetica/examenes_cibernetica.html']] }] },
+        { id: 'estadistica', subs: [
+          { t: 'Estadística I', p: [['Estadistica/amplitudes.html'], ['Estadistica/medidas_dispersion.html'], ['Estadistica/cuartiles_percentiles.html'],
+            ['Estadistica/correlacion_lineal.html'], ['Estadistica/probabilidad.html']] },
+          { t: 'Estadística II', p: [['Estadistica/funcion_distribucion_probabilidad.html'], ['Estadistica/distribucion_binomial.html'],
+            ['Estadistica/distribucion_normal.html'], ['Estadistica/distribucion_muestral.html']] },
+          { t: 'Proyectos y examen', p: [['Estadistica/proyectos_finales_eyp.html'], ['Estadistica/examenes_estadistica.html']] }] }] },
+      { id: 'docs', titulo: 'Programas y cuadernillos', texto: 'Programas de Estudio 2024 y cuadernillos de ejercicios.', icon: 'bi-journal-bookmark-fill', grupos: [
+        { id: 'programas', subs: [{ t: '', p: [
+          ['Programas_2024/programa_matematicas1-4.html'], ['Programas_2024/programa_calculo1-2.html'],
+          ['Programas_2024/programa_estadistica1.html'], ['Programas_2024/programa_estadistica2.html'],
+          ['Programas_2024/programa_cibernetica1.html'], ['Programas_2024/programa_cibernetica2.html'],
+          ['Programas_2024/programa_taller_computo.html'], ['Programas_2024/programa_tlriid1-4.html']] }] },
+        { id: 'cuadernillos', subs: [{ t: '', p: [['Cuadernillos/cuadernillo_estadistica1.html'], ['Cuadernillos/cuadernillo_estadistica2.html']] }] }] },
+      { id: 'extras', titulo: 'Extras', texto: 'Inteligencia artificial, cursos TACUR, proyectos y guías.', icon: 'bi-stars', grupos: [
+        { id: 'extras', subs: [
+          { t: 'Inteligencia artificial y prompts', p: [
+            ['Extras/tipos_modelos_ia.html', '', 'Modelos rápidos y de razonamiento, con analogías animadas'],
+            ['Extras/prompts_lab.html', '', 'Analiza y mejora tus prompts'],
+            ['Extras/prompts_word.html', '', 'Documentos de Word con estilos, índice y ecuaciones'],
+            ['Extras/prompts_3d.html', '', 'Del dibujo plano al 3D realista, con plantillas y modo estudio'],
+            ['Extras/videos_ia.html', '', 'Tipos de prompt y editor de video que escribe los prompts'],
+            ['Extras/estilos_pagina_web.html', 'Estilos de página web', 'Galería de estilos y armador de páginas']] },
+          { t: 'Cursos TACUR', p: [
+            ['Extras/tacur_ia-pia.html', 'Tacur IA para el PIA', 'Convierte una actividad en un recurso interactivo'],
+            ['Extras/libre_office.html', '', 'Curso de LibreOffice para docentes']] },
+          { t: 'Proyectos y guías', p: [
+            ['Extras/proyecto_siladin_estres.html', '', 'Estrés académico, funciones cognitivas y desempeño'],
+            ['Extras/guia_conamat.html', '', 'Guía para el examen de ingreso a licenciatura']] },
+          { t: 'Otros sitios', p: [['https://nequizunam.github.io/CCH-Page/', '', 'Registro de asistencias (CCH-Page)']] }] }] }
+    ];
+
+    /* Arma las secciones con los datos de MENU; lo que falte en ORDEN se agrega al final */
+    const SECCIONES = (() => {
+      const byId = Object.fromEntries(MENU.groups.map(g => [g.id, g]));
+      const usados = new Set();
+      const secs = ORDEN.map(s => ({ ...s, grupos: s.grupos.filter(x => byId[x.id]).map(x => {
+        const g = byId[x.id], libres = new Map(g.items.map(i => [i.href, i])); usados.add(g.id);
+        const subs = x.subs.map(sb => ({ t: sb.t, items: sb.p.filter(([h]) => libres.has(h)).map(([h, label, desc]) => {
+          const i = libres.get(h); libres.delete(h); return { ...i, label: label || i.label, desc: desc || i.desc || '' };
+        }) })).filter(sb => sb.items.length);
+        if (libres.size) subs.push({ t: subs.some(sb => sb.t) ? 'Otras páginas' : '', items: [...libres.values()] });
+        return { g, subs };
+      }) }));
+      const resto = MENU.groups.filter(g => !usados.has(g.id) && !g.apps);
+      if (resto.length) secs.push({ id: 'mas', titulo: 'Más contenido', texto: '', icon: 'bi-collection-fill', grupos: resto.map(g => ({ g, subs: [{ t: '', items: g.items }] })) });
+      return secs.filter(s => s.grupos.length);
+    })();
+    const APPS = MENU.groups.filter(g => g.apps);
+    const CHIPS = [...SECCIONES.flatMap(s => s.grupos.map(x => x.g)), ...APPS];
+
     /* Resalta la búsqueda sin depender de acentos */
     function hl(text) {
       const q = norm(state.q.trim()); if (!q) return esc(text);
       const i = norm(text).indexOf(q); if (i < 0) return esc(text);
       return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
     }
-    const match = (i, g) => { const q = norm(state.q.trim()); return !q || norm(i.label + ' ' + (i.desc || '') + ' ' + g.label).includes(q); };
+    const match = (i, g, t) => { const q = norm(state.q.trim()); return !q || norm(i.label + ' ' + (i.desc || '') + ' ' + g.label + ' ' + (t || '')).includes(q); };
     const keyBtn = AulaHeader.keyBtn;
     const linkAttrs = i => `href="${esc(i.href)}"${i.ext ? ' target="_blank" rel="noopener noreferrer"' : ''}`;
     const row = i => `<li><a class="row-link" ${linkAttrs(i)}><span class="ri"><i class="bi ${i.icon || 'bi-dot'}"></i></span><span class="tx"><b>${hl(i.label)}</b>${i.desc ? `<small>${hl(i.desc)}</small>` : ''}</span>${i.ext ? '<span class="pill-ext">Externa</span>' : ''}<i class="bi ${i.ext ? 'bi-box-arrow-up-right' : 'bi-chevron-right'} go" aria-hidden="true"></i></a>${keyBtn(i)}</li>`;
+    const secH = (icon, titulo, texto, hid) => `<div class="sec-h"><span class="badge-n"><i class="bi ${icon}"></i></span><div><h2${hid ? ` id="${hid}"` : ''}>${esc(titulo)}</h2>${texto ? `<p>${texto}</p>` : ''}</div></div>`;
 
     function renderTools(unlocked) {
       const tools = document.getElementById('hero-tools'), chips = document.getElementById('chips-bar');
       if (!unlocked) { tools.innerHTML = ''; chips.innerHTML = ''; return; }
       const total = MENU.groups.reduce((a, g) => a + g.items.length, 0);
-      const apps = MENU.groups.filter(g => g.apps).reduce((a, g) => a + g.items.length, 0);
+      const apps = APPS.reduce((a, g) => a + g.items.length, 0);
       tools.innerHTML = `<div class="search-wrap"><i class="bi bi-search" aria-hidden="true"></i>
           <input type="search" id="q" class="form-control" placeholder="Buscar una página… (ej. binomial, compuertas, programa)" aria-label="Buscar una página" autocomplete="off">
           <button type="button" class="clr" id="q-clr" aria-label="Borrar búsqueda" hidden><i class="bi bi-x-lg"></i></button></div>
         <div class="stats"><span class="st"><b>${total}</b>páginas</span><span class="st"><b>${MENU.groups.length}</b>secciones</span><span class="st"><b>${apps}</b>apps de Google</span></div>`;
       chips.innerHTML = `<div class="chips"><div class="container"><div class="scroller" role="tablist" aria-label="Filtrar por sección">
           <button type="button" class="chip" data-g="all" role="tab"><i class="bi bi-grid-fill"></i>Todo</button>
-          ${MENU.groups.map(g => `<button type="button" class="chip ${g.color}" data-g="${g.id}" role="tab"><i class="bi ${g.icon}"></i>${esc(g.short || g.label)}<span class="n">${g.items.length}</span></button>`).join('')}
+          ${CHIPS.map(g => `<button type="button" class="chip ${g.color}" data-g="${g.id}" role="tab"><i class="bi ${g.icon}"></i>${esc(g.short || g.label)}<span class="n">${g.items.length}</span></button>`).join('')}
           <button type="button" class="chip c-adm" data-g="admin" role="tab"><i class="bi bi-sliders"></i>Administrador</button>
         </div></div></div>`;
       const q = document.getElementById('q'), clr = document.getElementById('q-clr');
@@ -210,6 +263,16 @@ html.hdr-min .chip .n{font-size:.66rem}
       document.getElementById('home').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
 
+    /* Una tarjeta por grupo, a todo lo ancho; adentro, subgrupos con las páginas en columnas */
+    function tarjeta(x, k) {
+      const subs = x.subs.map(sb => ({ t: sb.t, items: sb.items.filter(i => match(i, x.g, sb.t)) })).filter(sb => sb.items.length);
+      if (!subs.length) return '';
+      const n = subs.reduce((a, sb) => a + sb.items.length, 0);
+      return `<section class="g-card ${x.g.color} rv mb-4" style="animation-delay:${k * 60}ms" aria-labelledby="h-${x.g.id}">
+          <div class="g-head"><span class="g-ico"><i class="bi ${x.g.icon}"></i></span><div><h3 id="h-${x.g.id}">${esc(x.g.label)}</h3><small>${n} ${n === 1 ? 'página' : 'páginas'}</small></div></div>
+          ${subs.map(sb => `<div class="g-sub">${sb.t ? `<h4>${hl(sb.t)}</h4>` : ''}<ul class="g-list">${sb.items.map(row).join('')}</ul></div>`).join('')}</section>`;
+    }
+
     function renderHome(unlocked) {
       const box = document.getElementById('home');
       if (window.bootstrap && bootstrap.Popover) box.querySelectorAll('[data-aula-pw]').forEach(b => { const p = bootstrap.Popover.getInstance(b); if (p) p.dispose(); });
@@ -220,28 +283,25 @@ html.hdr-min .chip .n{font-size:.66rem}
       if (state.g === 'admin') {
         if (box.querySelector('.adm-frame')) return;   // ya está abierto: no se pierde lo que se esté editando
         const url = (window.AULA_APPS.apps.find(a => a.id === 'administrador') || {}).url;
-        box.innerHTML = `<div class="sec-h"><span class="badge-n"><i class="bi bi-sliders"></i></span><div><h2>Administrador de Apps GS</h2><p>Direcciones, hojas, carpetas y versiones de cada proyecto.${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir el conectado a la hoja <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>` : ''}</p></div></div>
-          <iframe class="adm-frame" src="Apps_GS/administrador/index.html" title="Administrador de Apps GS"></iframe>`;
+        box.innerHTML = secH('bi-sliders', 'Administrador de Apps GS', `Direcciones, hojas, carpetas y versiones de cada proyecto.${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir el conectado a la hoja <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>` : ''}`)
+          + `<iframe class="adm-frame" src="Apps_GS/administrador/index.html" title="Administrador de Apps GS"></iframe>`;
         return;
       }
-      const shown = MENU.groups.filter(g => state.g === 'all' || state.g === g.id)
-        .map(g => ({ g, items: g.items.filter(i => match(i, g)) })).filter(x => x.items.length);
-      const topics = shown.filter(x => !x.g.apps), apps = shown.filter(x => x.g.apps);
-      let html = '';
-      if (topics.length) {
-        html += `<div class="sec-h"><span class="badge-n"><i class="bi bi-collection-fill"></i></span><div><h2>Contenido del Aula</h2><p>Programas, cuadernillos, temas por materia y extras.</p></div></div>
-          <div class="row g-4">${topics.map((x, k) => `<div class="col-md-6 col-xl-4 d-flex"><section class="g-card ${x.g.color} w-100 rv" style="animation-delay:${k * 60}ms" aria-labelledby="h-${x.g.id}">
-            <div class="g-head"><span class="g-ico"><i class="bi ${x.g.icon}"></i></span><div><h3 id="h-${x.g.id}">${esc(x.g.label)}</h3><small>${x.items.length} ${x.items.length === 1 ? 'página' : 'páginas'}</small></div></div>
-            <ul class="g-list">${x.items.map(row).join('')}</ul></section></div>`).join('')}</div>`;
-      }
-      apps.forEach(x => {
-        html += `<div class="sec-h"><span class="badge-n"><i class="bi ${x.g.icon}"></i></span><div><h2>${esc(x.g.label)}</h2><p>Aplicaciones web hechas con Google Apps Script (código .gs). Se abren en otra pestaña.</p></div></div>
-          <div class="gs-band ${x.g.color} rv"><div class="row g-3">${x.items.map(i => `<div class="col-sm-6 col-lg-4 d-flex"><ul class="list-unstyled m-0 w-100"><li class="gs-card">
+      let html = '', k = 0;
+      SECCIONES.forEach(s => {
+        const cards = s.grupos.filter(x => state.g === 'all' || state.g === x.g.id).map(x => tarjeta(x, k++)).join('');
+        if (cards) html += secH(s.icon, s.titulo, esc(s.texto), 'h-sec-' + s.id) + cards;
+      });
+      APPS.filter(g => state.g === 'all' || state.g === g.id).forEach(g => {
+        const items = g.items.filter(i => match(i, g));
+        if (!items.length) return;
+        html += secH(g.icon, g.label, 'Aplicaciones web hechas con Google Apps Script (código .gs). Se abren en otra pestaña.')
+          + `<div class="gs-band ${g.color} rv"><div class="row g-3">${items.map(i => `<div class="col-sm-6 col-lg-4 d-flex"><ul class="list-unstyled m-0 w-100"><li class="gs-card">
             <a class="row-link" ${linkAttrs(i)}><span class="ri"><i class="bi ${i.icon}"></i></span><span class="tx"><b>${hl(i.label)}</b><small>script.google.com</small></span><i class="bi bi-box-arrow-up-right go" aria-hidden="true"></i></a>${keyBtn(i)}</li></ul></div>`).join('')}</div>
             <p class="gs-note mt-3 mb-0"><i class="bi bi-key-fill text-warning me-1"></i>Las páginas con llave piden contraseña: pulsa la llave para abrir la hoja de cálculo donde está.</p>
             <p class="mt-2 mb-0"><a class="btn btn-sm btn-outline-primary rounded-pill fw-bold" href="#admin"><i class="bi bi-sliders me-1"></i>Administrar proyectos</a></p></div>`;
       });
-      if (!shown.length) html = `<div class="empty text-center p-5 mt-4"><i class="bi bi-search display-5 text-secondary"></i><h2 class="h5 fw-bold mt-2">Sin resultados</h2><p class="text-muted mb-0">No hay páginas que coincidan con «${esc(state.q)}».</p></div>`;
+      if (!html) html = `<div class="empty text-center p-5 mt-4"><i class="bi bi-search display-5 text-secondary"></i><h2 class="h5 fw-bold mt-2">Sin resultados</h2><p class="text-muted mb-0">No hay páginas que coincidan con «${esc(state.q)}».</p></div>`;
       box.innerHTML = html;
       AulaHeader.initKeys(box);
     }
