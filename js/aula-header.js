@@ -298,8 +298,10 @@
     document.documentElement.classList.add('aula-pin');
     if (document.getElementById('aula-pin-style')) return;
     const st = document.createElement('style'); st.id = 'aula-pin-style';
-    /* .sec-nav: fijo en todos los tamaños (como antes). Las otras barras: solo en celular, para no cambiar el escritorio. */
-    st.textContent = document.querySelector('.sec-nav') ? '#app-header{position:sticky;top:0;z-index:1040}'
+    /* .sec-nav, .pills-wrap y .tabs-sticky se ven en todos los tamaños: header fijo siempre (v2.10.1 corrige el hueco
+       de escritorio en Videos con IA, Tipos de modelos y Proyectos finales). .top-nav (Circuitos, Protoboard) solo
+       existe debajo de 992 px (d-lg-none): ahí basta fijarlo en celular. */
+    st.textContent = document.querySelector('.sec-nav,.pills-wrap,.tabs-sticky') ? '#app-header{position:sticky;top:0;z-index:1040}'
       : '@media (max-width:767.98px){#app-header{position:sticky;top:0;z-index:1040}}';
     document.head.appendChild(st);
   }
