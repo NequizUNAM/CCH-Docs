@@ -2,7 +2,7 @@
 
 > **Repositorio:** `CCH-Docs`  
 > **Institución:** Escuela Nacional Colegio de Ciencias y Humanidades — UNAM  
-> **Versión General:** `v2.11.0` (Inicio reordenado por secciones y subgrupos; se quitó «Extras: direcciones directas»)  
+> **Versión General:** `v2.11.1` (Header de Aula Digital con fondo oscuro también en Videos con IA y Tipos de modelos)  
 > **Fecha de Auditoría:** 17 de Noviembre de 2026 · **Última actualización:** 1 de Enero de 2027  
 > **Estado Global:** Producción / En Mantenimiento Evolutivo  
 
@@ -817,6 +817,9 @@ Solicitud de Cambio:
 ---
 
 ### 8.3 Registro Histórico de Versiones (Changelog)
+
+- **v2.11.1 (01-Ene-2027):**
+  - `js/aula-header.js`: el header compartido trae su fondo oscuro por defecto (`:where(.app-navbar)`, sin especificidad, así que la regla de cada página sigue mandando). Videos con IA, Tipos de modelos y el administrador de Apps GS no definían fondo, y el header se veía transparente: «Aula Digital» en blanco sobre fondo blanco y, ya fijo, el contenido se veía detrás al bajar.
 
 - **v2.11.0 (01-Ene-2027):**
   - `index.html` v2.0.0: se quitó la sección «Extras: direcciones directas» (las 10 páginas siguen en la tarjeta Extras y en el menú Extras). El inicio se reordenó en Materias → Programas y cuadernillos → Extras → Apps GS, con subgrupos (Cibernética I, Estadística I y II, IA y prompts, Cursos TACUR…) y páginas en el orden del programa. Tarjetas a todo lo ancho con columnas. Chips en el mismo orden. Se agregó el pie «Autor: Pedro Nequiz · 2026» y `color-scheme: light`.
